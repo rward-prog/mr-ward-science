@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravity & Orbits Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='10' fill='%23ffe040'/></svg>">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#0a0a1e; color:#d0d8ff; font-family:'Segoe UI',system-ui,sans-serif; height:100vh; display:flex; overflow:hidden; }
+
+    #sidebar { width:220px; min-width:220px; background:#0d0d24; border-right:1px solid #1e1e42; padding:12px 10px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+    .logo { text-align:center; padding:2px 0 8px; border-bottom:1px solid #1e1e42; }
+    .logo h1 { font-size:1.05rem; color:#90b8ff; }
+    .logo .sub { font-size:0.58rem; color:#404070; text-transform:uppercase; letter-spacing:1.8px; margin-top:2px; }
+
+    .top-bar { display:flex; gap:5px; }
+    .top-bar button { flex:1; text-align:center; }
+
+    button { background:#131330; color:#8ab0ee; border:1px solid #22225a; border-radius:5px; padding:5px 8px; cursor:pointer; font-size:0.8rem; transition:background .12s,border-color .12s; white-space:nowrap; }
+    button:hover { background:#1c1c50; border-color:#383890; }
+    button.active { background:#2a42c0; border-color:#4468e8; color:#fff; }
+
+    details { border:1px solid #1a1a3a; border-radius:6px; }
+    details > summary { list-style:none; cursor:pointer; padding:6px 9px; font-size:0.62rem; text-transform:uppercase; letter-spacing:1.6px; color:#5568a0; background:#10102a; user-select:none; display:flex; align-items:center; gap:5px; }
+    details > summary::-webkit-details-marker { display:none; }
+    details > summary::before { content:'▸'; font-size:0.6rem; transition:transform .15s; }
+    details[open] > summary::before { transform:rotate(90deg); }
+    .dbody { padding:8px 9px; display:flex; flex-direction:column; gap:6px; }
+
+    .mass-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+    .mass-grid .full { grid-column:span 2; text-align:center; }
+    .preset-btn { width:100%; text-align:left; }
+    .cat { font-size:0.58rem; text-transform:uppercase; letter-spacing:1.4px; color:#303060; margin:3px 0 1px; padding-top:4px; border-top:1px solid #1a1a3a; }
+
+    label.lbl { font-size:0.75rem; color:#6070a0; display:flex; justify-content:space-between; }
+    label.lbl .v { color:#90b8ff; font-weight:600; }
+    input[type=range] { width:100%; height:3px; accent-color:#4060d0; cursor:pointer; margin:2px 0 4px; }
+
+    .tog { display:flex; align-items:center; gap:7px; font-size:0.8rem; color:#7080b0; cursor:pointer; user-select:none; }
+    .tog input { accent-color:#4060d0; cursor:pointer; width:13px; height:13px; }
+    .rgroup { display:flex; flex-direction:column; gap:4px; }
+    .rrow { display:flex; align-items:center; gap:7px; font-size:0.8rem; color:#7080b0; cursor:pointer; }
+    .rrow input { accent-color:#4060d0; cursor:pointer; width:13px; height:13px; }
+
+    #wrap { flex:1; position:relative; overflow:hidden; }
+    canvas { position:absolute; top:0; left:0; width:100%; height:100%; cursor:crosshair; }
+    #hint { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); background:rgba(10,10,30,0.82); color:#384068; font-size:0.68rem; padding:4px 14px; border-radius:20px; border:1px solid #1e1e40; pointer-events:none; white-space:nowrap; }
+    #toast { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(60,0,120,0.92); color:#d090ff; font-size:0.78rem; padding:7px 18px; border-radius:20px; border:1px solid #8030e0; white-space:nowrap; opacity:0; transition:opacity 0.3s; cursor:pointer; text-align:center; }
+    #toast.show { opacity:1; }
+    #toast a { color:#e0b0ff; text-decoration:underline; margin-left:8px; font-size:0.72rem; }
+    #badge { position:absolute; top:10px; right:10px; background:rgba(10,10,30,0.85); color:#4a5580; font-size:0.68rem; padding:4px 10px; border-radius:7px; border:1px solid #1e1e40; pointer-events:none; }
+  </style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="logo"><h1>⚡ Gravity</h1><div class="sub">& Orbits Explorer</div></div>
+
+  <div class="top-bar">
+    <button id="btnPlay">⏸ Pause</button>
+    <button id="btnClear">✕ Clear</button>
+  </div>
+  <button id="btnSide" style="width:100%;margin-top:-4px" title="See how objects bend spacetime from the side">🌀 See the Gravity Well</button>
+
+  <!-- DISPLAY — open by default -->
+  <details open>
+    <summary>Display</summary>
+    <div class="dbody">
+      <div style="font-size:0.68rem;color:#5060a0">Body Size to Place</div>
+      <div class="mass-grid">
+        <button class="mass-btn" data-mass="1">🟣 Tiny</button>
+        <button class="mass-btn" data-mass="10">🟢 Small</button>
+        <button class="mass-btn active" data-mass="100">🔵 Medium</button>
+        <button class="mass-btn" data-mass="1000">🟠 Large</button>
+        <button class="mass-btn full" data-mass="5000">⭐ Star</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="chkTrails" checked> Show Trails</label>
+      <label class="lbl">Trail Length <span class="v" id="trailVal">120</span></label>
+      <input type="range" id="sliderTrail" min="10" max="400" step="10" value="120">
+      <label class="tog"><input type="checkbox" id="chkPermanent"> Permanent Trail</label>
+      <label class="tog"><input type="checkbox" id="chkVectors" checked> Velocity Arrows</label>
+      <label class="tog"><input type="checkbox" id="chkForces"> Force Arrows</label>
+      <div style="font-size:0.68rem;color:#5060a0;margin-top:2px">Spacetime Grid</div>
+      <div class="rgroup">
+        <label class="rrow"><input type="radio" name="grid" value="none"> Off</label>
+        <label class="rrow"><input type="radio" name="grid" value="warped" checked> Warped (GR)</label>
+      </div>
+    </div>
+  </details>
+
+  <!-- SCENARIOS — collapsed -->
+  <details>
+    <summary>Scenarios</summary>
+    <div class="dbody">
+      <div class="cat" style="border-top:none;margin-top:0">Classic</div>
+      <button class="preset-btn" data-preset="solar">☀️ Solar System</button>
+      <button class="preset-btn" data-preset="earth-moon">🌍 Earth &amp; Moon</button>
+      <button class="preset-btn" data-preset="binary">⭐ Binary Stars</button>
+      <button class="preset-btn" data-preset="figure8">∞ Figure-8 (3-Body)</button>
+      <button class="preset-btn" data-preset="3body">🌀 3-Body Chaos</button>
+      <button class="preset-btn" data-preset="chaos">💥 Chaos</button>
+      <button class="preset-btn" id="btnCollapse" style="background:#1a0830;border-color:#5a1a9a;color:#c060ff;margin-top:2px">🕳️ Collapse Biggest Star → Black Hole</button>
+      <div class="cat">Stellar Lifecycle</div>
+      <button class="preset-btn" data-preset="lowmass">🌟 Low Mass Star</button>
+      <button class="preset-btn" data-preset="redgiant">🔴 Red Giant Phase</button>
+      <button class="preset-btn" data-preset="whitedwarf">💠 White Dwarf Binary</button>
+      <button class="preset-btn" data-preset="supergiant">🟥 Supergiant Star</button>
+      <button class="preset-btn" data-preset="blackhole">🕳️ Black Hole</button>
+    </div>
+  </details>
+
+  <!-- ADVANCED — collapsed -->
+  <details>
+    <summary>Advanced Physics</summary>
+    <div class="dbody">
+      <label class="lbl">Gravity <span class="v" id="gVal">1.0×</span></label>
+      <input type="range" id="sliderG" min="0.1" max="4" step="0.1" value="1">
+      <label class="lbl">Time Speed <span class="v" id="dtVal">1.0×</span></label>
+      <input type="range" id="sliderDt" min="0.1" max="5" step="0.1" value="1">
+    </div>
+  </details>
+</div>
+
+<div id="wrap">
+  <canvas id="canvas"></canvas>
+  <div id="toast"></div>
+  <div id="hint">Click/drag to place &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Arrow keys to pan &nbsp;·&nbsp; Space = pause</div>
+  <div id="badge">Bodies: 0</div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const badge = document.getElementById('badge');
+
+// ── Viewport ──────────────────────────────────────────────────────────────
+let zoom = 0.62, camX = 0, camY = 0;
+let sideView = false;
+
+function worldToScreen(wx, wy) {
+  return { x:(wx-camX)*zoom+canvas.width/2, y:(wy-camY)*zoom+canvas.height/2 };
+}
+function screenToWorld(sx, sy) {
+  return { x:camX+(sx-canvas.width/2)/zoom, y:camY+(sy-canvas.height/2)/zoom };
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────
+const G_BASE=0.8, DT_BASE=0.2, SUBSTEPS=4;
+let gScale=1, dtScale=1;
+let showTrails=true, permanentTrail=false, showVectors=true, showForces=false, maxTrail=120;
+let selectedMass=100, running=true, gridMode='warped';
+
+// ── Body ──────────────────────────────────────────────────────────────────
+function massColor(m, style) {
+  if (style==='blackhole') return '#0a0015';
+  if (style==='whitedwarf') return '#c8e8ff';
+  if (style==='redgiant') return '#ff4010';
+  if (m>=8000) return '#ff5520';
+  if (m>=4000) return '#ffe040';
+  if (m>=700)  return '#ff8030';
+  if (m>=70)   return '#40a0ff';
+  if (m>=7)    return '#40e080';
+  return '#c070ff';
+}
+function massRadius(m, style) {
+  if (style==='whitedwarf') return 5;
+  if (style==='blackhole')  return Math.max(4, m*0.001);
+  return Math.max(3, Math.cbrt(m)*1.6);
+}
+class Body {
+  constructor(x,y,vx,vy,mass,style) {
+    this.x=x; this.y=y; this.vx=vx; this.vy=vy;
+    this.mass=mass; this.style=style||'star';
+    this.r=massRadius(mass,this.style); this.color=massColor(mass,this.style);
+    this.trail=[]; this.ax=0; this.ay=0;
+  }
+}
+let bodies=[];
+
+// ── Physics ───────────────────────────────────────────────────────────────
+const SOFT=3;
+function computeAccel() {
+  const Geff=G_BASE*gScale;
+  for (const b of bodies) { b.ax=0; b.ay=0; }
+  for (let i=0;i<bodies.length;i++) {
+    for (let j=i+1;j<bodies.length;j++) {
+      const dx=bodies[j].x-bodies[i].x, dy=bodies[j].y-bodies[i].y;
+      const r2=dx*dx+dy*dy+SOFT*SOFT, r=Math.sqrt(r2);
+      const f=Geff/r2, fx=f*dx/r, fy=f*dy/r;
+      bodies[i].ax+=fx*bodies[j].mass; bodies[i].ay+=fy*bodies[j].mass;
+      bodies[j].ax-=fx*bodies[i].mass; bodies[j].ay-=fy*bodies[i].mass;
+    }
+  }
+}
+function physicsStep() {
+  const dt=DT_BASE*dtScale;
+  for (const b of bodies) { b.vx+=0.5*b.ax*dt; b.vy+=0.5*b.ay*dt; }
+  for (const b of bodies) { b.x+=b.vx*dt; b.y+=b.vy*dt; }
+  computeAccel();
+  for (const b of bodies) { b.vx+=0.5*b.ax*dt; b.vy+=0.5*b.ay*dt; }
+  mergeBodies(); pruneEscaped();
+}
+function mergeBodies() {
+  let dirty=true;
+  while(dirty) {
+    dirty=false;
+    outer: for (let i=0;i<bodies.length;i++) {
+      for (let j=i+1;j<bodies.length;j++) {
+        const dx=bodies[j].x-bodies[i].x, dy=bodies[j].y-bodies[i].y;
+        if (dx*dx+dy*dy<Math.pow((bodies[i].r+bodies[j].r)*1.0,2)) {
+          const tm=bodies[i].mass+bodies[j].mass;
+          bodies[i].x=(bodies[i].x*bodies[i].mass+bodies[j].x*bodies[j].mass)/tm;
+          bodies[i].y=(bodies[i].y*bodies[i].mass+bodies[j].y*bodies[j].mass)/tm;
+          bodies[i].vx=(bodies[i].vx*bodies[i].mass+bodies[j].vx*bodies[j].mass)/tm;
+          bodies[i].vy=(bodies[i].vy*bodies[i].mass+bodies[j].vy*bodies[j].mass)/tm;
+          bodies[i].mass=tm; bodies[i].r=massRadius(tm,bodies[i].style); bodies[i].color=massColor(tm,bodies[i].style);
+          bodies.splice(j,1); dirty=true; break outer;
+        }
+      }
+    }
+  }
+}
+function pruneEscaped() {
+  const lim=Math.max(canvas.width,canvas.height)*10/zoom;
+  bodies=bodies.filter(b=>Math.abs(b.x-camX)<lim&&Math.abs(b.y-camY)<lim);
+}
+
+// ── Starfield ─────────────────────────────────────────────────────────────
+let stars=[];
+function initStars(w,h) { stars=Array.from({length:200},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()<0.08?1.4:0.7,a:0.15+Math.random()*0.65})); }
+
+// ── Spacetime grid — top-down warped ──────────────────────────────────────
+const GRID_SP=28;
+function drawTopGrid() {
+  const W=canvas.width,H=canvas.height,sp=GRID_SP;
+  const cols=Math.ceil(W/sp)+2, rows=Math.ceil(H/sp)+2;
+  const ox=-((W%sp)/2), oy=-((H%sp)/2);
+
+  if (gridMode==='none') return;
+
+  // Static warped GR grid
+  const WARP_K=150, SOFT_G=8;
+  const sb=bodies.map(b=>{const s=worldToScreen(b.x,b.y);return{sx:s.x,sy:s.y,mass:b.mass};});
+
+  const pts=[];
+  for(let r=0;r<rows;r++){
+    pts[r]=[];
+    for(let c=0;c<cols;c++){
+      const gx=ox+c*sp, gy=oy+r*sp;
+      let ddx=0,ddy=0,brightness=0;
+      for(const body of sb){
+        const bx=body.sx-gx, by=body.sy-gy;
+        const rdist=Math.sqrt(bx*bx+by*by), eff=rdist+SOFT_G;
+        const str=WARP_K*body.mass*rdist/(eff*eff);
+        const inv=1/Math.max(rdist,1);
+        ddx+=str*bx*inv; ddy+=str*by*inv; brightness+=str;
+      }
+      const dlen=Math.sqrt(ddx*ddx+ddy*ddy);
+      if(dlen>0.001){const soft=Math.tanh(dlen/(sp*0.38))*sp*0.40/dlen;ddx*=soft;ddy*=soft;}
+      // Brighter near massive bodies
+      const alpha=Math.min(0.95, 0.38+Math.sqrt(Math.min(brightness,20000))/120);
+      pts[r][c]={x:gx+ddx,y:gy+ddy,a:alpha};
+    }
+  }
+
+  ctx.save(); ctx.lineWidth=0.9;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols-1;c++){
+    const p1=pts[r][c],p2=pts[r][c+1];
+    ctx.strokeStyle=`rgba(255,255,255,${((p1.a+p2.a)/2).toFixed(3)})`;
+    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+  }
+  for(let c=0;c<cols;c++) for(let r=0;r<rows-1;r++){
+    const p1=pts[r][c],p2=pts[r+1][c];
+    ctx.strokeStyle=`rgba(255,255,255,${((p1.a+p2.a)/2).toFixed(3)})`;
+    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ── Side view — 3D gravity well ───────────────────────────────────────────
+function computePhi(wx, wy) {
+  let phi=0;
+  for(const b of bodies){
+    const dx=b.x-wx, dy=b.y-wy;
+    phi-=G_BASE*gScale*b.mass/(Math.sqrt(dx*dx+dy*dy)+b.r*2);
+  }
+  return phi;
+}
+
+function drawSideView() {
+  const W=canvas.width, H=canvas.height;
+  const gW=55, DEPTH=2.8, TILT=0.48;
+  const halfW=(W/2/zoom)*1.4, halfH=(H/2/zoom)*1.4;
+  const cols=Math.ceil(halfW*2/gW)+1, rows=Math.ceil(halfH*2/gW)+1;
+
+  function proj(wx,wy,wz) {
+    return {x:(wx-camX)*zoom+W/2, y:(wy-camY)*zoom*TILT-wz*zoom+H*0.62};
+  }
+
+  const pts=[];
+  for(let r=0;r<=rows;r++){
+    pts[r]=[];
+    for(let c=0;c<=cols;c++){
+      const wx=camX-halfW+c*gW, wy=camY-halfH+r*gW;
+      const phi=computePhi(wx,wy);
+      const wz=phi*DEPTH;
+      const alpha=Math.min(0.7, 0.18+Math.abs(phi)/180);
+      pts[r][c]={...proj(wx,wy,wz), alpha};
+    }
+  }
+
+  ctx.save(); ctx.lineWidth=0.9;
+  for(let r=rows;r>=0;r--){
+    for(let c=0;c<cols;c++){
+      const p1=pts[r][c],p2=pts[r][c+1];
+      ctx.strokeStyle=`rgba(255,255,255,${((p1.alpha+p2.alpha)/2).toFixed(3)})`;
+      ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+    }
+  }
+  for(let c=0;c<=cols;c++){
+    ctx.beginPath();
+    for(let r=rows;r>=0;r--){
+      const p=pts[r][c];
+      r===rows ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
+    }
+    ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.stroke();
+  }
+  for(const b of bodies){
+    const phi=computePhi(b.x,b.y), wz=phi*DEPTH;
+    const sp=proj(b.x,b.y,wz), sr=b.r*zoom*0.8;
+    if(b.style==='blackhole'){
+      const g=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,sr*4);
+      g.addColorStop(0,'rgba(180,60,255,0.5)');g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(sp.x,sp.y,sr*4,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(sp.x,sp.y,sr,0,Math.PI*2);ctx.fillStyle='#06000f';ctx.fill();
+    } else {
+      if(b.mass>=400){
+        const g=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,sr*3.5);
+        g.addColorStop(0,b.color+'60');g.addColorStop(1,b.color+'00');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(sp.x,sp.y,sr*3.5,0,Math.PI*2);ctx.fill();
+      }
+      ctx.beginPath();ctx.arc(sp.x,sp.y,sr,0,Math.PI*2);ctx.fillStyle=b.color;ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.save();ctx.fillStyle='rgba(80,100,200,0.55)';ctx.font='0.7rem Segoe UI,sans-serif';
+  ctx.fillText('Gravity Well — side view',14,H-14);ctx.restore();
+}
+
+// ── Arrow helper (inside world-transform ctx) ─────────────────────────────
+function drawArrow(x1,y1,x2,y2,color){
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+  if(len<0.5)return;
+  const head=Math.min(9/zoom,len*0.35),ang=Math.atan2(dy,dx);
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.5/zoom;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));
+  ctx.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+function render() {
+  const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#03030a';ctx.fillRect(0,0,W,H);
+
+  for(const s of stars){ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${s.a})`;ctx.fill();}
+
+  if(sideView){
+    drawSideView();
+  } else {
+    drawTopGrid();
+    // Record trails
+    if(running){
+      const cap=permanentTrail?10000:maxTrail;
+      for(const b of bodies){b.trail.push({x:b.x,y:b.y});if(b.trail.length>cap)b.trail.shift();}
+    }
+    // World-space drawing
+    ctx.save();
+    ctx.translate(W/2-camX*zoom,H/2-camY*zoom);
+    ctx.scale(zoom,zoom);
+
+    if(showTrails){
+      for(const b of bodies){
+        const n=b.trail.length;if(n<2)continue;
+        ctx.save();
+        if(permanentTrail){
+          // Solid opaque line for permanent trails
+          ctx.globalAlpha=0.85;
+          ctx.strokeStyle=b.color;
+          ctx.lineWidth=1.6/zoom;
+          ctx.beginPath();
+          ctx.moveTo(b.trail[0].x,b.trail[0].y);
+          for(let i=1;i<n;i++) ctx.lineTo(b.trail[i].x,b.trail[i].y);
+          ctx.stroke();
+        } else {
+          for(let i=1;i<n;i++){
+            const a=(i/n)*0.82;
+            ctx.globalAlpha=a;ctx.strokeStyle=b.color;ctx.lineWidth=(i/n)*2.4/zoom;
+            ctx.beginPath();ctx.moveTo(b.trail[i-1].x,b.trail[i-1].y);ctx.lineTo(b.trail[i].x,b.trail[i].y);ctx.stroke();
+          }
+        }
+        ctx.globalAlpha=1;ctx.restore();
+      }
+    }
+
+    if(showVectors) for(const b of bodies) drawArrow(b.x,b.y,b.x+b.vx*12,b.y+b.vy*12,'rgba(255,255,255,0.5)');
+    if(showForces){
+      for(const b of bodies){
+        const fscale=200;
+        drawArrow(b.x,b.y,b.x+b.ax*fscale,b.y+b.ay*fscale,'rgba(255,120,40,0.7)');
+      }
+    }
+
+    for(const b of bodies){
+      if(b.style==='blackhole'){
+        const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*5);
+        g.addColorStop(0,'rgba(190,80,255,0.4)');g.addColorStop(0.5,'rgba(100,20,200,0.15)');g.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*5,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle='#06000f';ctx.fill();
+        ctx.beginPath();ctx.arc(b.x,b.y,b.r+2.5/zoom,0,Math.PI*2);ctx.strokeStyle='rgba(200,110,255,0.75)';ctx.lineWidth=2/zoom;ctx.stroke();
+      } else {
+        if(b.mass>=400){
+          const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*4.5);
+          g.addColorStop(0,b.color+'50');g.addColorStop(1,b.color+'00');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*4.5,0,Math.PI*2);ctx.fill();
+        }
+        ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle=b.color;ctx.fill();
+        ctx.beginPath();ctx.arc(b.x-b.r*0.28,b.y-b.r*0.28,b.r*0.38,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.28)';ctx.fill();
+      }
+    }
+
+    if(isDragging&&dragFrom){
+      const r=massRadius(selectedMass,'star');
+      ctx.save();ctx.setLineDash([3/zoom,4/zoom]);
+      ctx.strokeStyle='rgba(255,255,255,0.45)';ctx.lineWidth=1.5/zoom;
+      ctx.beginPath();ctx.arc(dragFrom.x,dragFrom.y,r,0,Math.PI*2);ctx.stroke();
+      ctx.setLineDash([]);ctx.restore();
+      const dx=dragTo.x-dragFrom.x,dy=dragTo.y-dragFrom.y;
+      if(Math.abs(dx)+Math.abs(dy)>1/zoom) drawArrow(dragFrom.x,dragFrom.y,dragFrom.x+dx*VEL_SCALE*12,dragFrom.y+dy*VEL_SCALE*12,'rgba(255,255,255,0.65)');
+    }
+    ctx.restore();
+  }
+
+  badge.textContent=`Bodies: ${bodies.length}${running?'':' · Paused'} · ${zoom.toFixed(2)}×${sideView?' · Gravity Well':''}`;
+}
+
+// ── Keyboard pan ──────────────────────────────────────────────────────────
+const keys={};
+document.addEventListener('keydown',e=>{keys[e.code]=true;});
+document.addEventListener('keyup',e=>{keys[e.code]=false;});
+
+function applyPan(){
+  const speed=6/zoom;
+  if(keys['ArrowLeft']||keys['KeyA'])  camX-=speed;
+  if(keys['ArrowRight']||keys['KeyD']) camX+=speed;
+  if(keys['ArrowUp']||keys['KeyW'])    camY-=speed;
+  if(keys['ArrowDown']||keys['KeyS'])  camY+=speed;
+}
+
+// ── Interaction ───────────────────────────────────────────────────────────
+let isDragging=false, dragFrom=null, dragTo=null;
+const VEL_SCALE=0.035;
+function canvasPx(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)};}
+
+canvas.addEventListener('mousedown',e=>{if(sideView)return;const p=canvasPx(e);dragFrom=screenToWorld(p.x,p.y);dragTo={...dragFrom};isDragging=true;});
+canvas.addEventListener('mousemove',e=>{if(isDragging){const p=canvasPx(e);dragTo=screenToWorld(p.x,p.y);}});
+canvas.addEventListener('mouseup',()=>{if(!isDragging)return;isDragging=false;const dx=dragTo.x-dragFrom.x,dy=dragTo.y-dragFrom.y;bodies.push(new Body(dragFrom.x,dragFrom.y,dx*VEL_SCALE,dy*VEL_SCALE,selectedMass));dragFrom=null;});
+canvas.addEventListener('mouseleave',()=>{isDragging=false;dragFrom=null;});
+
+canvas.addEventListener('touchstart',e=>{e.preventDefault();if(sideView)return;const p=canvasPx(e.touches[0]);dragFrom=screenToWorld(p.x,p.y);dragTo={...dragFrom};isDragging=true;},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(isDragging){const p=canvasPx(e.touches[0]);dragTo=screenToWorld(p.x,p.y);}},{passive:false});
+canvas.addEventListener('touchend',e=>{e.preventDefault();if(!isDragging)return;isDragging=false;const dx=dragTo.x-dragFrom.x,dy=dragTo.y-dragFrom.y;bodies.push(new Body(dragFrom.x,dragFrom.y,dx*VEL_SCALE,dy*VEL_SCALE,selectedMass));dragFrom=null;},{passive:false});
+
+// Scroll zoom — less sensitive
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const p=canvasPx({clientX:e.clientX,clientY:e.clientY});
+  const wx=camX+(p.x-canvas.width/2)/zoom, wy=camY+(p.y-canvas.height/2)/zoom;
+  zoom=Math.max(0.04,Math.min(30,zoom*(e.deltaY<0?1.04:1/1.04)));
+  camX=wx-(p.x-canvas.width/2)/zoom; camY=wy-(p.y-canvas.height/2)/zoom;
+},{passive:false});
+
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!e.target.matches('input')){e.preventDefault();running=!running;document.getElementById('btnPlay').textContent=running?'⏸ Pause':'▶ Play';}
+  if(e.code==='KeyC'&&!e.metaKey&&!e.ctrlKey) bodies=[];
+});
+
+// ── Presets — ADD to scene (don't clear) ─────────────────────────────────
+function circV(M,r){return Math.sqrt(G_BASE*gScale*M/r);}
+
+function loadPreset(name) {
+  // New bodies appear centered on current camera position
+  const cx=camX, cy=camY;
+  const prev=bodies.length;
+
+  switch(name){
+    case 'solar':{
+      const sunM=5000; bodies.push(new Body(cx,cy,0,0,sunM));
+      for(const p of [{m:3,r:75},{m:12,r:118},{m:16,r:168},{m:8,r:220}])
+        bodies.push(new Body(cx+p.r,cy,0,-circV(sunM,p.r),p.m));
+      break;
+    }
+    case 'earth-moon':{
+      const eM=2000; bodies.push(new Body(cx,cy,0,0,eM));
+      bodies.push(new Body(cx+78,cy,0,-circV(eM,78),4));
+      break;
+    }
+    case 'binary':{
+      const sM=2000,sep=110,vb=Math.sqrt(G_BASE*gScale*sM/(4*sep));
+      bodies.push(new Body(cx-sep,cy,0,vb,sM));
+      bodies.push(new Body(cx+sep,cy,0,-vb,sM));
+      break;
+    }
+    case 'figure8':{
+      const m=300,L=140,vs=Math.sqrt(G_BASE*gScale*m/L);
+      const vx3=-0.93240737*vs,vy3=-0.86473146*vs;
+      bodies.push(new Body(cx+0.97000436*L,cy-0.24308753*L,-vx3/2,-vy3/2,m));
+      bodies.push(new Body(cx-0.97000436*L,cy+0.24308753*L,-vx3/2,-vy3/2,m));
+      bodies.push(new Body(cx,cy,vx3,vy3,m));
+      break;
+    }
+    case '3body':{
+      const m1=3500,m2=3000,sep=100;
+      const vb1=Math.sqrt(G_BASE*gScale*m2/(4*sep));
+      const vb2=Math.sqrt(G_BASE*gScale*m1/(4*sep));
+      bodies.push(new Body(cx-sep,cy,0,vb1,m1));
+      bodies.push(new Body(cx+sep,cy,0,-vb2,m2));
+      bodies.push(new Body(cx,cy+220,circV(m1+m2,220)*0.95,0,500));
+      break;
+    }
+    case 'chaos':{
+      const cM=3000; bodies.push(new Body(cx,cy,0,0,cM));
+      for(let i=0;i<6;i++){
+        const r=65+Math.random()*160,a=(i/6)*Math.PI*2+Math.random()*0.6;
+        const mm=10+Math.random()*220,v=circV(cM,r)*(0.6+Math.random()*0.9);
+        const va=a+Math.PI/2+(Math.random()-0.5)*0.8;
+        bodies.push(new Body(cx+r*Math.cos(a),cy+r*Math.sin(a),v*Math.cos(va),v*Math.sin(va),mm));
+      }
+      break;
+    }
+    case 'lowmass':{
+      const sM=4500; bodies.push(new Body(cx,cy,0,0,sM));
+      bodies.push(new Body(cx+70,cy,0,-circV(sM,70),5));
+      bodies.push(new Body(cx+115,cy,0,-circV(sM,115),12));
+      bodies.push(new Body(cx+175,cy,0,-circV(sM,175),8));
+      break;
+    }
+    case 'redgiant':{
+      const sM=4000;
+      const star=new Body(cx,cy,0,0,sM,'redgiant');
+      star.r=40; bodies.push(star);
+      bodies.push(new Body(cx+60,cy,0,-circV(sM,60)*0.85,8));
+      bodies.push(new Body(cx+200,cy,0,-circV(sM,200),15));
+      break;
+    }
+    case 'whitedwarf':{
+      const wdM=2500,sep=90;
+      const vb=Math.sqrt(G_BASE*gScale*wdM/(4*sep));
+      const wd=new Body(cx-sep,cy,0,Math.sqrt(G_BASE*gScale*3000/(4*sep)),wdM,'whitedwarf');
+      const comp=new Body(cx+sep,cy,0,-vb,3000,'redgiant');
+      comp.r=22; bodies.push(wd); bodies.push(comp);
+      for(let i=0;i<3;i++){const a=0.1+i*0.5,r=50+i*20,v=circV(wdM+3000,r)*0.9;bodies.push(new Body(cx+r*Math.cos(a),cy+r*Math.sin(a),v*Math.sin(a),-v*Math.cos(a),2));}
+      break;
+    }
+    case 'supergiant':{
+      const sM=12000;
+      const sg=new Body(cx,cy,0,0,sM,'redgiant');
+      sg.r=52; sg.color='#ff3300'; bodies.push(sg);
+      const s140=circV(sM,140); bodies.push(new Body(cx+140,cy,0,-s140,800));
+      const s220=circV(sM,220); bodies.push(new Body(cx-220,cy,0,s220*0.85,200));
+      break;
+    }
+    case 'blackhole':{
+      const bhM=25000;
+      bodies.push(new Body(cx,cy,0,0,bhM,'blackhole'));
+      for(let i=0;i<4;i++){
+        const a=(i/4)*Math.PI*2,r=80+i*35,v=circV(bhM,r);
+        bodies.push(new Body(cx+r*Math.cos(a),cy+r*Math.sin(a),v*Math.sin(a+Math.PI/2),-v*Math.cos(a+Math.PI/2),10+i*6));
+      }
+      break;
+    }
+  }
+
+  if(bodies.length>prev) computeAccel();
+}
+
+// ── Collapse to black hole ────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, link) {
+  const el = document.getElementById('toast');
+  el.innerHTML = msg + (link ? ` <a href="${link}" target="_blank" rel="noopener">Learn more ↗</a>` : '');
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function collapseToBlackHole() {
+  let biggest = null;
+  for (const b of bodies) {
+    if (b.style !== 'blackhole' && (!biggest || b.mass > biggest.mass)) biggest = b;
+  }
+  if (!biggest) { showToast('No star to collapse — add one first!'); return; }
+
+  const oldMass = biggest.mass;
+  const oldR = biggest.r;
+  biggest.style = 'blackhole';
+  biggest.r = massRadius(oldMass, 'blackhole'); // r_s ∝ mass (linear, like 2GM/c²)
+  biggest.color = massColor(oldMass, 'blackhole');
+  biggest.trail = [];
+  const ratio = Math.round(oldR / biggest.r);
+  showToast(`⚡ Collapsed! ${ratio}× smaller — same mass, same gravity on distant objects`, 'https://en.wikipedia.org/wiki/Schwarzschild_radius');
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────
+document.getElementById('btnCollapse').addEventListener('click', collapseToBlackHole);
+document.getElementById('btnPlay').addEventListener('click',function(){running=!running;this.textContent=running?'⏸ Pause':'▶ Play';});
+document.getElementById('btnClear').addEventListener('click',()=>{bodies=[];});
+document.getElementById('btnSide').addEventListener('click',function(){sideView=!sideView;this.classList.toggle('active',sideView);this.textContent=sideView?'🌀 Back to Top View':'🌀 See the Gravity Well';});
+
+document.querySelectorAll('.mass-btn').forEach(btn=>btn.addEventListener('click',function(){
+  document.querySelectorAll('.mass-btn').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active'); selectedMass=parseInt(this.dataset.mass);
+}));
+document.querySelectorAll('.preset-btn').forEach(btn=>btn.addEventListener('click',()=>loadPreset(btn.dataset.preset)));
+
+function bindSlider(id,valId,fn,fmt){const el=document.getElementById(id);el.addEventListener('input',()=>{fn(parseFloat(el.value));document.getElementById(valId).textContent=fmt(parseFloat(el.value));});}
+bindSlider('sliderG','gVal',v=>{gScale=v;},v=>v.toFixed(1)+'×');
+bindSlider('sliderDt','dtVal',v=>{dtScale=v;},v=>v.toFixed(1)+'×');
+bindSlider('sliderTrail','trailVal',v=>{maxTrail=Math.round(v);if(!permanentTrail)for(const b of bodies)while(b.trail.length>maxTrail)b.trail.shift();},v=>Math.round(v));
+document.getElementById('chkTrails').addEventListener('change',e=>{showTrails=e.target.checked;});
+document.getElementById('chkVectors').addEventListener('change',e=>{showVectors=e.target.checked;});
+document.getElementById('chkForces').addEventListener('change',e=>{showForces=e.target.checked;});
+document.getElementById('chkPermanent').addEventListener('change',e=>{permanentTrail=e.target.checked;document.getElementById('sliderTrail').disabled=permanentTrail;});
+document.querySelectorAll('input[name=grid]').forEach(r=>r.addEventListener('change',()=>{gridMode=r.value;}));
+
+// ── Resize ────────────────────────────────────────────────────────────────
+function resize(){const wrap=canvas.parentElement;canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;initStars(canvas.width,canvas.height);}
+window.addEventListener('resize',resize);
+
+// ── Main loop ─────────────────────────────────────────────────────────────
+function loop(){
+  applyPan();
+  if(running)for(let i=0;i<SUBSTEPS;i++)physicsStep();
+  render();
+  requestAnimationFrame(loop);
+}
+
+resize(); loadPreset('solar'); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

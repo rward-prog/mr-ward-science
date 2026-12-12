@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solutionville</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2430;--panel:#c9ccd1;--hi:#f2f3f5;--lo:#8a8f98;--pix:'Silkscreen','Courier New',monospace;--body:'Trebuchet MS',Verdana,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#12202e;color:var(--ink);font-family:var(--body)}
+body{display:flex;justify-content:center;padding:18px 14px calc(24px + env(safe-area-inset-bottom,0px))}
+main{width:100%;max-width:980px}
+.title{font-family:var(--pix);color:#fff;text-align:center;font-size:clamp(20px,4vw,34px);margin:6px 0 2px;letter-spacing:1px}
+.sub{color:#c8d6e8;text-align:center;margin:0 0 14px;font-size:clamp(13px,2.2vw,17px)}
+#sign{display:block;margin:0 auto 18px;width:100%;max-width:300px;image-rendering:pixelated;border:3px solid #fff;box-shadow:0 0 0 1px #333}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+a.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:0 0 0 1px #4a4f58;padding:0;min-height:300px}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 3px #ffd83a,0 8px 24px rgba(0,0,0,.45);outline:none}
+a.card:active{transform:none}
+.bar{font-family:var(--pix);color:#fff;font-size:clamp(14px,2.2vw,18px);padding:8px 12px;display:flex;align-items:center;gap:10px}
+.mayor .bar{background:linear-gradient(90deg,#1f4e8c,#2f78c4)}
+.classic .bar{background:linear-gradient(90deg,#1d6b3a,#2e9d4f)}
+.bar canvas{width:34px;height:34px;image-rendering:pixelated;flex:none;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7)}
+.body{padding:6px 14px 4px;font-size:clamp(14px,2vw,16px);line-height:1.4}
+.body ul{margin:6px 0 0;padding-left:20px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
+.tag{background:#fff;border:1px solid #666;padding:2px 8px;font-size:12px;font-weight:bold}
+.go{margin:auto 14px 14px;font-family:var(--pix);font-size:clamp(14px,2vw,17px);text-align:center;padding:12px;background:#f4d35e;border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi)}
+.foot{color:#9fb2c8;font-size:12px;text-align:center;margin-top:16px;line-height:1.5}
+@media (max-width:720px){.cards{grid-template-columns:1fr}a.card{min-height:0}}
+@media (prefers-reduced-motion:reduce){a.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="title">SOLUTIONVILLE</h1>
+  <p class="sub">Replace the coal plant. Pick how you want to play.</p>
+  <canvas id="sign" width="260" height="230" role="img" aria-label="Welcome to Solutionville sign"></canvas>
+  <div class="cards">
+    <a class="card mayor" href="mayor/">
+      <div class="bar"><canvas id="icMayor" width="17" height="17"></canvas>MAYOR MODE</div>
+      <div class="body"><b>Run the town.</b> Time keeps moving, with a date and a pause button.
+        <ul><li>Set property tax and beach fees</li><li>Build plants and the roads they need</li><li>Approve rooftop solar for families</li><li>Keep the neighbors from getting angry</li></ul>
+        <p style="margin:8px 0 0">Goal: get coal down to 5% or less within 20 game years.</p></div>
+      <div class="tags"><span class="tag">Longer game</span><span class="tag">Save and continue</span></div>
+      <div class="go">PLAY MAYOR MODE</div>
+    </a>
+    <a class="card classic" href="classic/">
+      <div class="bar"><canvas id="icClassic" width="17" height="17"></canvas>CLASSIC MODE</div>
+      <div class="body"><b>Plan the power.</b> One budget, one plan, then see how it handles a year of weather.
+        <ul><li>Build geothermal, wind, solar and a dam</li><li>Stay under $30M and make 100.5M kWh</li><li>Avoid angering farms, the beach and the plover birds</li><li>Run the Year to test your plan</li></ul>
+        <p style="margin:8px 0 0">Matches the paper Solutionville activity.</p></div>
+      <div class="tags"><span class="tag">Shorter game</span><span class="tag">Academy numbers</span></div>
+      <div class="go">PLAY CLASSIC MODE</div>
+    </a>
+  </div>
+  <p class="foot">The two modes have separate save codes and separate leaderboards. Inside either game, tap Switch mode on the start screen to come back here.</p>
+</main>
+<script>
+(function(){
+  var c=document.getElementById('sign'),g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+  function paint(){
+    var R_=function(x,y,w,h,col){ g.fillStyle=col; g.fillRect(x,y,w,h); };
+    R_(0,0,260,230,'#9fd0f0'); R_(0,0,260,56,'#8cc4ec'); R_(0,56,260,36,'#b4dcf4');
+    g.fillStyle='#ffe066'; g.beginPath(); g.arc(218,34,15,0,6.3); g.fill(); g.strokeStyle='#ffc933'; g.lineWidth=2; for(var i=0;i<8;i++){ var a=i*Math.PI/4; g.beginPath(); g.moveTo(218+Math.cos(a)*19,34+Math.sin(a)*19); g.lineTo(218+Math.cos(a)*25,34+Math.sin(a)*25); g.stroke(); }
+    g.fillStyle='#fff'; [[20,30,40],[90,18,30],[150,44,34]].forEach(function(q){ g.fillRect(q[0],q[1],q[2],8); g.fillRect(q[0]+6,q[1]-6,q[2]-14,8); });
+    g.fillStyle='#86b95b'; g.beginPath(); g.moveTo(0,152); g.quadraticCurveTo(70,112,140,146); g.quadraticCurveTo(200,124,260,142); g.lineTo(260,230); g.lineTo(0,230); g.fill();
+    g.fillStyle='#74a84c'; g.beginPath(); g.moveTo(0,172); g.quadraticCurveTo(90,150,170,170); g.quadraticCurveTo(220,160,260,168); g.lineTo(260,230); g.lineTo(0,230); g.fill();
+    [[22,122,1],[48,130,.8],[238,126,.9]].forEach(function(q){ var x=q[0],y=q[1],s=q[2]; R_(x,y,2,Math.round(24*s),'#f4f6f8'); g.save(); g.translate(x+1,y); g.rotate(x*.3); g.fillStyle='#fff'; for(var i=0;i<3;i++){ g.rotate(2.0944); g.fillRect(-1,-Math.round(13*s),2,Math.round(13*s)); } g.restore(); });
+    R_(0,184,260,5,'#6ea44a'); R_(0,189,260,41,'#5d6168'); R_(0,189,260,2,'#8b9098'); for(var x=6;x<260;x+=34) R_(x,208,20,3,'#f2d96b');
+    R_(54,134,10,56,'#8a5a2b'); R_(54,134,3,56,'#a8723a'); R_(196,134,10,56,'#8a5a2b'); R_(196,134,3,56,'#a8723a'); R_(48,186,22,4,'rgba(0,0,0,.25)'); R_(190,186,22,4,'rgba(0,0,0,.25)');
+    R_(20,38,220,100,'#16482c'); R_(24,42,212,92,'#2e7d4f'); g.strokeStyle='#fff'; g.lineWidth=3; g.strokeRect(31.5,49.5,197,77);
+    g.textAlign='center'; g.fillStyle='#fff'; var fam='Silkscreen,"Courier New",monospace';
+    g.font='bold 13px '+fam; g.fillText('WELCOME TO',130,72);
+    var fs=24; g.font='bold '+fs+'px '+fam; while(g.measureText('SOLUTIONVILLE').width>186&&fs>10){ fs--; g.font='bold '+fs+'px '+fam; }
+    g.fillText('SOLUTIONVILLE',130,72+8+fs);
+    var f2=10, sub='POP. 30,000  \u2022  CLEAN ENERGY'; g.font='bold '+f2+'px '+fam; while(g.measureText(sub).width>176&&f2>6){ f2--; g.font='bold '+f2+'px '+fam; } g.fillStyle='#ffe066'; g.fillText(sub,130,120);
+    R_(20,38,220,3,'#3f9a65'); R_(20,135,220,3,'#0f3320');
+  }
+  paint(); try{ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(paint); }catch(e){}
+  // tiny pixel icons
+  var m=document.getElementById('icMayor').getContext('2d'); m.imageSmoothingEnabled=false; m.fillStyle='#fff'; m.beginPath(); m.arc(8.5,8.5,7,0,6.3); m.fill(); m.fillStyle='#1f4e8c'; m.fillRect(8,3,1,6); m.fillRect(8,8,4,1);
+  var k=document.getElementById('icClassic').getContext('2d'); k.imageSmoothingEnabled=false; k.fillStyle='#fff'; k.fillRect(8,7,2,9); k.save(); k.translate(9,7); for(var i=0;i<3;i++){ k.rotate(2.0944); k.fillRect(-1,-6,2,6); } k.restore();
+})();
+</script>
+</body>
+</html>

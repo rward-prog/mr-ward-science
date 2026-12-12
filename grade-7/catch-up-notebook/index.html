@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch-Up Notebook: Mr. Ward's 7th Grade Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFDFF; --desk:#E6EDF5; --grid:#E4EDF6;
+  --ink:#14213D; --soft:#4A5A75;
+  --blue:#2F63A8; --blue-soft:#DDEAF8;
+  --margin:#E4572E; --hi:#FFE766;
+  --ok:#0F7B6C; --ok-soft:#D8F1EB;
+  --no:#B33A1D; --no-soft:#FCE2DA;
+  --hand:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);
+  font:18px/1.6 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+
+/* the notebook page */
+.page{max-width:820px;margin:20px auto 60px;position:relative;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  border:2px solid var(--ink);border-radius:10px 14px 10px 12px;
+  padding:28px 28px 60px 86px}
+.page::before{content:"";position:absolute;left:60px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.45}
+@media (max-width:640px){
+  .page{margin:0;border-width:0 0 0 0;border-radius:0;padding:20px 16px 56px 36px}
+  .page::before{left:22px}
+}
+
+h1,h2,h3{font-family:var(--hand);font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(46px,9vw,68px)}
+h2{font-size:clamp(34px,6vw,42px);margin:44px 0 10px}
+h3{font-size:28px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:62ch}
+.sub{color:var(--soft);font-size:19px;max-width:56ch;margin-top:10px}
+mark{background:linear-gradient(transparent 52%,var(--hi) 52%,var(--hi) 94%,transparent 94%);color:inherit;padding:0 2px}
+
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--blue);margin:-6px 0 8px -4px;padding:0 4px}
+.back:hover{text-decoration:underline}
+
+/* buttons */
+.btn{appearance:none;font:inherit;font-weight:700;cursor:pointer;min-height:48px;padding:8px 20px;
+  border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.btn:hover{background:var(--blue-soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#244f88}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* header block of a lesson, like the notebook header in class */
+.nbhead{border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.nbhead .label{font-family:var(--hand);font-size:28px;color:var(--soft);margin-right:8px}
+.nbhead h1{overflow-wrap:anywhere}
+@media (max-width:640px){.nbhead .label{display:block;margin:0 0 2px}.nbhead h1{font-size:clamp(32px,9.5vw,46px)}}
+
+.callout{background:var(--blue-soft);border-left:5px solid var(--blue);border-radius:4px 12px 12px 4px;padding:14px 18px;margin:18px 0}
+.callout p:last-child{margin:0}
+.callout.warn{background:#FFF4C2;border-left-color:#C99A00}
+
+/* home */
+.progress{margin:22px 0 4px;font-weight:700}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;max-width:420px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.part{margin-top:34px}
+.part h2{margin:0 0 4px}
+.part .why{color:var(--soft);margin:0 0 12px}
+.lesson-link{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;
+  background:var(--paper);border:2px solid var(--ink);border-radius:12px 14px 12px 16px;padding:12px 16px;margin:10px 0;min-height:64px}
+a.lesson-link:hover{background:var(--blue-soft)}
+.lesson-link.soon{border-style:dashed;border-color:#8B97AB;color:var(--soft);cursor:default}
+.tick{flex:none;width:34px;height:34px;border:2px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff;margin-top:2px}
+.lesson-link.done .tick{background:var(--ok);border-color:var(--ok)}
+.lesson-link b{font-size:20px;display:block;line-height:1.3}
+.lesson-link span.meta{color:var(--soft);font-size:16px;display:block}
+.badge{display:inline-block;font-size:14px;font-weight:700;border:2px solid #8B97AB;border-radius:20px;padding:0 10px;margin-left:6px;vertical-align:2px}
+.note-small{color:var(--soft);font-size:16px;margin-top:28px}
+
+/* think / reveal */
+.think{background:var(--paper);border:2px solid var(--ink);border-radius:12px 14px 12px 16px;padding:16px 18px;margin:14px 0}
+.think .q{font-weight:700;margin-bottom:6px}
+.think .hint{color:var(--soft);font-size:16px;margin-bottom:10px}
+.answer{margin-top:12px;padding:12px 16px;background:var(--ok-soft);border-left:5px solid var(--ok);border-radius:4px 12px 12px 4px}
+.answer[hidden]{display:none}
+
+/* cards */
+.group-title{font-family:var(--hand);font-size:30px;margin:26px 0 8px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:12px 14px 12px 16px;padding:12px 14px;display:flex;gap:12px}
+.card svg{flex:none}
+.card h3{font-size:30px}
+.card p{margin:0 0 6px;font-size:17px;line-height:1.45}
+.tag{display:inline-block;font-size:14px;font-weight:700;background:#E9F6D7;border:2px solid #6BA04B;border-radius:20px;padding:0 9px;line-height:1.5}
+.tag.both{background:var(--blue-soft);border-color:var(--blue)}
+.pic{color:var(--soft);font-style:italic;font-size:16px}
+
+/* explorer */
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin:6px 0 10px}
+.seg button{appearance:none;border:0;background:#fff;font:inherit;font-weight:700;min-height:46px;padding:6px 18px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button+button{border-left:2px solid var(--ink)}
+.cellwrap{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px}
+.cellwrap svg{display:block;width:100%;height:auto}
+.org{cursor:pointer;outline:none}
+.org:hover,.org:focus-visible{filter:drop-shadow(0 0 5px #FFC800)}
+.org.sel{filter:drop-shadow(0 0 3px #FFC800) drop-shadow(0 0 7px #FFC800)}
+.org:focus-visible{filter:drop-shadow(0 0 3px #2F63A8) drop-shadow(0 0 7px #FFC800)}
+.info{margin-top:10px;background:var(--paper);border:2px solid var(--ink);border-radius:12px 14px 12px 16px;padding:12px 16px;min-height:112px;display:flex;gap:14px;align-items:flex-start}
+.info svg{flex:none}
+.info h3{font-size:34px}
+.info p{margin:0 0 6px}
+
+/* video */
+.video{position:relative;padding-bottom:56.25%;height:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* protein path */
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;position:relative;margin:14px 0 12px;padding:44px 3px 0}
+.slot{aspect-ratio:1/1;max-width:78px;width:100%;margin:0 auto;border:2px dashed #8B97AB;border-radius:50%;display:grid;place-items:center;background:#fff;overflow:hidden}
+.slot.filled{border:2px solid var(--ink);border-style:solid;background:var(--ok-soft)}
+.slot svg{width:70%;height:70%}
+.slot.start{border-style:solid;border-color:var(--ink);background:#fff;font-size:13px;font-weight:700;text-align:center;line-height:1.1;padding:4px}
+.protein{position:absolute;top:0;left:calc(100%/12);width:36px;height:36px;margin-left:-18px;border-radius:50%;
+  background:#F2A65A;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700;
+  transition:left .55s cubic-bezier(.3,.7,.3,1)}
+.protein::after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.choice{appearance:none;font:inherit;font-weight:700;cursor:pointer;min-height:64px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;text-align:left;color:var(--ink)}
+.choice span{min-width:0;overflow-wrap:break-word}
+.choice svg{flex:none;width:36px;height:36px}
+.choice:hover:not(:disabled){background:var(--blue-soft)}
+.choice:disabled{opacity:.4;cursor:default}
+.choice.shake{animation:shake .35s;border-color:var(--no);background:var(--no-soft)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.say{min-height:76px;margin:12px 0;padding:12px 16px;border-radius:4px 12px 12px 4px;background:var(--paper);border-left:5px solid var(--blue);border:2px solid var(--ink);border-left-width:5px}
+.say.bad{background:var(--no-soft);border-color:var(--no)}
+.say.good{background:var(--ok-soft);border-color:var(--ok)}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.mbtn{appearance:none;font:inherit;cursor:pointer;min-height:58px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;text-align:left;display:flex;gap:8px;align-items:center;font-size:17px;line-height:1.3}
+.mbtn span{min-width:0;overflow-wrap:break-word}
+.mbtn svg{flex:none;width:34px;height:34px}
+.mbtn.name{font-weight:700}
+.mbtn[aria-pressed="true"]{background:#FFF4C2;border-color:#C99A00;box-shadow:0 0 0 2px #C99A00}
+.mbtn.matched{background:var(--ok-soft);border-color:var(--ok);cursor:default}
+.mbtn.shake{animation:shake .35s;background:var(--no-soft);border-color:var(--no)}
+@media (max-width:520px){.match{grid-template-columns:162px 1fr;gap:8px}.mbtn{font-size:15px;padding:4px 7px;gap:6px}.mbtn.name{font-size:14.5px}.mbtn svg{width:24px;height:24px}}
+
+/* quiz */
+.quiz{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:18px}
+.quiz .qn{color:var(--soft);font-weight:700;font-size:16px}
+.quiz .qtext{font-size:21px;font-weight:700;margin:4px 0 14px;max-width:none}
+.opts{display:grid;gap:10px}
+.opt{appearance:none;font:inherit;text-align:left;cursor:pointer;min-height:54px;padding:8px 14px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px}
+.opt:hover:not(:disabled){background:var(--blue-soft)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);font-weight:700}
+.opt.wrong{background:var(--no-soft);border-color:var(--no)}
+.opt.dim{opacity:.72}
+.fb{margin-top:14px;padding:12px 16px;border-radius:4px 12px 12px 4px;border-left:5px solid}
+.fb.good{background:var(--ok-soft);border-color:var(--ok)}
+.fb.bad{background:var(--no-soft);border-color:var(--no)}
+.fb p{margin:0}
+.big-score{font-family:var(--hand);font-size:56px;font-weight:700;line-height:1}
+.missed{margin:10px 0 0;padding-left:20px}
+.missed li{margin-bottom:6px}
+
+.finish{margin-top:44px;border-top:2px solid var(--ink);padding-top:22px}
+.finish .done-msg{color:var(--ok);font-weight:700}
+
+
+/* embedded games */
+.game{background:var(--paper);border:2px solid var(--ink);border-radius:12px 14px 12px 16px;padding:16px 18px;margin:14px 0}
+.game h3{font-size:34px}
+.game p{margin:0 0 10px}
+.game .optional{display:inline-block;font-size:14px;font-weight:700;border:2px solid #8B97AB;border-radius:20px;padding:0 10px;margin-left:8px;vertical-align:6px;color:var(--soft);font-family:'Atkinson Hyperlegible',system-ui,sans-serif}
+.gframe{margin-top:14px}
+.gframe iframe{display:block;width:100%;height:min(78vh,680px);min-height:460px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.gframe .fallback{color:var(--soft);font-size:16px;margin:8px 0 0}
+.linkbtn{text-decoration:none;display:inline-flex;align-items:center}
+table.facts{border-collapse:collapse;width:100%;max-width:560px;background:var(--paper);margin:10px 0 16px;font-size:17px}
+table.facts th,table.facts td{border:2px solid var(--ink);padding:8px 12px;text-align:left}
+table.facts th{background:var(--blue-soft)}
+.next{margin-top:14px}
+.mdl{margin:6px 0 0}.mdl dt{font-weight:700;color:var(--soft);font-size:15px;margin-top:6px}.mdl dd{margin:0}.card .pic{margin:0}
+.venn3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.venn3 > div{background:var(--paper);border:2px solid var(--ink);border-radius:12px 14px 12px 16px;padding:10px 12px}
+.venn3 h3{font-size:30px}
+.venn3 ul{margin:6px 0 0;padding-left:20px}
+.venn3 li{margin-bottom:4px}
+.venn3 .p{background:#EEF8DF}.venn3 .b{background:var(--blue-soft)}.venn3 .a{background:#FDEBDD}
+@media (max-width:640px){.venn3{grid-template-columns:1fr}}
+
+/* graph builder + helpers */
+.gb{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:16px 18px}
+.gb .step{margin:14px 0 6px;font-weight:700}
+.gb .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;font:inherit;cursor:pointer;min-height:46px;padding:6px 14px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px;text-align:left}
+.chip:hover{background:var(--blue-soft)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chip.shake{animation:shake .35s;background:var(--no-soft);border-color:var(--no);color:var(--ink)}
+.gb svg.graph{display:block;width:100%;max-width:440px;height:auto;background:#fff;border:2px solid var(--ink);border-radius:10px;margin:12px 0}
+.rubric{list-style:none;margin:8px 0 0;padding:0;max-width:62ch}
+.rubric li{padding:4px 0 4px 30px;position:relative}
+.rubric li::before{position:absolute;left:0;font-weight:700}
+.rubric li.ok::before{content:"\2713";color:var(--ok)}
+.rubric li.no::before{content:"\2717";color:var(--no)}
+.rubric li.no{font-weight:700}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.kv{grid-template-columns:1fr}}
+.kv table.facts{max-width:none;margin:6px 0}
+table.facts caption{caption-side:top}
+
+/* Murphy, the study buddy */
+.murphy{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);flex:none;background:#fff;display:block}
+.murphy.lg{width:96px;height:96px}
+.buddy{display:flex;align-items:center;gap:14px;margin:16px 0 0;max-width:62ch;font-weight:700}
+.fb{display:flex;gap:12px;align-items:center}
+.fb p{flex:1;min-width:0}
+.done-msg{display:flex;align-items:center;gap:12px}
+.done-msg:empty{display:none}
+.endrow{display:flex;align-items:center;gap:16px}
+.endrow .big-score{font-size:clamp(34px,9vw,56px);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="page" id="app" aria-live="off"></main>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- small helpers ---------- */
+const frag = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* Murphy photos: cropped to his face, resized, metadata removed */
+const MURPHY = {"underbite": "data:image/jpeg;base64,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", "bone": "data:image/jpeg;base64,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", "paws": "data:image/jpeg;base64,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", "snowboy": "data:image/jpeg;base64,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", "nose": "data:image/jpeg;base64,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", "snowstand": "data:image/jpeg;base64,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", "sideeye": "data:image/jpeg;base64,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", "face": "data:image/jpeg;base64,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", "eyes": "data:image/jpeg;base64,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", "worried": "data:image/jpeg;base64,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", "leash": "data:image/jpeg;base64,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"};
+const HAPPY = ['bone', 'paws', 'snowboy', 'leash'], SYMP = ['eyes', 'worried', 'face', 'sideeye'];
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const mur = (k, cls) => `<img class="murphy ${cls || ''}" src="${MURPHY[k]}" alt="" width="${cls === 'lg' ? 96 : 56}" height="${cls === 'lg' ? 96 : 56}">`;
+
+/* progress is saved on this device only; falls back to memory if storage is blocked */
+const Store = (function () {
+  let ok = false; const mem = {};
+  try { localStorage.setItem('__w', '1'); localStorage.removeItem('__w'); ok = true; } catch (e) {}
+  return {
+    get(k, d) { try { if (ok) { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } } catch (e) {} return (k in mem) ? mem[k] : d; },
+    set(k, v) { mem[k] = v; try { if (ok) localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+})();
+const KEY = 'wardCatchup.v1';
+const getProg = () => Store.get(KEY, { done: {}, quiz: {} });
+const saveProg = (p) => Store.set(KEY, p);
+
+/* ---------- doodle icons ---------- */
+const svg = (inner, size) => `<svg viewBox="0 0 64 64" width="${size || 56}" height="${size || 56}" aria-hidden="true" focusable="false" fill="none" stroke="#14213D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ICON = {
+  nucleus: '<circle cx="32" cy="32" r="22" fill="#D6CFF7"/><circle cx="26" cy="27" r="7" fill="#8F82DB"/><path d="M33 41q4-7 8 0t7-2" stroke="#5B4DB7" stroke-width="2.2"/>',
+  ribosomes: '<circle cx="20" cy="24" r="7" fill="#F2A65A"/><circle cx="41" cy="21" r="5" fill="#F2A65A"/><circle cx="35" cy="42" r="8" fill="#F2A65A"/><circle cx="15" cy="45" r="4" fill="#F2A65A"/>',
+  er: '<path d="M7 18q8-10 16 0t16 0t16 0" stroke="#4E8FD6" stroke-width="6"/><path d="M7 32q8-10 16 0t16 0t16 0" stroke="#4E8FD6" stroke-width="6"/><path d="M7 46q8-10 16 0t16 0t16 0" stroke="#4E8FD6" stroke-width="6"/>',
+  golgi: '<path d="M9 17q23-12 46 0" stroke="#E56A9B" stroke-width="6"/><path d="M11 28q21-10 42 0" stroke="#E56A9B" stroke-width="6"/><path d="M13 39q19-9 38 0" stroke="#E56A9B" stroke-width="6"/><path d="M15 50q17-8 34 0" stroke="#E56A9B" stroke-width="6"/>',
+  cytoplasm: '<rect x="8" y="10" width="48" height="44" rx="16" fill="#DDF2E4"/><circle cx="22" cy="26" r="2" fill="#14213D"/><circle cx="40" cy="22" r="2" fill="#14213D"/><circle cx="32" cy="38" r="2" fill="#14213D"/><circle cx="46" cy="42" r="2" fill="#14213D"/><circle cx="20" cy="44" r="2" fill="#14213D"/>',
+  membrane: '<rect x="9" y="14" width="46" height="36" rx="15" stroke="#D9774F" stroke-width="5"/><path d="M32 2v9m-4-4 4 4 4-4"/><path d="M32 62v-9m-4 4 4-4 4 4"/>',
+  mitochondria: '<ellipse cx="32" cy="32" rx="26" ry="15" fill="#F7B3A6"/><path d="M13 32q4-9 8 0t8 0t8 0t8 0" stroke="#B4452E" stroke-width="2.5"/>',
+  chloroplasts: '<ellipse cx="32" cy="32" rx="26" ry="15" fill="#8FD07F"/><rect x="16" y="25" width="9" height="14" rx="3" fill="#3E8E41"/><rect x="28" y="25" width="9" height="14" rx="3" fill="#3E8E41"/><rect x="40" y="25" width="9" height="14" rx="3" fill="#3E8E41"/>',
+  cellwall: '<rect x="6" y="8" width="52" height="48" rx="8" fill="#CFE3A8" stroke-width="3.5"/><rect x="16" y="18" width="32" height="28" rx="6" fill="#E6F4EA" stroke="#D9774F"/>',
+  lysosomes: '<circle cx="32" cy="32" r="21" fill="#FFD59A"/><circle cx="26" cy="28" r="2.6" fill="#C77B1D"/><circle cx="38" cy="26" r="2.6" fill="#C77B1D"/><circle cx="33" cy="39" r="2.6" fill="#C77B1D"/>',
+  vacuole: '<path d="M11 36C8 18 30 8 46 14c12 6 12 30-2 38-14 6-30 0-33-16Z" fill="#C4E7F3"/><path d="M21 22q6-6 14-4" stroke="#fff" stroke-width="3"/>',
+  cilia: '<ellipse cx="32" cy="40" rx="21" ry="12" fill="#E8E1A8"/><path d="M13 32l-4-12M21 28l-2-14M30 27v-15M39 27l2-15M47 29l4-13M53 35l8-7"/>',
+  flagella: '<ellipse cx="22" cy="36" rx="16" ry="11" fill="#E8E1A8"/><path d="M38 34q8-14 12 0t10-10" stroke-width="3"/>'
+};
+const icon = (id, size) => svg(ICON[id], size);
+
+/* ---------- organelle facts: only what was taught in class ---------- */
+const ORGS = [
+  { id: 'nucleus', name: 'Nucleus', group: 'protein', where: 'both', job: 'Holds and protects the DNA.',
+    more: 'DNA is the instructions for making proteins. The nucleus is not a control center. It is more like a recipe that stays safe inside.', pic: 'A recipe book kept safe in a locked office.' },
+  { id: 'ribosomes', name: 'Ribosomes', group: 'protein', where: 'both', job: 'Make proteins from the DNA instructions.',
+    more: 'Cells make protein, so building it is the big job.', pic: 'The workers who build the product.' },
+  { id: 'er', name: 'Endoplasmic reticulum', group: 'protein', where: 'both', job: 'Moves proteins around.',
+    more: 'It comes in two kinds: rough and smooth.', pic: 'Conveyor belts carrying the product.' },
+  { id: 'golgi', name: 'Golgi', group: 'protein', where: 'both', job: 'Packages proteins to send them to their destination.',
+    more: 'Also called the Golgi apparatus or Golgi body.', pic: 'The packing and shipping department.' },
+  { id: 'membrane', name: 'Cell membrane', group: 'keep', where: 'both', job: 'Lets things in and out of the cell.',
+    more: '', pic: 'The doors and the security gate.' },
+  { id: 'cytoplasm', name: 'Cytoplasm', group: 'keep', where: 'both', job: 'The gel that fills the cell.',
+    more: 'The organelles sit in it.', pic: 'The factory floor.' },
+  { id: 'mitochondria', name: 'Mitochondria', group: 'keep', where: 'both', job: 'The powerhouse of the cell. Turns carbs into energy.',
+    more: 'Plant cells have mitochondria too.', pic: 'The power plant.' },
+  { id: 'lysosomes', name: 'Lysosomes', group: 'keep', where: '', job: 'Dispose of waste. They are pockets of acid.',
+    more: '', pic: 'The recycling and trash crew.' },
+  { id: 'vacuole', name: 'Vacuole', group: 'keep', where: '', job: 'Storage.',
+    more: 'Plant cells have one large vacuole. Animal cells have small ones or none.', pic: 'The storage warehouse.' },
+  { id: 'chloroplasts', name: 'Chloroplasts', group: 'plant', where: 'plant', job: 'Make sugar from sunlight.',
+    more: 'Mitochondria can then use that sugar for energy.', pic: 'Solar panels.' },
+  { id: 'cellwall', name: 'Cell wall', group: 'plant', where: 'plant', job: 'Gives structure to plants. It is made of cellulose.',
+    more: '', pic: 'The strong outer walls of the building.' },
+  { id: 'cilia', name: 'Cilia', group: 'move', where: '', job: 'Many long hairs.',
+    more: 'A cell appendage.', pic: 'A fringe of oars.' },
+  { id: 'flagella', name: 'Flagella', group: 'move', where: '', job: 'One long hair.',
+    more: 'A cell appendage.', pic: 'A single whip-like tail.' }
+];
+const ORG = Object.fromEntries(ORGS.map((o) => [o.id, o]));
+const WHERE_TAG = { plant: '<span class="tag">Plant cells only</span>', both: '<span class="tag both">Plant and animal cells</span>' };
+
+/* ---------- lesson list (the guided path) ---------- */
+const PARTS = [
+  { title: 'Part 1: Experiments and graphing', why: 'How scientists ask and answer questions.', lessons: [
+    { id: 'observe', ready: true, title: 'Observation, inference, and prediction', min: 20, blurb: 'Seeing it, figuring it out, and guessing what happens next.' },
+    { id: 'experiments', ready: true, title: 'Experiments: variables and groups', min: 25, blurb: 'What you change, what you measure, and what stays the same.' },
+    { id: 'hypotheses', ready: true, title: 'Hypotheses and p-values', min: 20, blurb: 'Educated predictions, null hypotheses, and "could it just be luck?"' },
+    { id: 'graphing', ready: true, title: 'Graphing', min: 25, blurb: 'Which graph to use and how to make a great one.' } ] },
+  { title: 'Part 2: Macromolecules', why: 'What you eat and what you are made of.', lessons: [
+    { id: 'macromolecules', ready: true, title: 'Macromolecules', min: 25, blurb: 'Carbs, proteins, lipids, and nucleic acids.' } ] },
+  { title: 'Part 3: Cells', why: 'The smallest living things.', lessons: [
+    { id: 'cellsize', ready: true, title: 'Cell size and scale', min: 15, blurb: 'How small is a cell?' },
+    { id: 'organelles', ready: true, title: 'Organelles', min: 30, blurb: 'The parts of a cell and the job each one does.' },
+    { id: 'proeuk', ready: true, title: 'Prokaryotes, eukaryotes, and endosymbiosis', min: 25, blurb: 'Two kinds of cells and how one became the other.' },
+    { id: 'plantanimal', ready: true, title: 'Plant cells vs. animal cells', min: 15, blurb: 'What they share and what makes them different.' },
+    { id: 'final', ready: true, title: 'Final challenge', min: 20, blurb: 'A mixed quiz on everything.' } ] }
+];
+const ALL = PARTS.flatMap((p) => p.lessons);
+
+/* ---------- reusable blocks ---------- */
+function thinkBlock(q, hint, answerHtml) {
+  const el = frag(`<div class="think"><div class="q">${q}</div><div class="hint">${hint || 'Say your answer out loud first, then tap to compare.'}</div>
+    <button class="btn" type="button" aria-expanded="false">Show an answer</button><div class="answer" hidden>${answerHtml}</div></div>`);
+  const btn = el.querySelector('button'), ans = el.querySelector('.answer');
+  btn.addEventListener('click', () => { const open = ans.hidden; ans.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Hide the answer' : 'Show an answer'; });
+  return el;
+}
+
+function videoBlock(id, title, note) {
+  return frag(`<div><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(title)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <p style="margin-top:10px">${note} <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Video not playing? Open it on YouTube.</a></p></div>`);
+}
+
+/* tappable cell diagram: animal or plant */
+function explorerBlock() {
+  let mode = 'animal', sel = null;
+  const root = frag('<div></div>');
+  const dots = (pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="rgba(0,0,0,0.001)"/><circle cx="${x}" cy="${y}" r="4.5" fill="#F2A65A" stroke="#14213D" stroke-width="1.4"/>`).join('');
+  const er = (x, y) => `<rect x="${x - 8}" y="${y - 22}" width="108" height="88" fill="rgba(0,0,0,0.001)"/>` + [0, 1, 2].map((i) => `<path d="M${x} ${y + i * 22}q16-16 32 0t32 0t32 0" fill="none" stroke="#4E8FD6" stroke-width="10" stroke-linecap="round"/>`).join('');
+  const golgi = (x, y) => `<rect x="${x - 6}" y="${y - 34}" width="92" height="64" fill="rgba(0,0,0,0.001)"/>` + [0, 1, 2, 3].map((i) => `<path d="M${x + i * 3} ${y - i * 11}q${37 - i * 3} -16 ${74 - i * 6} 0" fill="none" stroke="#E56A9B" stroke-width="9" stroke-linecap="round"/>`).join('');
+  const mito = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="40" ry="21" fill="#F7B3A6" stroke="#14213D" stroke-width="2.6"/><path d="M-28 0q7-14 14 0t14 0t14 0t14 0" fill="none" stroke="#B4452E" stroke-width="2.6"/></g>`;
+  const chl = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="34" ry="19" fill="#8FD07F" stroke="#14213D" stroke-width="2.6"/>${[-18, -5, 8].map((dx) => `<rect x="${dx}" y="-8" width="10" height="16" rx="3" fill="#3E8E41"/>`).join('')}</g>`;
+  const nucleus = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#D6CFF7" stroke="#14213D" stroke-width="3"/><circle cx="${x - 14}" cy="${y - 10}" r="${r * 0.27}" fill="#8F82DB" stroke="#14213D" stroke-width="2"/><path d="M${x - 4} ${y + 22}q8-14 16 0t16-3" fill="none" stroke="#5B4DB7" stroke-width="2.6"/>`;
+  const g = (id, label, inner) => `<g class="org${sel === id ? ' sel' : ''}" data-org="${id}" tabindex="0" role="button" aria-label="${label}">${inner}</g>`;
+
+  function cell() {
+    if (mode === 'animal') {
+      return `<svg viewBox="0 0 640 440" role="group" aria-label="Animal cell diagram. Tap a part to learn about it.">
+        ${g('cytoplasm', 'Cytoplasm', '<path d="M320 24C470 14 610 100 606 220C602 340 480 420 320 416C160 420 34 336 34 220C34 104 170 34 320 24Z" fill="#E6F4EA"/>')}
+        ${g('nucleus', 'Nucleus', nucleus(225, 205, 60))}
+        ${g('er', 'Endoplasmic reticulum', er(300, 160))}
+        ${g('golgi', 'Golgi', golgi(400, 330))}
+        ${g('mitochondria', 'Mitochondria', mito(480, 140, 22) + mito(115, 320, -25))}
+        ${g('lysosomes', 'Lysosomes', '<circle cx="310" cy="355" r="17" fill="#FFD59A" stroke="#14213D" stroke-width="2.6"/><circle cx="305" cy="350" r="2.6" fill="#C77B1D"/><circle cx="316" cy="360" r="2.6" fill="#C77B1D"/><circle cx="120" cy="120" r="17" fill="#FFD59A" stroke="#14213D" stroke-width="2.6"/><circle cx="115" cy="116" r="2.6" fill="#C77B1D"/><circle cx="126" cy="125" r="2.6" fill="#C77B1D"/>')}
+        ${g('vacuole', 'Vacuole', '<circle cx="540" cy="265" r="21" fill="#C4E7F3" stroke="#14213D" stroke-width="2.6"/><path d="M531 258q4-5 10-3" fill="none" stroke="#fff" stroke-width="3"/>')}
+        ${g('ribosomes', 'Ribosomes', dots([[165, 95], [335, 92], [410, 235], [265, 305], [505, 335], [105, 225], [335, 285]]))}
+        ${g('membrane', 'Cell membrane', '<path d="M320 24C470 14 610 100 606 220C602 340 480 420 320 416C160 420 34 336 34 220C34 104 170 34 320 24Z" fill="none" stroke="#D9774F" stroke-width="9"/>')}
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 640 440" role="group" aria-label="Plant cell diagram. Tap a part to learn about it.">
+        ${g('cellwall', 'Cell wall', '<rect x="14" y="14" width="612" height="412" rx="36" fill="#CFE3A8" stroke="#14213D" stroke-width="4"/>')}
+        ${g('cytoplasm', 'Cytoplasm', '<rect x="40" y="40" width="560" height="360" rx="24" fill="#E6F4EA"/>')}
+        ${g('nucleus', 'Nucleus', nucleus(150, 160, 52))}
+        ${g('er', 'Endoplasmic reticulum', er(212, 135))}
+        ${g('golgi', 'Golgi', golgi(150, 300))}
+        ${g('vacuole', 'Large vacuole', '<ellipse cx="440" cy="225" rx="108" ry="135" fill="#C4E7F3" stroke="#14213D" stroke-width="3"/><path d="M370 140q30-34 70-30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>')}
+        ${g('mitochondria', 'Mitochondria', mito(105, 360, -18) + mito(290, 245, 32))}
+        ${g('chloroplasts', 'Chloroplasts', chl(290, 80, 12) + chl(295, 365, -10) + chl(565, 115, -40) + chl(560, 345, 35))}
+        ${g('ribosomes', 'Ribosomes', dots([[80, 235], [245, 320], [75, 100], [250, 200], [320, 165], [205, 370], [300, 310]]))}
+        ${g('membrane', 'Cell membrane', '<rect x="40" y="40" width="560" height="360" rx="24" fill="none" stroke="#D9774F" stroke-width="8"/>')}
+      </svg>`;
+  }
+  function infoHtml() {
+    if (!sel) return '<p style="color:var(--soft);margin:0">Tap any part of the cell to see what it does.</p>';
+    const o = ORG[sel]; const tag = WHERE_TAG[o.where] || '';
+    return `${icon(sel, 64)}<div><h3>${o.name}</h3><p><mark>${o.job}</mark></p>${o.more ? `<p>${o.more}</p>` : ''}<p class="pic">Picture it: ${o.pic}</p>${tag}</div>`;
+  }
+  function draw() {
+    root.innerHTML = `<div class="seg" role="group" aria-label="Cell type">
+        <button type="button" data-mode="animal" aria-pressed="${mode === 'animal'}">Animal cell</button>
+        <button type="button" data-mode="plant" aria-pressed="${mode === 'plant'}">Plant cell</button></div>
+      <div class="cellwrap">${cell()}</div>
+      <div class="info" id="info" aria-live="polite">${infoHtml()}</div>`;
+  }
+  root.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-mode]');
+    if (m) {
+      mode = m.dataset.mode; draw();
+      /* keep the selection only if that part exists in the new view */
+      if (sel && !root.querySelector(`.org[data-org="${sel}"]`)) { sel = null; draw(); }
+      const mb = root.querySelector(`[data-mode="${mode}"]`); if (mb) mb.focus({ preventScroll: true });
+      return;
+    }
+    const o = e.target.closest('.org');
+    if (o) { sel = o.dataset.org; draw(); const t = root.querySelector(`.org[data-org="${sel}"]`); if (t) t.focus({ preventScroll: true }); }
+  });
+  root.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('org')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+  draw();
+  return root;
+}
+
+function cardsBlock() {
+  const groups = [
+    ['protein', 'The protein team'], ['keep', 'Keeping the cell running'], ['plant', 'Plant extras'], ['move', 'Getting around']
+  ];
+  const root = frag('<div></div>');
+  groups.forEach(([gid, title]) => {
+    const items = ORGS.filter((o) => o.group === gid);
+    root.insertAdjacentHTML('beforeend', `<div class="group-title">${title}</div><div class="cards">${items.map((o) => `
+      <div class="card">${icon(o.id, 56)}<div><h3>${o.name}</h3><p><mark>${o.job}</mark></p>${o.more ? `<p>${o.more}</p>` : ''}${WHERE_TAG[o.where] || ''}</div></div>`).join('')}</div>`);
+  });
+  return root;
+}
+
+/* build a protein: tap the stops in order */
+function proteinBlock() {
+  const STEPS = [
+    { id: 'nucleus', say: 'The nucleus holds and protects the DNA, which is the instructions for the protein.', hint: 'Every protein starts with instructions. Which organelle holds and protects the DNA?' },
+    { id: 'ribosomes', say: 'A ribosome uses the instructions to make the protein.', hint: 'The instructions are ready, but nothing has built the protein yet.' },
+    { id: 'er', say: 'The endoplasmic reticulum moves the protein around.', hint: 'The protein is built. Which organelle moves proteins around?' },
+    { id: 'golgi', say: 'The Golgi packages the protein to send it to its destination.', hint: 'The protein has been moved. Now it needs to be packaged to send to its destination.' },
+    { id: 'membrane', say: 'The package leaves through the cell membrane, which lets things in and out.', hint: 'The package is ready to go. What lets things out of the cell?' }
+  ];
+  const root = frag('<div></div>');
+  let step = 0, order = shuffle(STEPS.map((s) => s.id));
+  function draw(msg, cls) {
+    const slots = STEPS.map((s, i) => `<div class="slot ${i < step ? 'filled' : ''}" aria-label="Stop ${i + 1}${i < step ? ': ' + ORG[s.id].name : ''}">${i < step ? icon(s.id, 40) : ''}</div>`).join('');
+    const pos = step === 0 ? 0 : step; /* column index: 0 is Start */
+    root.innerHTML = `<div class="track" aria-hidden="false">
+        <div class="protein" style="left:calc(${(pos + 0.5)} * 100% / 6)" aria-hidden="true">P</div>
+        <div class="slot start">Start</div>${slots}</div>
+      <div class="say ${cls || ''}" role="status" aria-live="polite">${msg || 'A cell needs a new protein. Tap the first organelle the protein needs.'}</div>
+      ${step < STEPS.length ? `<div class="choices">${order.map((id) => `<button type="button" class="choice" data-id="${id}" ${STEPS.slice(0, step).some((s) => s.id === id) ? 'disabled' : ''}>${icon(id, 36)}<span>${ORG[id].name}</span></button>`).join('')}</div>`
+      : `<div class="callout"><p><b>Say it out loud:</b> The nucleus holds and protects the DNA instructions. A ribosome makes the protein. The ER moves it around. The Golgi packages it, and it leaves through the cell membrane.</p></div><button class="btn" type="button" data-again>Play again</button>`}`;
+  }
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-again]')) { step = 0; order = shuffle(STEPS.map((s) => s.id)); draw(); return; }
+    const b = e.target.closest('.choice'); if (!b || b.disabled) return;
+    if (b.dataset.id === STEPS[step].id) {
+      const said = STEPS[step].say; step++;
+      draw(said + (step === STEPS.length ? ' Your protein made it out!' : ' Now what does it need?'), 'good');
+    } else {
+      const hint = STEPS[step].hint; const id = b.dataset.id;
+      draw('Not yet. ' + hint, 'bad');
+      const nb = root.querySelector(`.choice[data-id="${id}"]`); if (nb) { nb.classList.add('shake'); }
+    }
+  });
+  draw();
+  return root;
+}
+
+/* match organelles to jobs */
+function matchBlock() {
+  const pool = ORGS.filter((o) => o.id !== 'cilia' && o.id !== 'flagella');
+  const root = frag('<div></div>');
+  let set, names, jobs, sel, matched, misses;
+  function newRound() {
+    set = shuffle(pool).slice(0, 6); names = shuffle(set); jobs = shuffle(set); sel = null; matched = {}; misses = 0; draw();
+  }
+  function draw(msg) {
+    const done = Object.keys(matched).length === set.length;
+    root.innerHTML = `<p style="color:var(--soft)">Tap an organelle, then tap the job that goes with it.</p>
+      <div class="match"><div class="col">${names.map((o) => `<button type="button" class="mbtn name ${matched[o.id] ? 'matched' : ''}" data-n="${o.id}" aria-pressed="${sel === o.id}" ${matched[o.id] ? 'disabled' : ''}>${icon(o.id, 34)}<span>${o.name}</span></button>`).join('')}</div>
+      <div class="col">${jobs.map((o) => `<button type="button" class="mbtn ${matched[o.id] ? 'matched' : ''}" data-j="${o.id}" ${matched[o.id] ? 'disabled' : ''}>${matched[o.id] ? '&#10003; ' : ''}${o.job}</button>`).join('')}</div></div>
+      <div class="say ${done ? 'good' : ''}" role="status" aria-live="polite" style="min-height:0;margin-top:14px">${done ? `All matched with ${misses === 0 ? 'no mistakes' : misses + (misses === 1 ? ' mistake' : ' mistakes')}.` : (msg || '')}</div>
+      ${done ? '<button class="btn primary" type="button" data-new>New round</button>' : ''}`;
+  }
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-new]')) { newRound(); return; }
+    const n = e.target.closest('[data-n]'), j = e.target.closest('[data-j]');
+    if (n) { sel = (sel === n.dataset.n) ? null : n.dataset.n; draw(); const nb = root.querySelector(`[data-n="${n.dataset.n}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
+    if (j) {
+      if (!sel) { draw('Pick an organelle on the left first.'); return; }
+      if (sel === j.dataset.j) { matched[sel] = true; sel = null; draw(); }
+      else { misses++; const id = j.dataset.j; sel = null; draw('Not that one. Try again.'); const jb = root.querySelector(`[data-j="${id}"]`); if (jb) jb.classList.add('shake'); }
+    }
+  });
+  newRound();
+  return root;
+}
+
+/* checkpoint quiz: private, nothing is sent anywhere */
+const QBANK = {}; /* every lesson's checkpoint questions, used by the Final Challenge */
+function quizBlock(questions, lessonId, opts) {
+  const save = !(opts && opts.save === false);
+  if (lessonId && save && !(opts && opts.noRegister)) QBANK[lessonId] = questions; const label = (opts && opts.label) || 'Checkpoint';
+  const root = frag('<div class="quiz"></div>');
+  let ids, pos, score, missed, full = true;
+  function start(list, isFull) { full = isFull; ids = shuffle(list); pos = 0; score = 0; missed = []; show(); }
+  function show() {
+    if (pos >= ids.length) return finish();
+    const q = questions[ids[pos]];
+    const opts = q.fixed ? (q.opts || ['True', 'False']) : shuffle([q.a, ...q.w]);
+    root.innerHTML = `<div class="qn">Question ${pos + 1} of ${ids.length}</div><div class="qtext">${q.q}</div>
+      <div class="opts">${opts.map((o) => `<button type="button" class="opt" data-v="${esc(o)}">${o}</button>`).join('')}</div><div id="fb"></div>`;
+    root.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => answer(q, b)));
+  }
+  function answer(q, btn) {
+    const right = btn.dataset.v === q.a;
+    root.querySelectorAll('.opt').forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.v === q.a) { b.classList.add('right'); b.insertAdjacentHTML('afterbegin', '&#10003; '); }
+      else if (b === btn) { b.classList.add('wrong'); b.insertAdjacentHTML('afterbegin', '&#10007; '); }
+      else b.classList.add('dim');
+    });
+    if (right) score++; else missed.push(ids[pos]);
+    const last = pos === ids.length - 1;
+    root.querySelector('#fb').innerHTML = `<div class="fb ${right ? 'good' : 'bad'}" role="status">${mur(pickOne(right ? HAPPY : SYMP))}<p><b>${right ? 'Right.' : 'Not quite.'}</b> ${q.why}</p></div>
+      <div style="margin-top:12px"><button class="btn primary" type="button" id="next">${last ? 'See my score' : 'Next question'}</button></div>`;
+    const nx = root.querySelector('#next'); nx.focus(); nx.addEventListener('click', () => { pos++; show(); });
+  }
+  function breakdown() {
+    const T = {}; ids.forEach((qi) => { const q = questions[qi]; if (!q.topic) return; const t = T[q.lid] = T[q.lid] || { name: q.topic, r: 0, n: 0 }; t.n++; if (!missed.includes(qi)) t.r++; });
+    const keys = Object.keys(T); if (!keys.length) return '';
+    const weak = keys.filter((k) => T[k].r < T[k].n);
+    return `<p><b>How you did by lesson:</b></p><ul class="missed">${keys.map((k) => `<li>${T[k].name}: ${T[k].r} of ${T[k].n}</li>`).join('')}</ul>${weak.length ? `<p>Worth another look: ${weak.map((k) => `<a href="#/lesson/${k}">${T[k].name}</a>`).join(', ')}.</p>` : ''}`;
+  }
+  function finish() {
+    const total = ids.length;
+    if (full && save) { const p = getProg(); p.quiz[lessonId] = { score, total }; saveProg(p); }
+    const mm = score === total ? ['underbite', 'Murphy is so proud he is showing all his teeth.'] : score >= total * 0.7 ? ['bone', 'Murphy brought you a rainbow bone.'] : [pickOne(SYMP), 'Murphy believes in you.'];
+    root.innerHTML = `<div class="endrow">${mur(mm[0], 'lg')}<div><div class="qn">${full ? label + ' finished' : 'Retry round finished'}</div>
+      <div class="big-score">${score} of ${total}</div></div></div>
+      <p style="margin-top:8px"><b>${mm[1]}</b> ${score === total ? 'Perfect. You know this one.' : score >= total * 0.7 ? 'Solid. Look over the ones you missed.' : 'Good start. Read the notes again, then try the ones you missed.'} This score is just for you.</p>
+      ${breakdown()}
+      ${missed.length ? `<p><b>Review:</b></p><ul class="missed">${missed.map((i) => `<li>${questions[i].q}<br><b>${questions[i].a}.</b> ${questions[i].why}</li>`).join('')}</ul>` : ''}
+      <div class="row" style="margin-top:14px">${missed.length ? '<button class="btn primary" type="button" id="retry">Retry the ones I missed</button>' : ''}<button class="btn" type="button" id="again">Start over</button></div>`;
+    const r = root.querySelector('#retry'); if (r) r.addEventListener('click', () => start(missed.slice(), false));
+    root.querySelector('#again').addEventListener('click', () => { if (opts && opts.regen) questions = opts.regen(); start(questions.map((_, i) => i), true); });
+  }
+  start(questions.map((_, i) => i), true);
+  return root;
+}
+
+/* ---------- Mr. Ward's other sites ---------- */
+const GAMES = {
+  nucleus: { title: 'The Nucleus Desk', url: 'https://the-nucleus-desk.vercel.app/', blurb: 'Sort organelles at your desk. You start with a training cell and unlock more cells as you go.' },
+  slice: { title: 'Cell Slice', url: 'https://cell-ninja.vercel.app/', blurb: 'Slice the right cell parts as they fly by. It covers prokaryotes vs. eukaryotes, organelles, and plant vs. animal cells.' },
+  teamed: { title: 'How Cells Teamed Up', url: 'https://how-cells-teamed-up.vercel.app/', blurb: 'A six-stop story of endosymbiosis that ends in the Cell Arena game.' }
+};
+function gameBlock(key, why) {
+  const g = GAMES[key];
+  const el = frag(`<div class="game"><h3>${g.title}<span class="optional">Optional</span></h3><p>${g.blurb}</p>${why ? `<p><mark>${why}</mark></p>` : ''}
+    <div class="row"><button class="btn primary" type="button" data-play aria-expanded="false">Play here</button>
+    <a class="btn linkbtn" href="${g.url}" target="_blank" rel="noopener">Open in a new tab</a></div><div class="gframe" hidden></div></div>`);
+  const btn = el.querySelector('[data-play]'), box = el.querySelector('.gframe');
+  btn.addEventListener('click', () => {
+    const open = box.hidden;
+    if (open) {
+      box.innerHTML = `<iframe src="${g.url}" title="${esc(g.title)}" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <p class="fallback">If the game does not show up, tap "Open in a new tab" instead.</p>`;
+    } else { box.innerHTML = ''; }
+    box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close the game' : 'Play here';
+  });
+  return el;
+}
+
+/* ---------- lesson content ---------- */
+const TF = ['True', 'False'];
+const LESSON_CONTENT = {
+  organelles: {
+    title: 'Organelles',
+    intro: 'In class this took a few days of notes. Here it is in one place. Plan on about 30 minutes. You do not need to write anything. Say your answers out loud, then tap to check.',
+    build() {
+      const out = [];
+      const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+      add('<h2>Do Now</h2>');
+      add('<p>Cells have a lot to do. Think about everything a cell needs to get done every single day.</p>');
+      add(thinkBlock('What does a cell need to accomplish day to day?', 'Say your list out loud. Aim for at least four things.', 'Your list might include: getting energy, making proteins, getting rid of waste, storing things, letting things in and out, and protecting its DNA. Organelles are the parts of a cell that each take care of a job like these.'));
+
+      add('<h2>The big idea</h2>');
+      add('<p><mark>Cells make protein.</mark> Picture a cell as a factory. The thing it makes is protein, and <mark>DNA is the instructions</mark> for the proteins.</p>');
+      add('<p><mark>Cells are the smallest living things.</mark> Organelles are the parts inside a cell. On their own, organelles are not alive.</p>');
+      add('<div class="callout warn"><p><b>Heads up:</b> the nucleus is NOT a control center. In this class it is like a recipe: it holds and protects the instructions.</p></div>');
+
+      add('<h2>Explore a cell</h2>');
+      add('<p>Tap any part to see what it does. Switch between an animal cell and a plant cell to see what is different.</p>');
+      add(explorerBlock());
+
+      add('<h2>The organelle notes</h2>');
+      add('<p>This is everything from the organelle slides, grouped by job.</p>');
+      add(cardsBlock());
+
+      add('<h2>Watch</h2>');
+      add(videoBlock('8IlzKri08kk', 'Introduction to Cells: The Grand Cell Tour (Amoeba Sisters)', 'This is the Amoeba Sisters video from our class slides. It tours the parts you just explored.'));
+
+      add('<h2>Build a protein</h2>');
+      add('<p>A protein gets made in a certain order. Tap the organelles in the order the protein needs them.</p>');
+      add(proteinBlock());
+
+      add('<h2>Match the job</h2>');
+      add(matchBlock());
+
+      add('<h2>Extra practice</h2>');
+      add('<p>These are games Mr. Ward made for this unit. They are optional, and they are a fun way to practice.</p>');
+      add(gameBlock('nucleus', 'Best for: telling organelles apart and knowing what each one does.'));
+      add(gameBlock('slice', 'Best for: organelles, plant vs. animal cells, and prokaryotes vs. eukaryotes.'));
+
+      add('<h2>Think it through</h2>');
+      add(thinkBlock('How do mitochondria and chloroplasts work together?', 'Say it out loud, then compare.', 'Chloroplasts make sugar from sunlight. Mitochondria turn carbs, like that sugar, into energy for the cell.'));
+      add(thinkBlock('Why do muscle cells have more mitochondria than other cells?', 'Think about what muscles do all day.', 'Muscles do a lot of work, so they need a lot of energy. Mitochondria are the powerhouse that turns carbs into energy, so muscle cells need more of them.'));
+      add(thinkBlock('Trace the path of a protein through the cell. Name four organelles and say what each one does.', 'DNA is not an organelle. Try saying the organelle names in a louder voice, like they are in CAPS.', 'The <b>NUCLEUS</b> holds and protects the DNA instructions. A <b>RIBOSOME</b> uses the instructions to make the protein. The <b>ENDOPLASMIC RETICULUM</b> moves the protein around. The <b>GOLGI</b> packages the protein and sends it to its destination.'));
+
+      add('<h2>Checkpoint</h2>');
+      add('<p>Eleven quick questions. You get feedback after each one. The score is only for you.</p>');
+      add(quizBlock([
+        { q: 'Which organelle holds and protects the DNA?', a: 'Nucleus', w: ['Golgi', 'Mitochondria', 'Lysosome'], why: 'The nucleus keeps the DNA, the instructions for proteins, safe. Think of it like a recipe.' },
+        { q: 'What do ribosomes make?', a: 'Proteins', w: ['Sugar', 'Energy', 'Acid'], why: 'Ribosomes make proteins from the DNA instructions.' },
+        { q: 'Which organelle packages proteins and sends them to their destination?', a: 'Golgi', w: ['Endoplasmic reticulum', 'Vacuole', 'Cell wall'], why: 'The ER moves proteins around. The Golgi packages them to send them on their way.' },
+        { q: 'Which organelle moves proteins around the cell?', a: 'Endoplasmic reticulum', w: ['Lysosome', 'Chloroplast', 'Nucleus'], why: 'The endoplasmic reticulum, or ER, moves proteins around. It comes in rough and smooth kinds.' },
+        { q: 'Mitochondria turn which of these into energy?', a: 'Carbs', w: ['Sunlight', 'DNA', 'Waste'], why: 'Mitochondria are the powerhouse of the cell. Carbs go in and energy comes out.' },
+        { q: 'Which organelle makes sugar from sunlight?', a: 'Chloroplast', w: ['Mitochondria', 'Lysosome', 'Cell membrane'], why: 'Chloroplasts make sugar from sunlight. They are found in plant cells.' },
+        { q: 'True or false: plant cells have mitochondria.', a: 'True', w: ['False'], fixed: true, why: 'Plant cells have both. Chloroplasts make the sugar and mitochondria turn it into energy.' },
+        { q: 'True or false: organelles are alive.', a: 'False', w: ['True'], fixed: true, why: 'Cells are the smallest living things. Organelles are parts of a cell, and on their own they are not alive.' },
+        { q: 'Which organelle disposes of waste and is made of pockets of acid?', a: 'Lysosome', w: ['Vacuole', 'Ribosome', 'Nucleus'], why: 'Lysosomes dispose of waste. A vacuole is for storage.' },
+        { q: 'Which cell appendage is ONE long hair?', a: 'Flagellum', w: ['Cilia', 'Golgi', 'Cell wall'], why: 'Flagella are one long hair. Cilia are many long hairs.' },
+        { q: 'Which of these is NOT an organelle?', a: 'DNA', w: ['Ribosome', 'Lysosome', 'Mitochondria'], why: 'DNA is the instructions. It is held in the nucleus, but it is not an organelle itself.' }
+      ], 'organelles'));
+
+      add('<h2>Exit ticket</h2>');
+      add('<p>Pick one organelle. Describe its structure (what it looks like) and its function (what it does) in as much detail as you can. Say it out loud to someone at home.</p>');
+      add(thinkBlock('Need an example to compare with?', 'Try your own organelle first.', 'Mitochondria are bean-shaped. They have a smooth outer membrane and a folded inner membrane. Their function is to turn carbs into energy, which is why they are called the powerhouse of the cell.'));
+      return out;
+    }
+  }
+};
+
+const SORT = (q, a, why, opts) => ({ q: `<b>${q}</b> <span style="font-weight:400;color:var(--soft)">${opts.prompt || ''}</span>`, a, w: opts.filter((o) => o !== a), opts: opts.slice(), fixed: true, why });
+
+LESSON_CONTENT.cellsize = {
+  title: 'Cell size and scale',
+  intro: 'This is where the cells unit started. Plan on about 15 minutes. Say your answers out loud, then tap to check.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Do Now</h2>');
+    add('<p>A blue whale is the largest mammal in the world. A pygmy shrew is one of the smallest. Think about their cells.</p>');
+    add(thinkBlock('How does an average cell of a blue whale compare to an average cell of a pygmy shrew?', 'Pick one before you tap: bigger, smaller, or about the same size?', 'About the same size. A blue whale is huge because it has many, many more cells, not because its cells are bigger.'));
+
+    add('<h2>How small is a cell?</h2>');
+    add('<p><mark>A cell is about 10 to 100 µm.</mark> The symbol µm means micrometer.</p>');
+    add('<p><mark>1000 µm = 1 mm.</mark> Your eye can see about 0.1 mm, which is 100 µm. That is the top of the range for a cell, so most cells are too small to see without a microscope.</p>');
+    add('<p><mark>Cells are the smallest living things.</mark></p>');
+    add(`<table class="facts"><caption style="text-align:left;font-weight:700;padding-bottom:6px">About how big are these? (rough sizes)</caption>
+      <thead><tr><th>Thing</th><th>About how big</th></tr></thead><tbody>
+      <tr><td>Atom</td><td>0.0001 µm</td></tr>
+      <tr><td>Protein molecule</td><td>0.005 µm</td></tr>
+      <tr><td>Virus</td><td>less than 1 µm</td></tr>
+      <tr><td>Bacterium</td><td>2 µm</td></tr>
+      <tr><td><b>A typical plant or animal cell</b></td><td><b>10 to 100 µm</b></td></tr>
+      <tr><td>Dust mite</td><td>250 to 400 µm</td></tr>
+      <tr><td>Grain of salt</td><td>300 µm</td></tr>
+      <tr><td>Flea egg</td><td>500 µm</td></tr></tbody></table>`);
+    add('<p>Look at the table from top to bottom. The first four are smaller than a typical plant or animal cell. The last three are bigger.</p>');
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Is each one bigger or smaller than a typical plant or animal cell? Then a few quick questions. The score is only for you.</p>');
+    const BS = ['Bigger than a cell', 'Smaller than a cell']; BS.prompt = 'Bigger or smaller than a typical plant or animal cell?';
+    add(quizBlock([
+      SORT('An atom', 'Smaller than a cell', 'An atom is about 0.0001 µm. A cell is 10 to 100 µm.', BS),
+      SORT('A protein molecule', 'Smaller than a cell', 'A protein molecule is about 0.005 µm. Cells make lots of them.', BS),
+      SORT('A virus', 'Smaller than a cell', 'A virus is less than 1 µm, far smaller than a typical cell.', BS),
+      SORT('A bacterium', 'Smaller than a cell', 'A bacterium is about 2 µm, smaller than a typical plant or animal cell.', BS),
+      SORT('A dust mite', 'Bigger than a cell', 'A dust mite is 250 to 400 µm. That is bigger than a cell and you can just about see it.', BS),
+      SORT('A grain of salt', 'Bigger than a cell', 'A grain of salt is about 300 µm, many times bigger than a cell.', BS),
+      SORT('A flea egg', 'Bigger than a cell', 'A flea egg is about 500 µm. That is half a millimeter.', BS),
+      SORT('The period at the end of a sentence', 'Bigger than a cell', 'A printed period is about half a millimeter, around 500 µm. That is bigger than a cell.', BS),
+      { q: 'About how big is a typical cell?', a: '10 to 100 µm', w: ['1 to 10 mm', '1000 to 2000 µm', 'less than 1 µm'], why: 'A cell is about 10 to 100 µm.' },
+      { q: '1 mm is the same as how many µm?', a: '1000', w: ['10', '100', '1,000,000'], why: '1000 µm = 1 mm.' },
+      { q: 'What is the smallest living thing?', a: 'A cell', w: ['An organelle', 'A molecule', 'An atom'], why: 'Cells are the smallest living things. Organelles, molecules, and atoms are not alive on their own.' }
+    ], 'cellsize'));
+    return out;
+  }
+};
+
+LESSON_CONTENT.proeuk = {
+  title: 'Prokaryotes, eukaryotes, and endosymbiosis',
+  intro: 'There are two big kinds of cells, and one came from the other. Plan on about 25 minutes. Say your answers out loud, then tap to check.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Do Now</h2>');
+    add(thinkBlock('Pick two organelles and say what each one does.', 'Try it without looking at the organelle lesson.', 'For example: the nucleus holds and protects the DNA, and the mitochondria turn carbs into energy. If you got stuck, go back and review the Organelles lesson.'));
+
+    add('<h2>Two kinds of cells</h2>');
+    add(`<table class="facts"><thead><tr><th>Prokaryotic cells</th><th>Eukaryotic cells</th></tr></thead><tbody>
+      <tr><td>"Bacteria"</td><td>"Modern cell"</td></tr>
+      <tr><td>"Old fashioned cells"</td><td>Has every organelle</td></tr>
+      <tr><td>No nucleus</td><td>Has a nucleus</td></tr>
+      <tr><td>No mitochondria</td><td>Has mitochondria</td></tr>
+      <tr><td>No membrane-bound organelles</td><td>Sometimes multicellular</td></tr>
+      <tr><td>Just DNA and things to make proteins</td><td>You!</td></tr></tbody></table>`);
+    add('<div class="callout"><p>In a prokaryotic cell, the <mark>DNA floats freely in the cytoplasm</mark>. In a eukaryotic cell, the DNA is held inside the nucleus.</p></div>');
+    add('<div class="callout"><p>Both kinds of cells make proteins. That is why prokaryotic cells have <mark>ribosomes</mark>, even though they do not have a nucleus.</p></div>');
+
+    add('<h2>So how do we get eukaryotes?</h2>');
+    add('<p>The answer is <mark>endosymbiosis</mark>: <mark>one cell eats another, and it lives inside.</mark></p>');
+    add('<p>It happened more than once. A cell took in a smaller cell, and the two stayed together. Over time, the smaller cell became an organelle. That is how we got the <mark>mitochondria</mark>. Later, a cell took in one that could make sugar from sunlight, and that became the <mark>chloroplast</mark>. This is also why mitochondria and chloroplasts work as a team.</p>');
+    add('<p style="color:var(--soft)">On the timeline slide, this is connected to the Great Oxidation Event, when oxygen levels went up on early Earth.</p>');
+
+    add('<h2>Watch</h2>');
+    add(videoBlock('FGnS-Xk0ZqU', 'Endosymbiotic Theory (Amoeba Sisters)', 'This is the Amoeba Sisters endosymbiosis video from our class slides.'));
+    add('<p style="margin-top:20px"><b>Extra video, not from class:</b> a longer look at the two kinds of cells.</p>');
+    add(videoBlock('Pxujitlv8wc', 'Prokaryotic vs. Eukaryotic Cells (Amoeba Sisters)', 'Also from the Amoeba Sisters.'));
+
+    add('<h2>Play</h2>');
+    add('<p>These are optional, and they are the best way to see endosymbiosis in action.</p>');
+    add(gameBlock('teamed', 'Best for: understanding how one cell moving into another made eukaryotes.'));
+    add(gameBlock('slice', 'Best for: sorting parts into prokaryote and eukaryote.'));
+
+    add('<h2>Think it through</h2>');
+    add(thinkBlock('Give one similarity and two differences between a prokaryotic cell and a eukaryotic cell.', 'Say all three out loud.', '<b>Similarity:</b> both kinds have DNA and ribosomes to make proteins. <b>Differences:</b> a eukaryotic cell has a nucleus and a prokaryotic cell does not (its DNA floats freely). A eukaryotic cell has membrane-bound organelles like mitochondria, and a prokaryotic cell does not.'));
+    add(thinkBlock('What is endosymbiosis, and which two organelles does it explain?', 'Use the words "eats", "lives inside", and the names of the organelles.', 'Endosymbiosis is when one cell eats another and it lives inside. It explains how we got mitochondria and chloroplasts.'));
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Sort each one as prokaryotic, eukaryotic, or both, then a few more questions. The score is only for you.</p>');
+    const PEB = ['Prokaryotic', 'Eukaryotic', 'Both']; PEB.prompt = 'Which kind of cell is this true for?';
+    add(quizBlock([
+      SORT('Has a nucleus', 'Eukaryotic', 'Only eukaryotic cells have a nucleus.', PEB),
+      SORT('DNA floats freely in the cytoplasm', 'Prokaryotic', 'In prokaryotic cells, the DNA is not inside a nucleus. It floats freely.', PEB),
+      SORT('Has mitochondria', 'Eukaryotic', 'Mitochondria are membrane-bound organelles, and prokaryotic cells do not have those.', PEB),
+      SORT('Ribosomes', 'Both', 'Both kinds of cells make proteins, so both have ribosomes.', PEB),
+      SORT('DNA', 'Both', 'Every cell has DNA. It is the instructions for proteins.', PEB),
+      SORT('Cytoplasm', 'Both', 'Both kinds of cells have the gel called cytoplasm.', PEB),
+      SORT('Bacteria', 'Prokaryotic', 'Bacteria are prokaryotic cells.', PEB),
+      SORT('The cells in your body', 'Eukaryotic', 'You are made of eukaryotic cells.', PEB),
+      { q: 'True or false: bacteria cells do not make proteins.', a: 'False', w: ['True'], fixed: true, why: 'Bacteria make proteins. They have the DNA and the things to make proteins, like ribosomes.' },
+      { q: 'What is endosymbiosis?', a: 'One cell eats another and it lives inside', w: ['A cell splitting into two', 'A cell making sugar from sunlight', 'Proteins being packaged in the Golgi'], why: 'Endosymbiosis is when one cell eats another, and it lives inside.' },
+      { q: 'Which two organelles came from endosymbiosis?', a: 'Mitochondria and chloroplasts', w: ['Nucleus and Golgi', 'Ribosomes and lysosomes', 'Cell wall and vacuole'], why: 'Mitochondria and chloroplasts started out as separate cells that moved inside a bigger cell.' }
+    ], 'proeuk'));
+    return out;
+  }
+};
+
+LESSON_CONTENT.plantanimal = {
+  title: 'Plant cells vs. animal cells',
+  intro: 'You already know most of the parts. This lesson is about what plant and animal cells share and what is different. Plan on about 15 minutes.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Do Now</h2>');
+    add(thinkBlock('Name one thing a plant cell has that an animal cell does not.', 'Think about the organelle lesson. Say your answer out loud.', 'A plant cell has a cell wall, a large vacuole, and chloroplasts. Animal cells have none of those, or only a small vacuole.'));
+
+    add('<h2>The Venn diagram</h2>');
+    add(`<div class="venn3">
+      <div class="p"><h3>Plant cells only</h3><ul><li>Cell wall</li><li>Large vacuole</li><li>Chloroplasts</li><li>Flagella only in gametes</li></ul></div>
+      <div class="b"><h3>Both</h3><ul><li>Mitochondria</li><li>Golgi apparatus</li><li>Rough and smooth ER</li><li>Nucleus</li><li>Cytoplasm</li><li>Ribosomes</li></ul></div>
+      <div class="a"><h3>Animal cells only</h3><ul><li>No cell wall</li><li>Small or no vacuole</li><li>No chloroplasts</li><li>Flagella</li></ul></div></div>`);
+    add('<p><mark>Plant cells have mitochondria too.</mark> Chloroplasts make sugar from sunlight, and mitochondria turn carbs into energy. Animal cells have no chloroplasts, so they do not make sugar from sunlight.</p>');
+
+    add('<h2>Compare them yourself</h2>');
+    add('<p>Switch between the animal cell and the plant cell. Tap the parts to check what each one does.</p>');
+    add(explorerBlock());
+
+    add('<h2>Play</h2>');
+    add(gameBlock('slice', 'Best for: telling plant cells from animal cells.'));
+    add(gameBlock('nucleus', 'Best for: practicing organelles, including parts that are only in plants.'));
+
+    add('<h2>Think it through</h2>');
+    add(thinkBlock('Give one way plant and animal cells are the same and one way they are different.', 'Say both out loud.', '<b>Same:</b> both have a nucleus, mitochondria, ribosomes, and the rest of the protein team. <b>Different:</b> plant cells have a cell wall, a large vacuole, and chloroplasts, and animal cells do not.'));
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Where does each part belong? Then a few quick questions. The score is only for you.</p>');
+    const PA = ['Plant cells only', 'Animal cells only', 'Both']; PA.prompt = 'Where does it belong?';
+    add(quizBlock([
+      SORT('Cell wall', 'Plant cells only', 'The cell wall gives structure to plants.', PA),
+      SORT('Chloroplasts', 'Plant cells only', 'Chloroplasts make sugar from sunlight, and animal cells do not have them.', PA),
+      SORT('A large vacuole', 'Plant cells only', 'Plant cells have a large vacuole. Animal cells have a small one or none.', PA),
+      SORT('A small vacuole, or none at all', 'Animal cells only', 'Animal cells have a small vacuole or none.', PA),
+      SORT('Mitochondria', 'Both', 'Both kinds of cells need energy, so both have mitochondria.', PA),
+      SORT('Nucleus', 'Both', 'Both kinds of cells hold their DNA in a nucleus.', PA),
+      SORT('Golgi apparatus', 'Both', 'The Golgi packages proteins in both kinds of cells.', PA),
+      SORT('Ribosomes', 'Both', 'Both kinds of cells make proteins.', PA),
+      SORT('Endoplasmic reticulum', 'Both', 'Both kinds of cells have rough and smooth ER.', PA),
+      { q: 'True or false: plant cells have mitochondria.', a: 'True', w: ['False'], fixed: true, why: 'Plant cells have both chloroplasts and mitochondria.' },
+      { q: 'True or false: animal cells have chloroplasts.', a: 'False', w: ['True'], fixed: true, why: 'Animal cells do not make sugar from sunlight, so they have no chloroplasts.' },
+      { q: 'Which part gives structure to plant cells and is made of cellulose?', a: 'Cell wall', w: ['Cell membrane', 'Vacuole', 'Cytoplasm'], why: 'The cell wall gives structure to plants. It is made of cellulose.' }
+    ], 'plantanimal'));
+    return out;
+  }
+};
+
+/* tap-to-match pairs, in rounds */
+function pairsBlock(rounds) {
+  const root = frag('<div></div>');
+  let r = 0, L, R, sel, done, misses;
+  function setup() {
+    const pairs = rounds[r].pairs.map((p, i) => ({ id: i, l: p[0], r: p[1] }));
+    L = shuffle(pairs); R = shuffle(pairs); sel = null; done = {}; misses = 0; draw();
+  }
+  function draw(msg) {
+    const all = Object.keys(done).length === L.length;
+    root.innerHTML = `<p style="color:var(--soft);margin-bottom:6px"><b>${rounds[r].title}</b> Tap one on the left, then tap what goes with it.</p>
+      <div class="match" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="col">${L.map((p) => `<button type="button" class="mbtn name ${done[p.id] ? 'matched' : ''}" data-l="${p.id}" aria-pressed="${sel === p.id}" ${done[p.id] ? 'disabled' : ''}><span>${p.l}</span></button>`).join('')}</div>
+      <div class="col">${R.map((p) => `<button type="button" class="mbtn ${done[p.id] ? 'matched' : ''}" data-r="${p.id}" ${done[p.id] ? 'disabled' : ''}><span>${done[p.id] ? '&#10003; ' : ''}${p.r}</span></button>`).join('')}</div></div>
+      <div class="say ${all ? 'good' : ''}" role="status" aria-live="polite" style="min-height:0;margin-top:14px">${all ? `All matched with ${misses === 0 ? 'no mistakes' : misses + (misses === 1 ? ' mistake' : ' mistakes')}.` : (msg || '')}</div>
+      ${all ? `<button class="btn primary" type="button" data-next>${r < rounds.length - 1 ? 'Next round' : 'Play again from round 1'}</button>` : ''}`;
+  }
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-next]')) { r = (r + 1) % rounds.length; setup(); return; }
+    const l = e.target.closest('[data-l]'), t = e.target.closest('[data-r]');
+    if (l) { const id = Number(l.dataset.l); sel = (sel === id) ? null : id; draw(); const b = root.querySelector(`[data-l="${id}"]`); if (b) b.focus({ preventScroll: true }); return; }
+    if (t) {
+      const id = Number(t.dataset.r);
+      if (sel === null) { draw('Pick one on the left first.'); return; }
+      if (sel === id) { done[id] = true; sel = null; draw(); }
+      else { misses++; sel = null; draw('Not that one. Try again.'); const b = root.querySelector(`[data-r="${id}"]`); if (b) b.classList.add('shake'); }
+    }
+  });
+  setup();
+  return root;
+}
+
+LESSON_CONTENT.macromolecules = {
+  title: 'Macromolecules',
+  intro: 'This was our first topic after the experiments unit. Plan on about 30 minutes. Say your answers out loud, then tap to check. Macromolecules are the big molecules that living things are built from, and that you eat every day.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Do Now</h2>');
+    add('<p>We eat macromolecules every day.</p>');
+    add(thinkBlock('List some foods you eat. Is each one mostly a carb, a fat, or a protein?', 'Say at least five foods out loud and guess for each one.', 'For example: bread, pasta, rice, and potatoes are carbs. Chicken, fish, eggs, and steak are proteins. Olive oil, butter, nuts, and avocado are fats. You will check your guesses in the food sort below.'));
+
+    add('<h2>Monomers and polymers</h2>');
+    add('<p><mark>A monomer is one small building block.</mark> <mark>A polymer is many monomers joined together.</mark></p>');
+    add('<div class="callout"><p>Think of a brick and a brick wall. The <b>brick</b> is the <b>monomer</b>. The <b>brick wall</b> is the <b>polymer</b>.</p></div>');
+    add('<p>All macromolecules are <mark>organic</mark>, which means they contain <mark>carbon</mark>.</p>');
+    add(thinkBlock('Can you name another monomer and the polymer that it makes?', 'Think about the brick idea.', 'Amino acids are the monomers that join into a protein. Monosaccharides (sugars) are the monomers that join into a polysaccharide like starch. Nucleotides are the monomers of nucleic acids.'));
+
+    add('<h2>The four macromolecules at a glance</h2>');
+    add('<p>This is the table from the start of the unit, filled in.</p>');
+    add(`<div class="cards">
+      <div class="card"><div><h3>Carbohydrates</h3><p class="pic">sugar</p><dl class="mdl"><dt>Monomer</dt><dd>Monosaccharide</dd><dt>Function</dt><dd>Energy and structures</dd><dt>Food</dt><dd>Bread, pasta, rice, potatoes, bananas</dd></dl></div></div>
+      <div class="card"><div><h3>Proteins</h3><p class="pic">meat</p><dl class="mdl"><dt>Monomer</dt><dd>Amino acid</dd><dt>Function</dt><dd>Structure of cells, hormones, enzymes</dd><dt>Food</dt><dd>Meat, fish, eggs, milk</dd></dl></div></div>
+      <div class="card"><div><h3>Lipids</h3><p class="pic">fats</p><dl class="mdl"><dt>Monomer</dt><dd>No true monomer. Built from glycerol and fatty acids</dd><dt>Function</dt><dd>Long-term energy storage, and more</dd><dt>Food</dt><dd>Nuts, olive oil, salmon, avocado</dd></dl></div></div>
+      <div class="card"><div><h3>Nucleic acids</h3><p class="pic">DNA and RNA</p><dl class="mdl"><dt>Monomer</dt><dd>Nucleotide</dd><dt>Function</dt><dd>Genetic material</dd></dl></div></div></div>`);
+
+    add('<h2>Carbohydrates = sugar</h2>');
+    add('<p>The monomer is a <mark>monosaccharide</mark>, like glucose, fructose, or galactose. Many of them joined together make a <mark>polysaccharide</mark>.</p>');
+    add('<p>Function: <mark>energy and structures</mark>. Glucose is quick energy that cells can use right away. Glycogen is stored energy. Carbohydrates also give structure to plant cells, which is what the cell wall is made of (cellulose).</p>');
+    add(thinkBlock('Potatoes are full of carbs. Why are they not sweet?', 'Think about monomers and polymers.', 'Potatoes have starch, which is longer chains of monosaccharides. Sugars are the short ones that taste sweet.'));
+
+    add('<h2>Proteins = meat</h2>');
+    add('<p>The monomer is an <mark>amino acid</mark>. A chain of amino acids makes a <mark>peptide</mark>, and the long chains are proteins.</p>');
+    add('<p>Proteins do a lot. The <mark>#1 job is the structure of cells</mark>, and muscle is full of protein. Proteins are also hormones (insulin is one) and enzymes.</p>');
+    add('<p><mark>Enzymes are proteins.</mark> They help reactions happen and they break things down. The substance fits into a spot on the enzyme called the active site, and comes out as new products.</p>');
+    add('<p>Example: the enzyme <mark>amylase in your saliva</mark> breaks starch down into sugar molecules. That is the cracker demo from class.</p>');
+
+    add('<h2>Lipids = fats</h2>');
+    add('<p>Lipids do not have a true monomer. They are built from <mark>glycerol</mark> and <mark>fatty acids</mark>.</p>');
+    add('<p>Lipids have four big jobs:</p>');
+    add('<ul style="max-width:62ch;margin-top:0"><li><mark>Long-term energy storage</mark></li><li>Protecting nerve cells</li><li>Steroids, which act as hormones. Testosterone is a steroid, so it is a lipid.</li><li>Making up cell membranes</li></ul>');
+    add('<p><mark>Saturated vs. unsaturated</mark> is just the structure of the fatty acid. Butter, cheese, and red meat have mostly saturated fat. Avocado, olive oil, fish, and nuts have mostly unsaturated fat. Fats are mainly digested in the small intestine.</p>');
+
+    add('<h2>Nucleic acids</h2>');
+    add('<p>Nucleic acids are the <mark>genetic material</mark>. The two kinds are <mark>DNA</mark> and <mark>RNA</mark>. The monomer is a <mark>nucleotide</mark>, which has a sugar, a phosphate group, and a base.</p>');
+    add('<p>You already know what DNA does from the Organelles lesson: it is the instructions for making proteins.</p>');
+
+    add('<h2>Watch</h2>');
+    add(videoBlock('YO244P1e9QM', 'Biomolecules (Amoeba Sisters)', 'This is the review video from our class slides. In class we watched up to about 6:20. <a href="https://www.youtube.com/watch?v=1Dx7LDwINLU" target="_blank" rel="noopener">Here is the updated version.</a>'));
+    add('<p style="margin-top:20px"><b>Enzymes</b>, from the protein part of the slides:</p>');
+    add(videoBlock('qgVFkRn8f10', 'Enzymes (Amoeba Sisters)', 'The enzymes video from our class slides.'));
+
+    add('<h2>Practice</h2>');
+    add(pairsBlock([
+      { title: 'Round 1: monomers.', pairs: [['Carbohydrates', 'Monosaccharides'], ['Proteins', 'Amino acids'], ['Nucleic acids', 'Nucleotides'], ['Lipids', 'Glycerol and fatty acids']] },
+      { title: 'Round 2: jobs.', pairs: [['Carbohydrates', 'Energy and structures'], ['Proteins', 'Enzymes, hormones, and the structure of cells'], ['Lipids', 'Long-term energy storage'], ['Nucleic acids', 'Genetic material (DNA and RNA)']] },
+      { title: 'Round 3: foods.', pairs: [['Carbohydrates', 'Bread, pasta, and potatoes'], ['Proteins', 'Meat, fish, and eggs'], ['Lipids', 'Nuts, olive oil, and avocado']] }
+    ]));
+
+    add('<h3 style="margin-top:28px">The strongman diet</h3>');
+    add('<p>In class we looked at what a strongman eats in a day. Which macromolecule is each food mostly known for? This one is just practice and does not count anywhere.</p>');
+    const FD = ['Carbohydrate', 'Protein', 'Lipid']; FD.prompt = 'Mostly known for:';
+    add(quizBlock([
+      SORT('Cod', 'Protein', 'Fish like cod is mostly protein.', FD),
+      SORT('Steak', 'Protein', 'Meat is a classic protein.', FD),
+      SORT('Chicken', 'Protein', 'Chicken is mostly protein.', FD),
+      SORT('Eggs', 'Protein', 'Eggs are on the protein side of the plate.', FD),
+      SORT('White rice', 'Carbohydrate', 'Rice is a carb. It is full of starch.', FD),
+      SORT('Oatmeal', 'Carbohydrate', 'Oatmeal is a carb.', FD),
+      SORT('A baked potato', 'Carbohydrate', 'Potatoes are full of carbs, mostly starch.', FD),
+      SORT('Pasta', 'Carbohydrate', 'Pasta is a carb.', FD),
+      SORT('Olive oil', 'Lipid', 'Oils are lipids.', FD),
+      SORT('Butter', 'Lipid', 'Butter is a fat, so it is a lipid.', FD)
+    ], 'macro-foods', { save: false, label: 'Food sort' }));
+
+    add('<h2>Think it through</h2>');
+    add(thinkBlock('What is the difference between a monomer and a polymer? Give an example.', 'Use the brick idea.', 'A monomer is one building block, like a brick. A polymer is many monomers joined together, like a brick wall. For example, amino acids are monomers, and a protein is the polymer they make.'));
+    add(thinkBlock('Which macromolecule is most important to a cell, and why?', 'There is no one right answer. Pick one and explain what it does.', 'A strong answer picks one and says what it does. For example: proteins, because they are the structure of cells and also make the enzymes that help reactions happen. Or nucleic acids, because DNA holds the instructions for making all the proteins.'));
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Fourteen quick questions. You get feedback after each one. The score is only for you.</p>');
+    add(quizBlock([
+      { q: 'What is a monomer?', a: 'One small building block', w: ['A long chain of building blocks', 'A type of food', 'A kind of cell'], why: 'A monomer is one building block, like a brick.' },
+      { q: 'What is a polymer?', a: 'Many monomers joined together', w: ['One small building block', 'A kind of sugar', 'The inside of a cell'], why: 'A polymer is many monomers joined together, like a brick wall.' },
+      { q: 'What do all macromolecules contain?', a: 'Carbon', w: ['Calcium', 'Iron', 'Helium'], why: 'Macromolecules are organic, which means they contain carbon.' },
+      { q: 'What is the monomer of a carbohydrate?', a: 'Monosaccharide', w: ['Amino acid', 'Nucleotide', 'Fatty acid'], why: 'Monosaccharides, like glucose, join to make polysaccharides.' },
+      { q: 'What is the monomer of a protein?', a: 'Amino acid', w: ['Monosaccharide', 'Nucleotide', 'Glycerol'], why: 'Proteins are chains of amino acids.' },
+      { q: 'What is the monomer of a nucleic acid?', a: 'Nucleotide', w: ['Amino acid', 'Monosaccharide', 'Fatty acid'], why: 'DNA and RNA are made of nucleotides.' },
+      { q: 'Which two parts make up lipids?', a: 'Glycerol and fatty acids', w: ['Amino acids and sugars', 'Nucleotides and proteins', 'Starch and glucose'], why: 'Lipids do not have a true monomer. They are built from glycerol and fatty acids.' },
+      { q: 'Carbohydrates are mainly used for what?', a: 'Energy and structures', w: ['Storing genetic material', 'Speeding up reactions only', 'Making cell membranes only'], why: 'Carbohydrates give energy and make some structures, like plant cell walls.' },
+      { q: 'Enzymes are made of which macromolecule?', a: 'Proteins', w: ['Carbohydrates', 'Lipids', 'Nucleic acids'], why: 'Enzymes are proteins. They help reactions happen and break things down.' },
+      { q: 'Which macromolecule is used for long-term energy storage?', a: 'Lipids', w: ['Proteins', 'Nucleic acids', 'Monosaccharides'], why: 'Lipids, or fats, store energy for the long term.' },
+      { q: 'DNA and RNA are which macromolecule?', a: 'Nucleic acids', w: ['Carbohydrates', 'Proteins', 'Lipids'], why: 'Nucleic acids are the genetic material.' },
+      { q: 'Potatoes are full of carbs but are not sweet. Why?', a: 'They have starch, which is longer chains of monosaccharides', w: ['They have no sugar at all', 'They are made of protein', 'They are made of fatty acids'], why: 'Starch is longer chains of monosaccharides. Sugars are the short ones.' },
+      { q: 'Which of these is a hormone made of amino acids?', a: 'Insulin', w: ['Starch', 'Glucose', 'Cellulose'], why: 'Insulin is a protein hormone.' },
+      { q: 'Saturated and unsaturated fats are different because of their...', a: 'Fatty acid structure', w: ['Amino acids', 'Nucleotides', 'Monosaccharides'], why: 'Saturated vs. unsaturated is just the structure of the fatty acid.' }
+    ], 'macromolecules'));
+
+    add('<h2>Exit ticket</h2>');
+    add(thinkBlock('Summarize two macromolecules. For each one, give its monomer, its general uses in the body, and at least one key food source.', 'Say it out loud to someone at home.', '<b>Carbohydrates:</b> the monomer is a monosaccharide, they give energy and structures, and bread, pasta, and potatoes are good sources. <b>Proteins:</b> the monomer is an amino acid, they make up the structure of cells and act as enzymes and hormones, and meat, fish, and eggs are good sources.'));
+    return out;
+  }
+};
+
+/* ---------- helpers for the experiments lessons ---------- */
+function scatterSVG(pts, label) {
+  const w = 170, h = 130, m = 14;
+  const X = (x) => m + (x / 100) * (w - 2 * m), Y = (y) => h - m - (y / 100) * (h - 2 * m);
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}" style="display:block;margin:8px 0;max-width:100%;background:#fff;border:2px solid #14213D;border-radius:8px" fill="none" stroke="#14213D"><path d="M${m} ${m - 4}V${h - m}H${w - m + 4}" stroke-width="2"/>${pts.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5" fill="#2F63A8" stroke="none"/>`).join('')}</svg>`;
+}
+const PTS = {
+  pos: [[8, 12], [15, 22], [24, 20], [32, 38], [40, 42], [48, 52], [56, 55], [65, 66], [74, 72], [82, 80], [92, 90]],
+  neg: [[8, 88], [16, 80], [24, 82], [33, 64], [41, 60], [49, 50], [57, 47], [66, 34], [75, 28], [83, 20], [92, 10]],
+  none: [[8, 58], [14, 18], [22, 82], [31, 34], [39, 72], [47, 14], [56, 56], [63, 88], [72, 28], [80, 62], [90, 40]]
+};
+function defCards(items) {
+  return frag(`<div class="cards">${items.map((i) => `<div class="card"><div><h3>${i.h}</h3><p><mark>${i.def}</mark></p>${i.ex ? `<p class="pic">${i.ex}</p>` : ''}</div></div>`).join('')}</div>`);
+}
+function dataTable(caption, heads, rows) {
+  return `<table class="facts"><caption style="text-align:left;font-weight:700;padding-bottom:4px">${caption}</caption><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const Q = (q, a, w, why) => ({ q, a, w, why });
+
+/* ---------- Lesson: observation, inference, prediction ---------- */
+LESSON_CONTENT.observe = {
+  title: 'Observation, inference, and prediction',
+  intro: 'Scientists need to know the difference between what they see, what they figure out, and what they guess will happen. Plan on about 20 minutes. Say your answers out loud, then tap to check.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Three kinds of statements</h2>');
+    add(defCards([
+      { h: 'Observation', def: 'Using your 5 senses. "What you see."', ex: 'I saw a bee!' },
+      { h: 'Inference', def: 'Concluding something based on an observation, but you are NOT observing it.', ex: 'It is angry!' },
+      { h: 'Prediction', def: 'Guessing what will happen in the future.', ex: 'It is going to sting me!' }
+    ]));
+    add('<div class="callout"><p>Here is a trick: <b>can you see, hear, smell, taste, or touch it right now?</b> Then it is an observation. If you are figuring it out from clues, it is an inference. If it has not happened yet, it is a prediction.</p></div>');
+    add(thinkBlock('You walk into the kitchen. A plate is broken on the floor and the dog is hiding under the table. Write one observation, one inference, and one prediction.', 'Say all three out loud.', '<b>Observation:</b> the plate is broken on the floor, or the dog is under the table. <b>Inference:</b> the dog knocked the plate off the counter (you did not see it happen). <b>Prediction:</b> the dog will get in trouble.'));
+
+    add('<h2>Types of observations</h2>');
+    add('<p>Observations come in two pairs of types. They are not the same thing, so a statement can be one from each pair.</p>');
+    add(defCards([
+      { h: 'Objective', def: 'Based on facts. It can be proven true or false, and it is measurable.', ex: 'The door is 7 feet tall.' },
+      { h: 'Subjective', def: 'An opinion. It can change from person to person, depending on their background, DNA, or culture.', ex: 'This door smells so good.' },
+      { h: 'Quantitative', def: 'Having to do with numbers. Think quantity.', ex: 'There are 55 gallons in here!' },
+      { h: 'Qualitative', def: 'Not numerical. Feelings and the 5 senses. Think quality.', ex: 'That is a very clear sky.' }
+    ]));
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Fifteen quick questions with feedback. The score is only for you.</p>');
+    const OIP = ['Observation', 'Inference', 'Prediction']; OIP.prompt = 'Observation, inference, or prediction?';
+    const OS = ['Objective', 'Subjective']; OS.prompt = 'Objective or subjective?';
+    const QQ = ['Quantitative', 'Qualitative']; QQ.prompt = 'Quantitative or qualitative?';
+    add(quizBlock([
+      SORT('I saw a bee!', 'Observation', 'You saw it with your senses.', OIP),
+      SORT('It is angry!', 'Inference', 'You cannot see a bee\'s feelings. You are concluding it from what you observed.', OIP),
+      SORT('That bee looks like it has a stinger that is a foot long!', 'Observation', 'It is what the person sees, so it is an observation. It is exaggerated, which makes it subjective.', OIP),
+      SORT('It is going to sting me!', 'Prediction', 'It has not happened yet. It is a guess about the future.', OIP),
+      SORT('Oh no! I smell like honey from my cologne!', 'Observation', 'Smell is one of the 5 senses, so this is an observation.', OIP),
+      SORT('I will be in the hospital after this!', 'Prediction', 'It is about the future, so it is a prediction.', OIP),
+      SORT('I love this class!', 'Subjective', 'It is an opinion. Another person might feel differently.', OS),
+      SORT('Mr. Ward teaches 4 classes.', 'Objective', 'You can check it and prove it true or false.', OS),
+      SORT('Science class got the most votes for "Best Class".', 'Objective', 'You can count the votes, so it can be proven true or false.', OS),
+      SORT('Yuck! That rotten meat smells gross!', 'Subjective', 'Whether something smells gross is an opinion.', OS),
+      SORT('That guy is 10 feet tall!', 'Objective', 'You can measure it and prove it false. A statement can be objective and still be wrong.', OS),
+      SORT('There are 55 gallons in here!', 'Quantitative', 'It has a number, so it is quantitative.', QQ),
+      SORT('That is the most water of any aquarium.', 'Qualitative', 'It has no number. It compares, so it is qualitative.', QQ),
+      SORT('That is a very clear sky.', 'Qualitative', 'It is about quality and what you see, not a number.', QQ),
+      Q('Which one is a conclusion based on an observation, but you are not observing it?', 'Inference', ['Observation', 'Prediction', 'Quantitative'], 'That is an inference.')
+    ], 'observe'));
+    return out;
+  }
+};
+
+/* ---------- Lesson: experiments ---------- */
+LESSON_CONTENT.experiments = {
+  title: 'Experiments: variables and groups',
+  intro: 'This is how scientists test an idea fairly. Plan on about 25 minutes. Say your answers out loud, then tap to check.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Do Now</h2>');
+    add(thinkBlock('What is an experiment in science? What is the point?', 'Say your answer out loud first.', 'An experiment is a fair test of an idea. You change one thing and see what happens, so you can find out whether that thing really causes a result.'));
+
+    add('<h2>Parts of an experiment</h2>');
+    add(defCards([
+      { h: 'Variable', def: 'What changes between each trial of the experiment.', ex: 'The color or flavor, the size, the amount of fertilizer.' },
+      { h: 'Control (constant)', def: 'Stays the same each trial of the experiment.', ex: 'Both plants get the same water.' },
+      { h: 'Independent variable', def: 'What YOU change. This is the cause.', ex: 'Fertilizer or no fertilizer.' },
+      { h: 'Dependent variable', def: 'What the results are. It is affected by the independent variable. This is the effect.', ex: 'How tall the plant grows.' }
+    ]));
+    add('<div class="callout"><p>Plant example: two identical pots. One gets fertilizer and one does not. <b>Fertilizer</b> is the independent variable (you changed it). <b>Plant growth</b> is the dependent variable (the result). The pots, the water, and the sunlight are the controls.</p></div>');
+    add(thinkBlock('Why does a good experiment only have ONE independent variable? What would you do to test two?', 'Think about what you could say about the results.', 'If you change two things at once, you cannot tell which one caused the result. To test two independent variables, run two separate experiments and change only one thing in each.'));
+
+    add('<h2>Control group, experimental group, and placebos</h2>');
+    add(defCards([
+      { h: 'Control group', def: 'The group that does the "normal" thing in the experiment.', ex: 'The plant that does NOT get the fertilizer.' },
+      { h: 'Experimental group', def: 'The group you are changing things for. Changing to not normal.', ex: 'The plant that gets the fertilizer.' },
+      { h: 'Placebo', def: 'Fake pills (or whatever) that are given to the control group.', ex: 'A sugar pill instead of the medicine.' }
+    ]));
+    add(thinkBlock('If the control group dies, what does that mean about the experiment?', 'Remember, the control group is the "normal" one.', 'Something other than the independent variable is hurting the plants, so the experiment is not a fair test. The "normal" group should be fine.'));
+    add(thinkBlock('In a medicine test, both groups\' blood pressure drops. Did the medicine really do it?', 'Think about the placebo group.', 'Not necessarily. If the placebo group improved too, then something other than the medicine (like expecting to feel better) may be causing the change. That is why we need a placebo group to compare with.'));
+
+    add('<h2>Try it: a ramp experiment</h2>');
+    add(thinkBlock('You roll a ball down a ramp. What could you change (independent variable), and what could you measure (dependent variable)?', 'List a few ideas for each.', 'You could change the angle or height of the ramp, the type or mass of the ball, or the surface of the ramp. You could measure how fast the ball travels or how far it goes. Whatever you pick to change, everything else stays the same.'));
+
+    add('<h2>What makes a good experiment?</h2>');
+    add('<ul style="max-width:62ch;margin-top:0"><li><mark>Lots of data points</mark></li><li><mark>Constants</mark> (the things that stay the same)</li><li><mark>A control group</mark>, if you can</li><li><mark>Repeatable</mark> by others</li></ul>');
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Sort these out. The score is only for you.</p>');
+    const VC = ['Variable', 'Control']; VC.prompt = 'Variable or control?';
+    const IDC = ['Independent variable', 'Dependent variable', 'Control']; IDC.prompt = 'Which part of the experiment is it?';
+    const CE = ['Control group', 'Experimental group']; CE.prompt = 'Control group or experimental group?';
+    add(quizBlock([
+      SORT('I tell everyone in the experiment the same joke. The joke is a...', 'Control', 'Everyone gets the same joke, so it stays the same. It is a control.', VC),
+      SORT('You get dessert but your sister does not. Dessert is a...', 'Variable', 'It is different between you and your sister, so it is a variable.', VC),
+      SORT('I give a high-five to only half of the teachers. The high-five is a...', 'Variable', 'Some teachers get it and some do not, so it is a variable.', VC),
+      SORT('We all ate the same meals all month. Our meals are a...', 'Control', 'The meals stayed the same for everyone, so they are a control.', VC),
+      SORT('I feed my cat and my dog the same food. The type of animal is a...', 'Variable', 'The type of animal is what changes between the two, so it is a variable. The food is the control.', VC),
+      SORT('Don\'t give some people the medicine.', 'Independent variable', 'You are choosing who gets it. What YOU change is the independent variable.', IDC),
+      SORT('Measure the heart rates after different kinds of exercise.', 'Dependent variable', 'The heart rate is the result you measure. It is the dependent variable.', IDC),
+      SORT('Measure the height of the plant.', 'Dependent variable', 'The height is the result, so it is the dependent variable.', IDC),
+      SORT('Give a sticker to only half of the people.', 'Independent variable', 'You decide who gets the sticker, so it is the independent variable.', IDC),
+      SORT('Students study in a room or while swimming in a pool. How long they all study is a...', 'Control', 'How long they study must be the same for both groups, so it is a control. Where they study is the independent variable, and the test score is the dependent variable.', IDC),
+      SORT('I feed my dogs normal dog food.', 'Control group', 'Dog food is normally what you feed dogs, so this is the control group.', CE),
+      SORT('One dog gets dog steak and potatoes, and the other gets dog food. The dog with steak is the...', 'Experimental group', 'Dogs do not normally get steak and potatoes, so this is the experimental group.', CE),
+      SORT('Half the class has only candy for lunch. They are the...', 'Experimental group', 'You do not normally eat candy for lunch, so they are the experimental group.', CE),
+      Q('What is the independent variable in this experiment? "Students watched a movie either alone or with others and then rated how funny it was."', 'Whether they watched alone or with others', ['How funny they rated the movie', 'The name of the movie', 'The number of students'], 'The independent variable is what the scientist changes: watching alone or with others. How funny they rated the movie is the dependent variable.'),
+      Q('Students watch a movie either alone or with others and rate how funny it is. Which of these is a good control?', 'Everyone watches the same movie', ['Some people watch a different movie', 'Some people leave early', 'Some people get snacks'], 'Everyone should watch the same movie so the movie does not change the results.'),
+      Q('A scientist measures how tall wheat grows at different heights up a mountain. What is the independent variable?', 'The height up the mountain', ['How tall the wheat grows', 'The type of wheat', 'The amount of sunlight'], 'The scientist chooses the heights up the mountain, so that is the independent variable. How tall the wheat grows is the dependent variable.'),
+      Q('Why would you give a placebo in a test of a pill that is supposed to build muscle?', 'To see if the pill really works, by comparing to the group that gets a fake', ['To make the pill taste better', 'To make the experiment cost less', 'To give the experimental group extra help'], 'The placebo goes to the control group so you can tell if the real pill did something, or if the change was just from expecting it.')
+    ], 'experiments'));
+    return out;
+  }
+};
+
+/* ---------- Lesson: hypotheses and p-values ---------- */
+LESSON_CONTENT.hypotheses = {
+  title: 'Hypotheses and p-values',
+  intro: 'This lesson is about making a good prediction, and then asking, "Could my results just be luck?" Plan on about 20 minutes. Say your answers out loud, then tap to check.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Hypothesis</h2>');
+    add('<p>A hypothesis is <mark>an educated prediction about what will happen</mark>. A good way to write one:</p>');
+    add('<div class="callout"><p><b>If</b> ______, <b>then</b> ______ will happen.</p></div>');
+    add('<p>Example: "If I bench press more often each week, then my bench press will go up, because the muscles will grow faster."</p>');
+    add(thinkBlock('Do you think it is easier to prove something true or to prove it false? Explain with an example.', 'Think about "all swans are white."', 'It is usually easier to prove something false. One example that does not fit is enough. For "all swans are white," finding one black swan proves it false, but you would have to check every swan to prove it true.'));
+
+    add('<h2>Null hypothesis</h2>');
+    add('<p>The <mark>null hypothesis</mark> is the idea that <mark>the independent variable does NOT affect the dependent variable</mark>. It is treated as true until the data proves it wrong.</p>');
+    add('<p>Scientists ask: Could the results be random chance? Are our results really different enough from the null hypothesis?</p>');
+    add('<p>Examples of null hypotheses: cats have no preference for food based on its shape; plant growth is not affected by light color; age has no effect on musical ability.</p>');
+
+    add('<h2>Correlation</h2>');
+    add('<p><mark>Correlation</mark> is a relationship or connection between two sets of data. A <mark>scatter plot</mark> uses dots to show how two different things relate.</p>');
+    add(defCards([
+      { h: 'Positive correlation', def: 'Both things increase together.', ex: 'Studying more hours and getting higher grades.' },
+      { h: 'Negative correlation', def: 'One thing goes up while the other goes down.', ex: 'More video game time and lower grades.' },
+      { h: 'No correlation', def: 'No clear connection or pattern.', ex: 'Your shoe size and your test scores.' }
+    ]));
+
+    add('<h2>P-value</h2>');
+    add('<p>So how do we know if results are random chance or caused by changing the independent variable? <mark>We find the p-value.</mark> The "p" stands for <mark>probability</mark>: the probability that your results happened by pure random chance.</p>');
+    add(`<div class="venn3"><div class="a"><h3>p &gt; 0.05</h3><p style="margin:6px 0 0">It is random chance. "Eh, could just be luck." <b>Keep the null hypothesis.</b></p></div>
+      <div class="p"><h3>p &lt; 0.05</h3><p style="margin:6px 0 0">It is NOT chance. "Probably not luck, something real is going on." <b>Reject the null hypothesis.</b></p></div>
+      <div class="b"><h3>p &lt; 0.01</h3><p style="margin:6px 0 0">Very strong correlation between the two.</p></div></div>`);
+    add('<div class="callout"><p><mark>"If the p is low, the null must go!"</mark></p></div>');
+    add('<p>A p-value does <b>not</b> tell you whether your hypothesis is correct. It tells you whether your results could just be luck.</p>');
+
+    add('<h2>Try it: plants and music</h2>');
+    add('<p>A class tested whether the type of music (rock, classical, or none) changes how tall plants grow, and ran three trials.</p>');
+    add(thinkBlock('What is the null hypothesis for this experiment?', 'Remember, the null says the independent variable does NOT matter.', 'The type of music does not affect how tall the plants grow.'));
+    add(thinkBlock('In trial 1, rock music plants grew tallest. In trial 2, all the plants grew the same. In trial 3, the plants with no music grew tallest. Was the null hypothesis correct?', 'Think about what a pattern would look like if the music really mattered.', 'It looks correct. If music really mattered, the same group would win every time. Here the winner keeps changing, so the differences were probably random chance.'));
+
+    add('<h2>Try it: decide before you calculate</h2>');
+    add('<p>Here is data from two experiments. Look at each table and make a guess first: do you think the independent variable matters?</p>');
+    add(`<div class="kv"><div>${dataTable('Does fertilizer affect plant growth? Plant height after 2 weeks (cm)', ['No fertilizer (control)', 'Fertilizer (experimental)'], [[12, 16], [14, 18], [13, 17], [15, 19], [11, 15], [14, 18], [13, 17], [12, 16], [15, 20], [13, 17]])}</div>
+      <div>${dataTable('Does ramp surface affect toy-car speed? Time to travel 2 meters (seconds)', ['Smooth ramp', 'Rough ramp'], [[42, 43], [45, 44], [39, 41], [44, 45], [41, 42], [43, 46], [40, 40], [46, 43], [42, 44], [44, 42]])}</div></div>`);
+    add(thinkBlock('For each experiment, would you keep or reject the null hypothesis? Look at how different the two columns are.', 'Make a guess, then tap to see what a t-test (like T.TEST in Google Sheets) gives.', '<b>Fertilizer:</b> the plants with fertilizer grew about 4 cm taller on average (17.3 vs. 13.2), and every one of them beat the control average. The p-value is about 0.000004, far below 0.01, so <b>reject the null</b>. Fertilizer very likely affects growth. <b>Ramp:</b> the averages are almost the same (43.0 vs. 42.6 seconds) and the columns overlap. The p-value is about 0.67, far above 0.05, so <b>keep the null</b>. The ramp surface did not significantly change the time.'));
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Thirteen quick questions. The score is only for you.</p>');
+    const TWO = `<div style="display:flex;flex-wrap:wrap;gap:14px;font-weight:400"><div><b>Plot A</b>${scatterSVG(PTS.none, 'Plot A: scattered dots')}</div><div><b>Plot B</b>${scatterSVG(PTS.pos, 'Plot B: dots following an upward pattern')}</div></div>`;
+    const HN = ['Hypothesis', 'Null hypothesis']; HN.prompt = 'Hypothesis or null hypothesis?';
+    const KR = ['Keep the null hypothesis', 'Reject the null hypothesis']; KR.prompt = 'What do you do with the null hypothesis?';
+    add(quizBlock([
+      SORT('If the cat is bigger, then it will catch more mice.', 'Hypothesis', 'It predicts an effect: a bigger cat catches more mice.', HN),
+      SORT('The size of the car does not affect the gas mileage.', 'Null hypothesis', 'It says the independent variable does NOT affect the dependent variable.', HN),
+      SORT('If someone has bigger legs, they will NOT be able to squat as much.', 'Hypothesis', 'It still predicts an effect (bigger legs mean less squatting), even though it is a surprising one. A null hypothesis says there is no effect at all.', HN),
+      SORT('The amount you study will not affect your test grade.', 'Null hypothesis', 'It says there is no effect.', HN),
+      SORT('If you study more, then you will get lower grades.', 'Hypothesis', 'It predicts an effect, even if it is probably wrong. A hypothesis does not have to be right.', HN),
+      SORT('p = 0.30', 'Keep the null hypothesis', '0.30 is bigger than 0.05, so it could just be luck. Keep the null.', KR),
+      SORT('p = 0.03', 'Reject the null hypothesis', '0.03 is smaller than 0.05, so it is probably not luck. Reject the null.', KR),
+      SORT('p = 0.004', 'Reject the null hypothesis', '0.004 is smaller than 0.01, so that is a very strong correlation. Reject the null.', KR),
+      Q('What does the "p" in p-value stand for?', 'Probability', ['Prediction', 'Percent', 'Plant'], 'It is the probability that your results happened by pure random chance.'),
+      Q('Does the p-value show whether your hypothesis is correct?', 'No', ['Yes'], 'It only tells you whether your results could just be luck.'),
+      Q('Which plot shows a correlation? ' + TWO, 'Plot B', ['Plot A', 'Both of them'], 'Plot B has dots that follow a clear pattern, so it shows a correlation. Plot A is scattered with no pattern.'),
+      Q('Which plot would have the LOWER p-value? ' + TWO, 'Plot B', ['Plot A', 'They would be the same'], 'Plot B has a clear pattern, so it is probably not luck, and that means a low p-value. Scattered dots look like random chance, which means a high p-value.'),
+      Q('Finish the saying: "If the p is low, the null must ___"', 'go!', ['stay!', 'grow!', 'slow!'], 'A low p-value means it is probably not luck, so reject the null hypothesis.')
+    ], 'hypotheses'));
+    return out;
+  }
+};
+
+/* ---------- graph builder (tap to choose, then draw) ---------- */
+function graphBuilder() {
+  const DATA = [[5, 65], [15, 80], [20, 95], [10, 70], [18, 90], [23, 90]]; /* minutes studied, quiz percent */
+  const root = frag('<div class="gb"></div>');
+  const st = { typeOK: false, wrongType: '', iv: null, title: null, labels: null, scale: null, drawn: false };
+  const TITLES = [['Quiz scores', false], ['Minutes studied vs. percent on science quiz', true], ['Graph 1', false]];
+  const LABELS = [['Study time (minutes) and Quiz score (%)', 'units'], ['Study time and Quiz score', 'plain'], ['No axis labels', 'none']];
+  const SCALES = [['Minutes 0 to 25, score 0 to 100', 'good'], ['Minutes 0 to 100, score 0 to 500', 'squish'], ['Minutes 0 to 15, score 0 to 70', 'cut']];
+  const RANGE = { good: { m: 25, p: 100 }, squish: { m: 100, p: 500 }, cut: { m: 15, p: 70 } };
+  const HINT = { Bar: 'Bar graphs compare separate things or categories, like birthdays by month.', Line: 'Line graphs show change over time. This data is not tracking time.', Pie: 'Pie graphs compare parts of a whole. Minutes and scores are not parts of a whole.' };
+  const chip = (cls, attr, text, pressed) => `<button type="button" class="chip" ${attr} aria-pressed="${pressed}">${text}</button>`;
+  function graphSVG() {
+    const W = 360, H = 290, L = 56, R = 14, T = 34, B = 54, pw = W - L - R, ph = H - T - B;
+    const rg = RANGE[st.scale]; const minutesOnX = st.iv === 'x';
+    const xMax = minutesOnX ? rg.m : rg.p, yMax = minutesOnX ? rg.p : rg.m;
+    const lab = { minutes: st.labels === 'units' ? 'Study time (minutes)' : (st.labels === 'plain' ? 'Study time' : ''), score: st.labels === 'units' ? 'Quiz score (%)' : (st.labels === 'plain' ? 'Quiz score' : '') };
+    const xl = minutesOnX ? lab.minutes : lab.score, yl = minutesOnX ? lab.score : lab.minutes;
+    let g = `<text x="${W / 2}" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#14213D">${esc(TITLES[st.title][0])}</text>`;
+    for (let i = 0; i <= 5; i++) {
+      const xv = xMax * i / 5, yv = yMax * i / 5, xp = L + pw * i / 5, yp = T + ph - ph * i / 5;
+      g += `<line x1="${xp}" y1="${T}" x2="${xp}" y2="${T + ph}" stroke="#E1EAF4"/><line x1="${L}" y1="${yp}" x2="${L + pw}" y2="${yp}" stroke="#E1EAF4"/>`;
+      g += `<text x="${xp}" y="${T + ph + 14}" text-anchor="middle" font-size="10" fill="#14213D">${+xv.toFixed(1)}</text><text x="${L - 6}" y="${yp + 3}" text-anchor="end" font-size="10" fill="#14213D">${+yv.toFixed(1)}</text>`;
+    }
+    g += `<path d="M${L} ${T}V${T + ph}H${L + pw}" fill="none" stroke="#14213D" stroke-width="2"/>`;
+    if (xl) g += `<text x="${L + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#14213D">${esc(xl)}</text>`;
+    if (yl) g += `<text transform="translate(14 ${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="11" fill="#14213D">${esc(yl)}</text>`;
+    DATA.forEach(([m, p]) => {
+      const xv = minutesOnX ? m : p, yv = minutesOnX ? p : m;
+      if (xv <= xMax && yv <= yMax) g += `<circle cx="${L + pw * xv / xMax}" cy="${T + ph - ph * yv / yMax}" r="4.5" fill="#2F63A8" stroke="#14213D"/>`;
+    });
+    return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your scatter plot of study time and quiz score">${g}</svg>`;
+  }
+  function rubric() {
+    const R = [
+      ['The title tells what the experiment is (both variables)', TITLES[st.title][1]],
+      ['Both axes are labeled', st.labels !== 'none'],
+      ['Both axes have units', st.labels === 'units'],
+      ['The graph takes up most of the area', st.scale === 'good'],
+      ['It is the correct type of graph (scatter)', true],
+      ['The independent variable (study time) is on the X axis', st.iv === 'x'],
+      ['The dependent variable (quiz score) is on the Y axis', st.iv === 'x'],
+      ['All the points are included', st.scale !== 'cut']
+    ];
+    R.push(['The graph is easy to read', R.every((r) => r[1])]);
+    return R;
+  }
+  function draw(extra) {
+    let h = `<p style="margin:0 0 4px">Here is data from the class: the minutes a student studied for a science quiz and the percent they got.</p>
+      <table class="facts" style="margin:6px 0;max-width:320px"><thead><tr><th>Minutes studied</th><th>Percent on quiz</th></tr></thead><tbody>${DATA.map((d) => `<tr><td>${d[0]}</td><td>${d[1]}</td></tr>`).join('')}</tbody></table>
+      <div class="step">1. Which type of graph fits this data?</div>
+      <div class="chips">${['Bar', 'Line', 'Pie', 'Scatter'].map((t) => chip('', `data-type="${t}"`, t, st.typeOK && t === 'Scatter')).join('')}</div>
+      <p id="th" role="status" aria-live="polite" style="margin:8px 0 0;color:var(--soft)">${st.typeOK ? 'Right. A scatter plot compares two number variables, like study time and score.' : (st.wrongType || '')}</p>`;
+    if (st.typeOK) {
+      h += `<div class="step">2. Where does "minutes I study" go? (It is the independent variable.)</div><div class="chips">${chip('', 'data-iv="x"', 'X axis (along the bottom)', st.iv === 'x')}${chip('', 'data-iv="y"', 'Y axis (up the side)', st.iv === 'y')}</div>
+        <div class="step">3. Pick a title.</div><div class="chips">${TITLES.map((t, i) => chip('', `data-title="${i}"`, t[0], st.title === i)).join('')}</div>
+        <div class="step">4. Pick the axis labels.</div><div class="chips">${LABELS.map((t, i) => chip('', `data-labels="${t[1]}"`, t[0], st.labels === t[1])).join('')}</div>
+        <div class="step">5. Pick the scale. (Spread it out!)</div><div class="chips">${SCALES.map((t) => chip('', `data-scale="${t[1]}"`, t[0], st.scale === t[1])).join('')}</div>
+        <div style="margin-top:16px"><button class="btn primary" type="button" data-draw ${(st.iv && st.title !== null && st.labels && st.scale) ? '' : 'disabled'}>Draw my graph</button></div>`;
+    }
+    if (st.drawn) {
+      const R = rubric(); const all = R.every((r) => r[1]);
+      h += `<div role="status" aria-live="polite">${graphSVG()}<p><b>${all ? 'This is a great graph. Every check passed.' : 'Check your graph against the list:'}</b></p><ul class="rubric">${R.map((r) => `<li class="${r[1] ? 'ok' : 'no'}">${r[0]}</li>`).join('')}</ul>
+        ${all ? '<div class="callout"><p>The dots go up and to the right, so this is a <b>positive correlation</b>: more study time goes with higher scores.</p></div>' : '<p style="margin-top:10px">Change your choices above and tap "Draw my graph" again.</p>'}</div>`;
+    }
+    root.innerHTML = h;
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-type]');
+    if (t) { const ty = t.dataset.type; if (ty === 'Scatter') { st.typeOK = true; st.wrongType = ''; draw(); } else { st.wrongType = 'Not that one. ' + HINT[ty]; draw(); const nb = root.querySelector(`[data-type="${ty}"]`); if (nb) nb.classList.add('shake'); } return; }
+    const iv = e.target.closest('[data-iv]'), ti = e.target.closest('[data-title]'), lb = e.target.closest('[data-labels]'), sc = e.target.closest('[data-scale]');
+    if (iv) st.iv = iv.dataset.iv; else if (ti) st.title = Number(ti.dataset.title); else if (lb) st.labels = lb.dataset.labels; else if (sc) st.scale = sc.dataset.scale;
+    else if (e.target.closest('[data-draw]')) { st.drawn = true; draw(); const sv = root.querySelector('svg.graph'); if (sv) sv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    else return;
+    st.drawn = false; draw();
+  });
+  draw();
+  return root;
+}
+
+/* ---------- Lesson: graphing ---------- */
+LESSON_CONTENT.graphing = {
+  title: 'Graphing',
+  intro: 'Graphs turn numbers into pictures. Plan on about 25 minutes. Say your answers out loud, then tap to check. You do not need to draw anything: the graph builder lets you tap your choices.',
+  build() {
+    const out = []; const add = (x) => out.push(typeof x === 'string' ? frag(x) : x);
+    add('<h2>Why graphs?</h2>');
+    add('<p><mark>Pictures are better than numbers!</mark> A huge table of numbers is hard to read. A graph shows the pattern at a glance.</p>');
+
+    add('<h2>Four types of graphs</h2>');
+    add(defCards([
+      { h: 'Bar graph', def: 'Useful for non-numbers, or for comparing things.', ex: 'Birthdays of students by month.' },
+      { h: 'Line graph', def: 'Changes over time.', ex: 'My bench press over 3 months.' },
+      { h: 'Pie graph', def: 'Comparing parts of the whole.', ex: 'Favorite pizza toppings: 50% pepperoni, 25% cheese, 15% sausage, 10% supreme.' },
+      { h: 'Scatter plot', def: 'We use it to compare two quantitative (number) variables.', ex: 'My bench press vs. the calories I eat that day.' }
+    ]));
+    add('<p>A scatter plot is where you look for correlation:</p>');
+    add(`<div style="display:flex;flex-wrap:wrap;gap:14px"><div><b>Positive</b>${scatterSVG(PTS.pos, 'Scatter plot with a positive correlation')}</div><div><b>Negative</b>${scatterSVG(PTS.neg, 'Scatter plot with a negative correlation')}</div><div><b>None</b>${scatterSVG(PTS.none, 'Scatter plot with no correlation')}</div></div>`);
+    add(thinkBlock('Can you think of two things that would have a negative correlation?', 'One goes up while the other goes down.', 'For example: the more time you spend on video games, the lower your grades. Or: the farther up a mountain you go, the lower the air temperature.'));
+
+    add('<h2>Where do the variables go?</h2>');
+    add('<div class="callout"><p>The <b>independent variable</b> goes on the <b>X axis</b> (along the bottom).<br>The <b>dependent variable</b> goes on the <b>Y axis</b> (up the side).</p></div>');
+
+    add('<h2>Steps to make a great graph</h2>');
+    add('<ul style="max-width:62ch;margin-top:0"><li><mark>Title</mark>: you should be able to tell what the experiment is, with both variables.</li><li><mark>Label the axes</mark></li><li><mark>Units</mark> on both axes</li><li><mark>Spread it out</mark>: use most of the graph paper</li><li><mark>Scale</mark>: evenly spaced numbers that start at 0</li></ul>');
+    add('<p>Mr. Ward grades a graph on these things: a title with both variables, both axes labeled with units, the graph fills most of the area, the correct type of graph, the independent variable on X and the dependent variable on Y, all the points included, and it is easy to read.</p>');
+
+    add('<h2>Build a graph</h2>');
+    add(graphBuilder());
+
+    add('<h2>Checkpoint</h2>');
+    add('<p>Twelve quick questions. The score is only for you.</p>');
+    const GT = ['Pie', 'Line', 'Bar', 'Scatter']; GT.prompt = 'Which kind of graph would you use?';
+    const XY = ['X axis', 'Y axis']; XY.prompt = 'Which axis does it go on?';
+    const COR = ['Positive correlation', 'Negative correlation', 'No correlation'];
+    add(quizBlock([
+      SORT('I track my bench press over 3 months.', 'Line', 'Tracking something over time calls for a line graph.', GT),
+      SORT('I track my bench press vs. the calories I eat that day.', 'Scatter', 'You are comparing two number variables, so use a scatter plot.', GT),
+      SORT('I compare the average bench press of all the people in the school from each borough.', 'Bar', 'You are comparing separate groups, so use a bar graph.', GT),
+      SORT('What percent of kids enjoy science?', 'Pie', 'A percent is a part of a whole, so a pie graph fits.', GT),
+      SORT('How many pies I eat at lunch each week.', 'Line', 'It tracks something over time (each week), so a line graph fits.', GT),
+      Q('I am looking at how many pieces of pizza I eat each day. Should I use a pie graph?', 'No', ['Yes'], 'The number of slices each day is not parts of a whole. It is a count over time, so a bar or line graph is better.'),
+      SORT('I ask people with pets how often they get sick. The number of pets goes on the...', 'X axis', 'The number of pets is the independent variable, so it goes on the X axis.', XY),
+      SORT('I look at my weight after eating different amounts of pizza each week. The amount of pizza goes on the...', 'X axis', 'The amount of pizza is the independent variable, so it goes on the X axis.', XY),
+      SORT('I look at how many goals I score vs. how many hours I practice. The number of goals goes on the...', 'Y axis', 'The goals are the result (the dependent variable), so they go on the Y axis.', XY),
+      Q('What kind of correlation does this show? ' + scatterSVG(PTS.neg, 'Dots going down'), 'Negative correlation', COR.filter((c) => c !== 'Negative correlation'), 'One goes up while the other goes down, so it is a negative correlation.'),
+      Q('What kind of correlation does this show? ' + scatterSVG(PTS.none, 'Scattered dots'), 'No correlation', COR.filter((c) => c !== 'No correlation'), 'The dots have no clear pattern, so there is no correlation.'),
+      Q('Which of these is NOT one of the steps to make a great graph?', 'Draw a picture of the data in different colors', ['Title', 'Label the axes and add units', 'Spread it out and use a good scale'], 'The steps are: title, label the axes, units, spread it out, and scale.')
+    ], 'graphing'));
+    return out;
+  }
+};
+
+/* ---------- Lesson: final challenge (20 mixed questions from every lesson) ---------- */
+function pickFinal() {
+  const ids = Object.keys(QBANK).filter((id) => id !== 'final');
+  const per = {}; let picks = [];
+  ids.forEach((id) => {
+    const meta = ALL.find((l) => l.id === id);
+    per[id] = shuffle(QBANK[id].map((q) => Object.assign({}, q, { topic: meta ? meta.title : id, lid: id })));
+    picks = picks.concat(per[id].slice(0, 2));
+  });
+  const rest = shuffle(ids.flatMap((id) => per[id].slice(2)));
+  picks = picks.concat(rest.slice(0, Math.max(0, 20 - picks.length)));
+  return shuffle(picks).slice(0, 20);
+}
+LESSON_CONTENT.final = {
+  title: 'Final challenge',
+  intro: 'Twenty questions that mix everything: experiments, graphing, macromolecules, and cells. You do not have to know all of it. Do your best, and read the feedback after each one. The score is only for you.',
+  build() {
+    ALL.filter((l) => l.ready && l.id !== 'final' && LESSON_CONTENT[l.id] && !QBANK[l.id]).forEach((l) => LESSON_CONTENT[l.id].build());
+    const out = [];
+    out.push(frag('<h2>The challenge</h2>'));
+    out.push(frag(`<p class="buddy">${mur('nose', 'lg')}<span>Murphy is sniffing out the answers. Good luck!</span></p>`));
+    out.push(frag('<p>The questions are picked at random from every lesson, so if you start over you will get a different mix. At the end you will see how you did on each lesson and which ones are worth another look.</p>'));
+    out.push(quizBlock(pickFinal(), 'final', { label: 'Final challenge', noRegister: true, regen: pickFinal }));
+    return out;
+  }
+};
+
+/* ---------- views ---------- */
+const app = document.getElementById('app');
+
+function homeView() {
+  const prog = getProg();
+  const doneCount = ALL.filter((l) => prog.done[l.id]).length;
+  const totalMin = ALL.reduce((s, l) => s + l.min, 0);
+  let html = `<h1>Catch-Up Notebook</h1>
+    <p class="sub">Mr. Ward's 7th grade science. Everything from the past month, in the order we did it. Go at your own pace. You will not need to write or type anything.</p>
+    <p class="buddy">${mur('snowstand', 'lg')}<span>Murphy is your study buddy. He will cheer you on.</span></p>
+    <div class="progress"><span id="pc">${doneCount} of ${ALL.length} lessons done</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${ALL.length}" aria-valuenow="${doneCount}" aria-label="Lessons finished"><i style="width:${(doneCount / ALL.length) * 100}%"></i></div></div>
+    <p class="note-small" style="margin-top:6px">About ${Math.round(totalMin / 60)} hours in all. You do not have to know everything. Do what you can.</p>`;
+  PARTS.forEach((p) => {
+    html += `<section class="part"><h2>${p.title}</h2><p class="why">${p.why}</p>`;
+    p.lessons.forEach((l) => {
+      const idx = ALL.indexOf(l) + 1; const done = !!prog.done[l.id]; const q = prog.quiz[l.id];
+      const inner = `<span class="tick" aria-hidden="true">${done ? '&#10003;' : ''}</span><span><b>${idx}. ${l.title}${l.ready ? '' : '<span class="badge">Coming soon</span>'}</b>
+        <span class="meta">About ${l.min} min${done ? ' &middot; Done' : ''}${q ? ` &middot; Checkpoint: ${q.score} of ${q.total}` : ''}</span><span class="meta">${l.blurb}</span></span>`;
+      html += l.ready ? `<a class="lesson-link ${done ? 'done' : ''}" href="#/lesson/${l.id}">${inner}</a>` : `<div class="lesson-link soon" aria-disabled="true">${inner}</div>`;
+    });
+    html += '</section>';
+  });
+  html += `<section class="part"><h2>Play for fun</h2><p class="why">Optional. Mr. Ward made these for this unit. They open in a new tab.</p>
+    ${Object.keys(GAMES).map((k) => `<a class="lesson-link" href="${GAMES[k].url}" target="_blank" rel="noopener"><span class="tick" aria-hidden="true" style="background:var(--blue);border-color:var(--blue);font-size:16px">&#9654;</span><span><b>${GAMES[k].title}</b><span class="meta">${GAMES[k].blurb}</span></span></a>`).join('')}
+    <a class="lesson-link" href="https://mr-ward-tools.netlify.app/" target="_blank" rel="noopener"><span class="tick" aria-hidden="true" style="background:var(--blue);border-color:var(--blue);font-size:16px">&#9654;</span><span><b>More from Mr. Ward</b><span class="meta">The full tools page.</span></span></a></section>
+    <p class="note-small">Your progress and scores are saved only on this device. Nobody else can see them.</p>`;
+  app.innerHTML = html;
+}
+
+function lessonView(id) {
+  const meta = ALL.find((l) => l.id === id); const c = LESSON_CONTENT[id];
+  if (!meta || !c) { location.hash = '#/'; return; }
+  const prog = getProg();
+  app.innerHTML = `<a class="back" href="#/">&larr; Back to the notebook</a>
+    <div class="nbhead"><span class="label">Title:</span><h1 style="display:inline">${c.title}</h1></div>
+    <div class="callout"><p>${c.intro}</p></div><div id="body"></div>
+    <div class="finish"><h2 style="margin-top:0">All done?</h2>
+      <p id="dm" class="done-msg"></p>
+      <div class="row"><button class="btn primary" type="button" id="mark"></button><a class="btn linkbtn" href="#/">Back to the notebook</a></div>
+      ${(() => { const nx = ALL.slice(ALL.indexOf(meta) + 1).find((l) => l.ready); return nx ? `<div class="next"><a class="btn linkbtn" href="#/lesson/${nx.id}">Next lesson: ${nx.title} &rarr;</a></div>` : ''; })()}</div>`;
+  const body = app.querySelector('#body'); c.build().forEach((n) => body.appendChild(n));
+  const mark = app.querySelector('#mark'), dm = app.querySelector('#dm');
+  function sync() { const d = !!getProg().done[id]; mark.textContent = d ? 'Marked complete (tap to undo)' : 'Mark this lesson complete'; dm.innerHTML = d ? mur('paws') + '<span>Nice work. This lesson is checked off.</span>' : ''; }
+  mark.addEventListener('click', () => { const p = getProg(); p.done[id] = !p.done[id]; saveProg(p); sync(); });
+  sync();
+}
+
+function route() {
+  const m = location.hash.match(/^#\/lesson\/([\w-]+)/);
+  if (m) lessonView(m[1]); else homeView();
+  window.scrollTo(0, 0);
+  document.title = (m && LESSON_CONTENT[m[1]] ? LESSON_CONTENT[m[1]].title + ': ' : '') + 'Catch-Up Notebook: Mr. Ward\'s 7th Grade Science';
+}
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>

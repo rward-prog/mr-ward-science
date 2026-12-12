@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal Velocity Lab | Mr. Ward's Tools</title>
+<style>
+:root{
+  --navy:#0B2E6B; --blue:#0B5FD8; --mag:#E6007E; --amb:#F5A300; --grn:#12875F;
+  --ink:#1b2440; --grey:#5b6785; --bg:#eef3fb; --card:#ffffff; --line:#d5def0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;font-size:16px}
+header{background:var(--navy);color:#fff;padding:14px 22px 0}
+header h1{margin:0;font-size:26px;font-weight:700}
+header p{margin:2px 0 10px;color:#c9d8f6;font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:#1d4a9a;color:#dfe9ff;padding:10px 18px;border-radius:10px 10px 0 0;font:inherit;font-weight:700;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--navy)}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(250px,.8fr) minmax(280px,.9fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+canvas{display:block;width:100%;border-radius:10px;background:#fff}
+#scene{height:560px}
+#fbd{height:560px}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.graphs canvas{height:250px}
+label{display:block;font-weight:700;margin:10px 0 4px;color:var(--navy)}
+select,input[type=number]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.act{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;color:#fff;background:var(--blue)}
+button.act.alt{background:var(--mag)}
+button.act.ghost{background:#e3ebfb;color:var(--navy)}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}
+.chk input{width:20px;height:20px}
+#readouts{margin-top:12px;display:grid;gap:6px}
+.ro{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:#f3f7ff;border-radius:8px;font-size:15px}
+.ro b{color:var(--navy)}
+.ro.big{font-size:17px}
+.badge{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:17px;background:#e3ebfb;color:var(--navy)}
+.badge.term{background:var(--grn);color:#fff}
+.badge.speed{background:var(--amb);color:var(--navy)}
+.badge.slow{background:var(--mag);color:#fff}
+.note{font-size:14px;color:var(--grey);margin-top:8px;line-height:1.35}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+details ol{margin:8px 0 0;padding-left:22px;line-height:1.45}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:currentColor}
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  #scene,#fbd{height:440px}
+  .graphs{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Terminal Velocity Lab</h1>
+  <p>Mr. Ward's Tools &middot; Unit 2 Forces &middot; Watch the weight and the drag until the net force reaches zero</p>
+  <div class="tabs" role="tablist" aria-label="Choose an experiment">
+    <button class="tab" role="tab" id="tab-dryer" aria-selected="false" data-tab="dryer">Hair dryer hover</button>
+    <button class="tab" role="tab" id="tab-fluid" aria-selected="false" data-tab="fluid">Marble in fluid</button>
+    <button class="tab" role="tab" id="tab-air" aria-selected="false" data-tab="air">Falling in air</button>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <section class="card"><h2 id="sceneTitle">Scene</h2><canvas id="scene" role="img" aria-label="Animated scene of the falling object"></canvas></section>
+    <section class="card"><h2>Free-body diagram</h2><canvas id="fbd" role="img" aria-label="Free-body diagram with weight and drag arrows"></canvas>
+      <div class="legend"><span style="color:#0B5FD8">Weight</span><span style="color:#E6007E">Drag</span><span style="color:#12875F">Net force</span></div>
+    </section>
+    <section class="card"><h2 id="ctlTitle">Controls</h2>
+      <div id="controls"></div>
+      <div id="badge" class="badge">Press Drop to start</div>
+      <div id="readouts"></div>
+      <div class="note" id="modelNote"></div>
+    </section>
+  </div>
+  <div class="graphs">
+    <section class="card"><h2>Forces over time</h2><canvas id="gf" role="img" aria-label="Graph of weight, drag and net force over time"></canvas></section>
+    <section class="card"><h2 id="gvTitle">Speed over time</h2><canvas id="gv" role="img" aria-label="Graph of speed over time"></canvas></section>
+  </div>
+  <details open class="card"><summary>Challenges</summary><ol id="challenges"></ol></details>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const MPH=2.2369363, FT=3.28084, G0=9.81;
+const C={navy:'#0B2E6B',blue:'#0B5FD8',mag:'#E6007E',amb:'#F5A300',grn:'#12875F',ink:'#1b2440',grey:'#5b6785',line:'#d5def0'};
+const SUP={'-':'\u207B','0':'\u2070','1':'\u00B9','2':'\u00B2','3':'\u00B3','4':'\u2074','5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079'};
+function sci(x,d=2){ if(x===0)return '0'; const e=Math.floor(Math.log10(Math.abs(x))); const m=x/Math.pow(10,e); return m.toFixed(d)+'\u00D710'+String(e).split('').map(c=>SUP[c]).join(''); }
+function num(x){ const a=Math.abs(x); if(a===0)return '0'; if(a>=1e6||a<1e-3)return sci(x,2); if(a>=1000)return Math.round(x).toLocaleString('en-US'); if(a>=100)return x.toFixed(0); if(a>=10)return x.toFixed(1); if(a>=1)return x.toFixed(2); return x.toFixed(3); }
+const fN=x=>num(x)+' N';
+const cleanNet=(net,W)=>Math.abs(net)/W<0.005?0:net;
+const fV=v=>num(v)+' m/s ('+num(v*MPH)+' mph)';
+function fT(t){ if(t>=1)return t.toFixed(t>=100?0:1)+' s'; if(t>=1e-3)return (t*1e3).toFixed(1)+' ms'; if(t>=1e-6)return (t*1e6).toFixed(1)+' \u00B5s'; return (t*1e9).toFixed(2)+' ns'; }
+
+/* ------------------------------------------------------------------ data */
+const PLANETS={
+  earth:{name:'Earth',g:9.81,rho0:1.2,H:8500,sky:['#cfe6ff','#5fa3f5'],ground:'#5a8f4e',surf:'the ground'},
+  mars:{name:'Mars',g:3.7,rho0:0.020,H:11100,sky:['#e8c19a','#c98a5a'],ground:'#b5532f',surf:'the ground'},
+  venus:{name:'Venus',g:8.87,rho0:65,H:15900,sky:['#f0c27a','#c98e3a'],ground:'#7a4f26',surf:'the ground'},
+  titan:{name:'Titan',g:1.35,rho0:5.4,H:20000,sky:['#d9a752','#9a6a22'],ground:'#5b3f22',surf:'the ground'},
+  jupiter:{name:'Jupiter (cloud tops)',g:23.1,rho0:0.16,H:27000,sky:['#e2c39c','#b98e63'],ground:null,surf:'the 1-bar level'},
+  saturn:{name:'Saturn (cloud tops)',g:9.0,rho0:0.19,H:59500,sky:['#efe0b4','#cdb27a'],ground:null,surf:'the 1-bar level'},
+  moon:{name:'The Moon (no air)',g:1.62,rho0:0,H:1,sky:['#000','#000'],ground:'#8d8d8d',surf:'the ground'},
+  neutron:{name:'Neutron star (no air)',g:1.3e12,rho0:0,H:1,sky:['#000','#000'],ground:'#c9d4ff',surf:'the surface'}
+};
+const OBJS={
+  penny:{name:'Penny',m:0.0025,poses:{flat:{n:'Tumbling flat',cda:3.1e-4}},draw:'penny'},
+  marble:{name:'Marble (5 g)',m:0.005,poses:{ball:{n:'Round',cda:9.4e-5}},draw:'marble'},
+  pingpong:{name:'Ping pong ball',m:0.0027,poses:{ball:{n:'Round',cda:5.9e-4}},draw:'pingpong'},
+  golf:{name:'Golf ball',m:0.0459,poses:{ball:{n:'Round',cda:6.7e-4}},draw:'golf'},
+  rain:{name:'Large raindrop',m:6.5e-5,poses:{drop:{n:'Round',cda:9.8e-6}},draw:'rain'},
+  filter1:{name:'1 coffee filter',m:0.0013,poses:{cone:{n:'Open',cda:0.0114}},draw:'filter',count:1},
+  filter4:{name:'4 stacked coffee filters',m:0.0052,poses:{cone:{n:'Open',cda:0.0114}},draw:'filter',count:4},
+  bowling:{name:'Bowling ball',m:6.8,poses:{ball:{n:'Round',cda:0.0175}},draw:'bowling'},
+  sky:{name:'Skydiver (80 kg)',m:80,poses:{belly:{n:'Belly-down',cda:0.45},sit:{n:'Sit-fly',cda:0.36},head:{n:'Head-down',cda:0.26}},chute:62,draw:'person',person:true},
+  murphy:{name:'Murphy the dog',m:25,poses:{belly:{n:'Belly-down',cda:0.15}},chute:14,draw:'murphy',person:true,editMass:true}
+};
+const HEIGHTS=[
+  {v:2,n:'2 m (a desk)'},{v:320,n:'320 m (Empire State Building, 86th-floor deck)'},{v:4000,n:'4,000 m (skydiving plane)'},{v:39000,n:'39,000 m (edge of space)'}
+];
+const FLUIDS={thin:{n:'Thin (water-like)',k:0.030},oil:{n:'Oil',k:0.0605},thick:{n:'Thick (syrup)',k:0.25}};
+const MARBLES=[
+  {id:'plastic',n:'Plastic',m:0.0015,col:'#E6007E'},
+  {id:'glass',n:'Glass',m:0.0050,col:'#0B5FD8'},
+  {id:'steel',n:'Steel',m:0.0167,col:'#5b6785'}
+];
+const TUBE=0.5, TUBE_STOP=0.455;
+const DRYER_OBJS=['pingpong','golf','filter1','filter4'];
+const murphyImg=new Image(); let murphyOK=false; murphyImg.onload=()=>murphyOK=true; murphyImg.src='data:image/jpeg;base64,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';
+
+/* ------------------------------------------------------------ canvas utils */
+function fit(cv){
+  const dpr=Math.min(window.devicePixelRatio||1,2), r=cv.getBoundingClientRect();
+  const w=Math.max(10,Math.round(r.width)), h=Math.max(10,Math.round(r.height));
+  if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h};
+}
+function arrow(ctx,x0,y0,x1,y1,color,lw=9,head=20){
+  const ang=Math.atan2(y1-y0,x1-x0);
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw; ctx.lineCap='butt';
+  const bx=x1-Math.cos(ang)*head*0.6, by=y1-Math.sin(ang)*head*0.6;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-head*Math.cos(ang-0.45),y1-head*Math.sin(ang-0.45));
+  ctx.lineTo(x1-head*Math.cos(ang+0.45),y1-head*Math.sin(ang+0.45)); ctx.closePath(); ctx.fill();
+}
+function niceStep(range,target){
+  const raw=range/target, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p;
+  return (f<1.5?1:f<3?2:f<7?5:10)*p;
+}
+function txt(ctx,s,x,y,{size=14,color=C.ink,bold=false,align='left',base='alphabetic'}={}){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Calibri,Carlito,"Segoe UI",Arial,sans-serif'; ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(s,x,y);
+}
+
+/* ------------------------------------------------------------- shared state */
+const S={tab:'dryer',hideNums:false,showNet:true,paused:false,speedMul:1};
+
+/* ==================================================================== AIR */
+const A={obj:'penny',pose:'flat',planet:'earth',H0:320,mass:null,
+  y:320,v:0,t:0,chute:{open:false,t0:0},autoOpen:false,autoAlt:1500,
+  running:false,done:false,landing:null,samples:[],ts:1,hMax:0.01,dist:0};
+function airObj(){return OBJS[A.obj];}
+function airMass(){const o=airObj(); return (o.editMass&&A.mass)?A.mass:o.m;}
+function chuteFrac(){ if(!A.chute.open)return 0; return Math.min(1,(A.t-A.chute.t0)/2); }
+function airForces(y=A.y,v=A.v,t=A.t){
+  const o=airObj(), p=PLANETS[A.planet], m=airMass();
+  const W=m*p.g;
+  const rho=p.rho0*Math.exp(-Math.max(0,y)/p.H);
+  const f=A.chute.open?Math.min(1,(t-A.chute.t0)/2):0;
+  const cda=o.poses[A.pose].cda+(o.chute?o.chute*f:0);
+  const k=0.5*rho*cda;
+  const D=k*v*v;
+  return {m,W,rho,k,D,net:W-D,vt:k>0?Math.sqrt(W/k):Infinity,g:p.g};
+}
+function airStep(dt){
+  const o=airObj(), p=PLANETS[A.planet];
+  const n=Math.max(1,Math.ceil(dt/A.hMax)), h=dt/n;
+  for(let i=0;i<n&&!A.done;i++){
+    if(A.autoOpen&&o.chute&&!A.chute.open&&A.y<=A.autoAlt) openChute();
+    const F=airForces();
+    const a=F.net/F.m;
+    A.v+=a*h; A.y-=A.v*h; A.t+=h;
+    if(A.y<=0){A.y=0;A.done=true;A.running=false;A.landing=A.v;}
+  }
+}
+function airEstimateT(){
+  const p=PLANETS[A.planet], o=airObj(), m=airMass();
+  const T0=Math.sqrt(2*A.H0/p.g);
+  let y=A.H0,v=0,t=0; const h=T0/2500; let it=0;
+  while(y>0&&it<3e6){ const rho=p.rho0*Math.exp(-y/p.H); const k=0.5*rho*o.poses[A.pose].cda; const a=p.g-k*v*v/m; v+=a*h; y-=v*h; t+=h; it++; }
+  return t;
+}
+function airReset(opts={}){
+  Object.assign(A,opts);
+  const o=airObj(); if(!o.poses[A.pose]) A.pose=Object.keys(o.poses)[0];
+  A.y=A.H0; A.v=0; A.t=0; A.chute={open:false,t0:0}; A.running=false; A.done=false; A.landing=null; A.samples=[];
+  const p=PLANETS[A.planet];
+  A.hMax=Math.min(0.01,Math.sqrt(2*A.H0/p.g)/1500);
+  A.Test=airEstimateT();
+  A.ts=A.Test<4?A.Test/4:(A.Test>14?A.Test/14:1);
+  recordAir();
+}
+function openChute(){ const o=airObj(); if(!o.chute||A.chute.open||A.done)return; A.chute={open:true,t0:A.t}; }
+function recordAir(){
+  const F=airForces();
+  A.samples.push({t:A.t,v:A.v,W:F.W,D:F.D,net:F.net,vt:F.vt,y:A.y});
+}
+function airFrame(dt){
+  if(!A.running||S.paused||A.done)return;
+  const simDt=dt*A.ts*S.speedMul;
+  const before=A.t; airStep(simDt); recordAir();
+}
+
+/* ================================================================== FLUID */
+const FL={fluid:'oil',race:false,sel:'glass',h0:0,bodies:[],t:0,running:false,ts:1,hMax:0.001,done:false};
+function flReset(opts={}){
+  Object.assign(FL,opts);
+  const list=FL.race?MARBLES:MARBLES.filter(x=>x.id===FL.sel);
+  const v0=Math.sqrt(2*G0*(FL.h0||0));
+  FL.bodies=list.map(mb=>({...mb,y:0,v:v0,done:false,tdone:null,samples:[]}));
+  FL.t=0; FL.running=false; FL.done=false; FL.hMax=0.0005;
+  // estimate slowest body time to pick playback speed
+  const k=FLUIDS[FL.fluid].k; let Tmax=0;
+  for(const b of FL.bodies){ let y=0,v=v0,t=0; while(y<TUBE_STOP&&t<60){ v+=(G0-k*v*v/b.m)*0.0005; y+=v*0.0005; t+=0.0005; } Tmax=Math.max(Tmax,t); }
+  FL.Test=Tmax; FL.ts=Tmax/5;
+  for(const b of FL.bodies) flRecord(b);
+}
+function flForces(b){ const k=FLUIDS[FL.fluid].k, W=b.m*G0, D=k*b.v*b.v; return {W,D,net:W-D,vt:Math.sqrt(W/k),m:b.m}; }
+function flRecord(b){ const F=flForces(b); b.samples.push({t:FL.t,v:b.v,W:F.W,D:F.D,net:F.net,vt:F.vt,y:b.y}); }
+function flStep(dt){
+  const k=FLUIDS[FL.fluid].k; const n=Math.max(1,Math.ceil(dt/FL.hMax)), h=dt/n;
+  for(let i=0;i<n;i++){
+    let all=true;
+    for(const b of FL.bodies){ if(b.done)continue; b.v+=(G0-k*b.v*b.v/b.m)*h; b.y+=b.v*h; if(b.y>=TUBE_STOP){b.y=TUBE_STOP;b.done=true;b.tdone=FL.t+h;} else all=false; }
+    FL.t+=h; if(all){FL.done=true;FL.running=false;break;}
+  }
+}
+function flFrame(dt){ if(!FL.running||S.paused||FL.done)return; flStep(dt*FL.ts*S.speedMul); for(const b of FL.bodies)flRecord(b); }
+function flSel(){ return FL.bodies.find(b=>b.id===FL.sel)||FL.bodies[0]; }
+
+/* ================================================================== DRYER */
+const D_={obj:'pingpong',u0:15,y:0.5,v:0,t:0,running:false,samples:[],N:0,resting:false};
+function dJet(y,u0=D_.u0){ return u0*Math.exp(-y/0.35); }
+function dForces(){
+  const o=OBJS[D_.obj], p=PLANETS.earth, m=o.m, W=m*p.g, cda=o.poses[Object.keys(o.poses)[0]].cda, k=0.5*p.rho0*cda;
+  const w=dJet(D_.y)-D_.v, D=k*w*Math.abs(w);
+  return {m,W,k,D,w,vt:Math.sqrt(W/k)};
+}
+function dStep(dt){
+  const n=Math.max(1,Math.ceil(dt/0.002)), h=dt/n;
+  for(let i=0;i<n;i++){
+    const F=dForces(); let a=(F.D-F.W)/F.m;
+    D_.resting=false;
+    if(D_.y<=0.03&&a<=0&&D_.v<=0){ D_.y=0.03; D_.v=0; D_.resting=true; D_.N=F.W-F.D; a=0; }
+    else D_.N=0;
+    D_.v+=a*h; D_.y+=D_.v*h; D_.t+=h;
+    if(D_.y<0.03){D_.y=0.03; if(D_.v<0)D_.v=0;}
+    if(D_.y>0.95){D_.y=0.95; if(D_.v>0)D_.v=0;}
+  }
+}
+function dRecord(){ const F=dForces(); D_.samples.push({t:D_.t,v:D_.v,y:D_.y,W:F.W,D:F.D,net:F.D-F.W+(D_.resting?D_.N:0)*0,vt:F.vt,N:D_.N,wind:dJet(D_.y)}); }
+function dReset(o={}){ Object.assign(D_,o); D_.y=0.5; D_.v=0; D_.t=0; D_.samples=[]; D_.running=true; D_.resting=false; D_.N=0; dRecord(); }
+function dFrame(dt){ if(!D_.running||S.paused)return; dStep(dt); dRecord(); if(D_.samples.length>2400)D_.samples.splice(0,400); }
+
+/* ============================================================== DRAWINGS */
+function drawPerson(ctx,pose,cx,cy){
+  ctx.save(); ctx.translate(cx,cy); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle=C.navy; ctx.lineWidth=11; ctx.fillStyle=C.amb;
+  const L=(x0,y0,x1,y1)=>{ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();};
+  if(pose==='belly'){ L(0,-14,0,16); L(0,-8,-38,-22); L(0,-8,38,-22); L(0,16,-26,40); L(0,16,26,40); ctx.beginPath();ctx.arc(0,-26,11,0,7);ctx.fill(); }
+  else if(pose==='sit'){ L(0,-12,0,14); L(0,14,28,26); L(28,26,34,46); L(0,14,-6,30); L(-6,30,0,46); L(0,-6,-28,-16); L(0,-6,28,-16); ctx.beginPath();ctx.arc(0,-26,11,0,7);ctx.fill(); }
+  else { L(0,-30,0,16); L(0,-24,-10,-2); L(0,-24,10,-2); L(-3,16,-3,44); L(3,16,3,44); ctx.beginPath();ctx.arc(0,-40,11,0,7);ctx.fill(); }
+  ctx.restore();
+}
+function drawObject(ctx,key,pose,cx,cy,chuteF){
+  const o=OBJS[key];
+  if(chuteF>0&&o.chute){
+    const cw=96*chuteF, chh=62*chuteF, top=cy-128*chuteF-18;
+    ctx.strokeStyle='#555'; ctx.lineWidth=1.5;
+    for(const dx of [-1,-.5,.5,1]){ctx.beginPath();ctx.moveTo(cx+dx*cw,top+chh);ctx.lineTo(cx,cy-12);ctx.stroke();}
+    ctx.fillStyle=C.mag; ctx.beginPath(); ctx.ellipse(cx,top+chh,cw,chh,0,Math.PI,0); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; for(const dx of [-.5,0,.5]){ctx.beginPath();ctx.moveTo(cx+dx*cw,top+chh);ctx.quadraticCurveTo(cx+dx*cw*.7,top+chh*.2,cx+dx*cw*.4,top+2);ctx.stroke();}
+  }
+  const d=o.draw;
+  ctx.save();
+  if(d==='penny'){ ctx.fillStyle='#b87333'; ctx.beginPath();ctx.arc(cx,cy,19,0,7);ctx.fill(); ctx.strokeStyle='#8a5522';ctx.lineWidth=3;ctx.stroke(); txt(ctx,'1\u00A2',cx,cy+5,{size:14,color:'#f6d9b8',bold:true,align:'center'}); }
+  else if(d==='marble'){ ctx.fillStyle=C.blue;ctx.beginPath();ctx.arc(cx,cy,15,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.arc(cx-5,cy-5,4,0,7);ctx.fill(); }
+  else if(d==='pingpong'){ ctx.fillStyle='#fff4e0';ctx.strokeStyle='#e0a050';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,22,0,7);ctx.fill();ctx.stroke(); }
+  else if(d==='golf'){ ctx.fillStyle='#fff';ctx.strokeStyle='#9aa4bd';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,20,0,7);ctx.fill();ctx.stroke(); ctx.fillStyle='#c4cbe0'; for(const [a,b] of [[-7,-6],[4,-9],[9,2],[-3,4],[-10,6],[3,10]]){ctx.beginPath();ctx.arc(cx+a,cy+b,2,0,7);ctx.fill();} }
+  else if(d==='rain'){ ctx.fillStyle='#3f8bd6';ctx.beginPath();ctx.moveTo(cx,cy-24);ctx.quadraticCurveTo(cx+20,cy+2,cx,cy+16);ctx.quadraticCurveTo(cx-20,cy+2,cx,cy-24);ctx.fill(); }
+  else if(d==='filter'){ const n=o.count; for(let i=0;i<n;i++){ const oy=cy-i*5; ctx.fillStyle=i===n-1?'#fffdf6':'#f3ecd8'; ctx.strokeStyle='#bcae86'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx-36,oy-12); ctx.quadraticCurveTo(cx,oy+26,cx+36,oy-12); ctx.quadraticCurveTo(cx,oy-4,cx-36,oy-12); ctx.fill(); ctx.stroke(); } }
+  else if(d==='bowling'){ ctx.fillStyle='#222';ctx.beginPath();ctx.arc(cx,cy,26,0,7);ctx.fill(); ctx.fillStyle='#777'; for(const [a,b] of [[-6,-8],[5,-9],[-1,2]]){ctx.beginPath();ctx.arc(cx+a,cy+b,3.5,0,7);ctx.fill();} }
+  else if(d==='person'){ drawPerson(ctx,pose,cx,cy); }
+  else if(d==='murphy'){
+    ctx.strokeStyle='#555';ctx.lineWidth=1.5;
+    ctx.save(); ctx.beginPath();ctx.arc(cx,cy,30,0,7);ctx.clip();
+    if(murphyOK)ctx.drawImage(murphyImg,cx-30,cy-30,60,60); else {ctx.fillStyle='#f3efe6';ctx.fillRect(cx-30,cy-30,60,60);}
+    ctx.restore(); ctx.strokeStyle=C.amb;ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,30,0,7);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawFBD(cv,items,opts){
+  const {ctx,w,h}=fit(cv); ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#f3f7ff'; ctx.fillRect(0,0,w,h);
+  const cx=w*0.40, cy=h*0.46, Wref=opts.Wref||1, unit=84;
+  const cap=h*0.40;
+  // dot
+  ctx.fillStyle=C.navy; ctx.beginPath(); ctx.arc(cx,cy,10,0,7); ctx.fill();
+  let net=0;
+  let upIdx=0;
+  for(const it of items){
+    net+=it.val;
+    const L=Math.min(cap,Math.abs(it.val)/Wref*unit);
+    if(L<3)continue;
+    const dir=it.val>0?-1:1; // up is negative screen y
+    const ox=(it.val>0)?upIdx++*0:0;
+    const sx=cx+(it.val>0&&it.stagger?it.stagger:0);
+    arrow(ctx,sx,cy,sx,cy+dir*L,it.color,10,22);
+    const off=Math.abs(it.val)/Wref*unit>cap;
+    const ly=cy+dir*(L*0.55);
+    const lab=it.name+(S.hideNums?'':'  '+fN(Math.abs(it.val)))+(off?' (off scale)':'');
+    txt(ctx,lab,sx+18,ly+5,{size:15,color:it.color,bold:true});
+  }
+  if(S.showNet){
+    const nx=w*0.86; const L=Math.min(cap,Math.abs(net)/Wref*unit);
+    if(Math.abs(net)/Wref>0.01){ const dir=net>0?-1:1; arrow(ctx,nx,cy,nx,cy+dir*L,C.grn,10,22); }
+    ctx.fillStyle=C.grn; ctx.beginPath(); ctx.arc(nx,cy,6,0,7); ctx.fill();
+    txt(ctx,'Net',nx,net>0?cy-16:cy+26,{size:15,color:C.grn,bold:true,align:'center'});
+  }
+  const bal=Math.abs(net)/Wref<0.01;
+  net=bal?0:net;
+  const txtNet=bal?'Net force = 0 N':(net>0?'Net force: '+fN(net)+' up':'Net force: '+fN(-net)+' down');
+  ctx.fillStyle=bal?C.grn:C.amb; const bw=w-28; ctx.beginPath(); ctx.roundRect?ctx.roundRect(14,h-58,bw,44,12):ctx.rect(14,h-58,bw,44); ctx.fill();
+  txt(ctx,S.hideNums&&!bal?'Net force is NOT zero':txtNet,w/2,h-29,{size:18,color:bal?'#fff':C.navy,bold:true,align:'center'});
+  txt(ctx,'Arrow length shows relative size',14,22,{size:13,color:C.grey});
+}
+
+/* ------------------------------------------------------------ scene: AIR */
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.4}));
+const clouds=Array.from({length:40},(_,i)=>({x:Math.random(),w:50+Math.random()*70,seed:i}));
+function airPxPerM(){ const H=A.H0; return H<=10?150:H<=500?0.8:H<=5000?0.25:0.05; }
+function drawAirScene(){
+  const cv=$('#scene'), {ctx,w,h}=fit(cv), p=PLANETS[A.planet], o=airObj();
+  const alt=A.y, PXM=airPxPerM(), cx=w*0.5, cy=h*0.42;
+  const space=p.rho0===0?1:Math.min(1,Math.max(0,(alt-12000)/26000));
+  const g=ctx.createLinearGradient(0,0,0,h); 
+  if(p.rho0===0){g.addColorStop(0,'#05060f');g.addColorStop(1,'#101530');}
+  else {g.addColorStop(0,mix(p.sky[1],'#050818',space));g.addColorStop(1,mix(p.sky[0],'#0b1130',space));}
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  if(space>0.15||p.rho0===0){ ctx.fillStyle='rgba(255,255,255,'+(p.rho0===0?0.9:space)+')'; for(const s of stars){ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r,0,7);ctx.fill();} }
+  // ruler + clouds (world features)
+  const step=niceStep(1/PXM*70,1);
+  const topAlt=alt+cy/PXM, botAlt=alt-(h-cy)/PXM;
+  ctx.strokeStyle='rgba(11,46,107,.35)'; ctx.fillStyle=p.rho0===0||space>0.5?'#dbe6ff':C.navy; ctx.lineWidth=1.5;
+  for(let a=Math.ceil(botAlt/step)*step;a<=topAlt;a+=step){ if(a<0)continue; const y=cy+(alt-a)*PXM; ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(14,y);ctx.stroke(); txt(ctx,(a>=1000?(a/1000)+' km':a+' m'),18,y+4,{size:12,color:p.rho0===0||space>0.5?'#dbe6ff':C.navy}); }
+  if(p.rho0>0&&alt<14000){ const cs=140/PXM; for(let a=Math.floor(botAlt/cs)*cs;a<=topAlt;a+=cs){ if(a<60)continue; const y=cy+(alt-a)*PXM; const idx=Math.abs(Math.round(a/cs))%clouds.length; const c=clouds[idx]; const x=((c.x*w*0.8)+w*0.18)%(w-60); ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(x,y,c.w/2,12,0,0,7); ctx.ellipse(x+c.w*.25,y-8,c.w/3.2,10,0,0,7); ctx.fill(); } }
+  // ground
+  const gy=cy+alt*PXM;
+  if(gy<h+4){
+    if(p.ground){ ctx.fillStyle=p.ground; ctx.fillRect(0,gy,w,h-gy+4); ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(0,gy,w,4); txt(ctx,p.surf==='the surface'?'surface':'ground',w-12,gy+22,{size:13,color:'#fff',align:'right',bold:true}); }
+    else { ctx.setLineDash([8,6]); ctx.strokeStyle=C.navy; ctx.lineWidth=2; ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke(); ctx.setLineDash([]); txt(ctx,'1-bar level (we stop here)',w-12,gy-8,{size:13,color:C.navy,align:'right',bold:true}); }
+  }
+  // object
+  const f=chuteFrac(); const shake=(A.running&&!A.done)?0:0;
+  drawObject(ctx,A.obj,A.pose,cx+shake,Math.min(cy,gy-30>cy?cy:Math.max(30,gy-34)),f);
+  // hud
+  const hudCol=p.rho0===0||space>0.5?'#fff':C.navy;
+  txt(ctx,p.name+' \u00B7 '+o.name+(Object.keys(o.poses).length>1?' \u00B7 '+o.poses[A.pose].n:''),w/2,22,{size:16,bold:true,color:hudCol,align:'center'});
+  txt(ctx,'Altitude '+num(alt)+' m ('+num(alt*FT)+' ft)',w/2,44,{size:14,bold:true,color:hudCol,align:'center'});
+  txt(ctx,'Not to scale',w-10,h-10,{size:11,color:hudCol,align:'right'});
+}
+function mix(a,b,t){ const pa=hex(a),pb=hex(b); return 'rgb('+pa.map((x,i)=>Math.round(x+(pb[i]-x)*t)).join(',')+')'; }
+function hex(s){ if(s.length===4)s='#'+s[1]+s[1]+s[2]+s[2]+s[3]+s[3]; return [1,3,5].map(i=>parseInt(s.substr(i,2),16)); }
+
+/* ---------------------------------------------------------- scene: FLUID */
+function drawFluidScene(){
+  const {ctx,w,h}=fit($('#scene')); ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#f3f7ff'; ctx.fillRect(0,0,w,h);
+  const n=FL.bodies.length, top=82, bot=h-26, px=(bot-top-28)/TUBE;
+  const fl=FLUIDS[FL.fluid]; const tint=FL.fluid==='thin'?'#dbeeff':FL.fluid==='oil'?'#ffeeaa':'#f4c26b';
+  const tw=Math.min(96,w/(n+1)-18), gap=w/(n);
+  FL.bodies.forEach((b,i)=>{
+    const tx=gap*(i+0.5);
+    ctx.fillStyle=tint; ctx.strokeStyle=C.navy; ctx.lineWidth=4; ctx.beginPath(); ctx.roundRect?ctx.roundRect(tx-tw/2,top,tw,bot-top,20):ctx.rect(tx-tw/2,top,tw,bot-top); ctx.fill(); ctx.stroke();
+    for(let k=1;k<=4;k++){ const yy=top+28+k*0.1*px; ctx.strokeStyle=C.mag; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tx-tw/2,yy); ctx.lineTo(tx+tw/2,yy); ctx.stroke(); if(i===0) txt(ctx,k*10+' cm',tx-tw/2+6,yy-5,{size:12,color:C.grey,bold:true}); }
+    const my=top+28+b.y*px;
+    ctx.fillStyle=b.col; ctx.beginPath(); ctx.arc(tx,my,14,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(tx-4,my-4,3.5,0,7); ctx.fill();
+    if(b.id===FL.sel&&n>1){ ctx.strokeStyle=C.amb; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(tx,my,19,0,7); ctx.stroke(); }
+    txt(ctx,b.n,tx,top-30,{size:15,bold:true,color:C.navy,align:'center'});
+    txt(ctx,num(b.v)+' m/s',tx,top-14,{size:13,color:C.ink,align:'center'});
+    txt(ctx,'('+num(b.v*MPH)+' mph)',tx,top-1,{size:12,color:C.grey,align:'center'});
+  });
+  txt(ctx,'Fluid: '+fl.n+'  \u00B7  tube 0.50 m',10,20,{size:14,color:C.grey,bold:true});
+}
+
+/* --------------------------------------------------------- scene: DRYER */
+function drawDryerScene(){
+  const {ctx,w,h}=fit($('#scene')); ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#eef4ff'; ctx.fillRect(0,0,w,h);
+  const base=h-80, PXM=(base-70)/1.0, cx=w/2;
+  // jet cone
+  const grd=ctx.createLinearGradient(0,base,0,base-PXM);
+  grd.addColorStop(0,'rgba(11,95,216,.30)'); grd.addColorStop(1,'rgba(11,95,216,.02)');
+  ctx.fillStyle=grd; ctx.beginPath(); ctx.moveTo(cx-24,base); ctx.lineTo(cx-90,base-PXM); ctx.lineTo(cx+90,base-PXM); ctx.lineTo(cx+24,base); ctx.closePath(); ctx.fill();
+  // air streaks
+  const speed=D_.u0; const ph=(performance.now()/1000*speed*PXM*0.05)%60;
+  ctx.strokeStyle='rgba(11,95,216,.45)'; ctx.lineWidth=2;
+  for(let i=-2;i<=2;i++){ for(let y0=-60;y0<PXM;y0+=60){ const yy=base-(y0+ph); if(yy>base||yy<base-PXM)continue; const frac=(base-yy)/PXM; const x=cx+i*(14+frac*28); ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x,yy-14*Math.min(1,speed/10)); ctx.stroke(); } }
+  // dryer
+  ctx.fillStyle=C.navy; ctx.fillRect(cx-30,base,60,18); ctx.fillStyle='#294f99'; ctx.fillRect(cx-60,base+18,120,42); ctx.fillStyle=C.mag; ctx.fillRect(cx-60,base+18,120,6);
+  txt(ctx,'Hair dryer (cool)',cx,base+50,{size:13,color:'#fff',bold:true,align:'center'});
+  // ruler
+  ctx.strokeStyle='rgba(11,46,107,.4)'; ctx.lineWidth=1.5;
+  for(let m=0;m<=10;m++){ const y=base-m*0.1*PXM; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(m%5===0?16:9,y); ctx.stroke(); if(m%2===0&&m<10) txt(ctx,(m*10)+' cm',20,y+4,{size:12,color:C.navy}); }
+  // ball
+  const o=OBJS[D_.obj], by=base-D_.y*PXM;
+  drawObject(ctx,D_.obj,Object.keys(o.poses)[0],cx,by,0);
+  const F=dForces();
+  txt(ctx,'Air speed at the ball: '+fV(Math.max(0,dJet(D_.y))),w/2,22,{size:15,bold:true,color:C.navy,align:'center'});
+  txt(ctx,o.name+' needs air moving at '+fV(F.vt)+' to hover',w/2,42,{size:14,color:C.grey,align:'center'});
+  txt(ctx,'Height '+(D_.y*100).toFixed(0)+' cm',w-12,h-10,{size:13,color:C.navy,align:'right',bold:true});
+}
+
+/* ---------------------------------------------------------------- GRAPH */
+function drawGraph(cv,cfg){
+  const {ctx,w,h}=fit(cv); ctx.clearRect(0,0,w,h);
+  let L=58;const R=cfg.right?58:16,T=18,B=40; let pw=w-L-R, ph=h-T-B;
+  let tmax=0; for(const s of cfg.series)for(const p of s.pts)tmax=Math.max(tmax,p[0]);
+  tmax=Math.max(tmax,1e-12);
+  const units=tmax>=1?{u:1,l:'s'}:tmax>=1e-3?{u:1e-3,l:'ms'}:tmax>=1e-6?{u:1e-6,l:'\u00B5s'}:{u:1e-9,l:'ns'};
+  const xs=niceStep(tmax/units.u,5); const xmaxU=Math.max(xs,Math.ceil((tmax/units.u)/xs)*xs);
+  let ymin=0,ymax=cfg.ymaxMin||1e-12; for(const s of cfg.series)for(const p of s.pts){ymax=Math.max(ymax,p[1]);ymin=Math.min(ymin,p[1]);}
+  if(cfg.hline)ymax=Math.max(ymax,cfg.hline.y);
+  ymax*=1.08; if(ymin<0)ymin*=1.08;
+  if(ymax>=1e5||(ymax<0.01&&ymax>0)){L=86;pw=w-L-R;}
+  const ys=niceStep(ymax-ymin,5), ymaxN=Math.ceil(ymax/ys)*ys, yminN=ymin<0?Math.floor(ymin/ys)*ys:0;
+  const X=t=>L+(t/units.u)/xmaxU*pw, Y=v=>T+ph-(v-yminN)/(ymaxN-yminN)*ph;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#e3eaf7'; ctx.lineWidth=1; ctx.font='12px Calibri,Carlito,Arial'; 
+  for(let v=yminN;v<=ymaxN+ys*0.01;v+=ys){ const y=Y(v); ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke(); txt(ctx,num(+v.toPrecision(3)),L-6,y+4,{size:12,color:C.grey,align:'right'}); if(cfg.right) txt(ctx,num(v*cfg.right.k),L+pw+6,y+4,{size:12,color:C.grey}); }
+  for(let t=0;t<=xmaxU+xs*0.01;t+=xs){ const x=L+t/xmaxU*pw; ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke(); txt(ctx,num(+t.toPrecision(3)),x,T+ph+16,{size:12,color:C.grey,align:'center'}); }
+  ctx.strokeStyle=C.navy; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,T+ph); ctx.lineTo(L+pw,T+ph); ctx.stroke();
+  if(yminN<0){ ctx.strokeStyle='#9aa8c8'; ctx.beginPath(); ctx.moveTo(L,Y(0)); ctx.lineTo(L+pw,Y(0)); ctx.stroke(); }
+  if(cfg.hline){ ctx.setLineDash([7,5]); ctx.strokeStyle=cfg.hline.color; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(L,Y(cfg.hline.y)); ctx.lineTo(L+pw,Y(cfg.hline.y)); ctx.stroke(); ctx.setLineDash([]); txt(ctx,cfg.hline.label,L+pw-4,Y(cfg.hline.y)-6,{size:13,bold:true,color:cfg.hline.color,align:'right'}); }
+  for(const s of cfg.series){ if(s.pts.length<2)continue; ctx.strokeStyle=s.color; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.beginPath(); s.pts.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke(); }
+  txt(ctx,'time ('+units.l+')',L+pw/2,h-6,{size:13,color:C.navy,bold:true,align:'center'});
+  ctx.save(); ctx.translate(14,T+ph/2); ctx.rotate(-Math.PI/2); txt(ctx,cfg.ylabel,0,0,{size:13,color:C.navy,bold:true,align:'center'}); ctx.restore();
+  if(cfg.right){ ctx.save(); ctx.translate(w-6,T+ph/2); ctx.rotate(Math.PI/2); txt(ctx,cfg.right.label,0,0,{size:13,color:C.navy,bold:true,align:'center'}); ctx.restore(); }
+  let lx=L+10; for(const s of cfg.series){ if(!s.name)continue; ctx.fillStyle=s.color; ctx.fillRect(lx,T+4,12,12); txt(ctx,s.name,lx+17,T+15,{size:13,bold:true,color:s.color}); lx+=ctx.measureText(s.name).width+40; }
+}
+function thin(samples,key,n=500){ const out=[]; const st=Math.max(1,Math.floor(samples.length/n)); for(let i=0;i<samples.length;i+=st)out.push([samples[i].t,samples[i][key]]); const l=samples[samples.length-1]; if(l)out.push([l.t,l[key]]); return out; }
+
+/* ----------------------------------------------------------------- RENDER */
+function currentSamples(){
+  if(S.tab==='air')return A.samples; if(S.tab==='fluid')return flSel().samples; return D_.samples;
+}
+function render(){
+  const tab=S.tab; let items,Wref,badge,ro=[];
+  if(tab==='air'){
+    drawAirScene(); const F=airForces(); Wref=F.W;
+    items=[{name:'Weight',val:-F.W,color:C.blue},{name:'Drag',val:F.D,color:C.mag}];
+    const balanced=Math.abs(F.net)/F.W<0.01&&A.t>0;
+    const noAir=PLANETS[A.planet].rho0===0;
+    if(A.done) badge=['Landed at '+fV(A.landing),'term'];
+    else if(!A.running&&A.t===0) badge=['Press Drop to start',''];
+    else if(noAir) badge=['No air means no drag, so no terminal velocity','speed'];
+    else if(balanced) badge=['TERMINAL VELOCITY: net force = 0 N','term'];
+    else if(F.net>0) badge=['Weight is bigger than drag: speeding up','speed'];
+    else badge=['Drag is bigger than weight: slowing down','slow'];
+    ro=[['Speed',fV(A.v)],['Weight',fN(F.W)],['Drag',fN(F.D)],['Net force',(()=>{const n=cleanNet(F.net,F.W);return n===0?'0 N':fN(Math.abs(n))+(n>0?' down':' up');})()],['Acceleration',(()=>{const n=cleanNet(F.net,F.W);return n===0?'0 m/s\u00B2':num(Math.abs(n/F.m))+' m/s\u00B2 '+(n>0?'down':'up');})()],['Elapsed time',fT(A.t)]];
+    if(isFinite(F.vt)) ro.push(['Terminal speed right now',fV(F.vt)]);
+    if(A.done&&airObj().person){ const m=A.landing; ro.push(['Landing',m<6?'Gentle':m<12?'Rough':'Way too fast']); }
+    if(PLANETS[A.planet].g>1e6&&A.v>3e7) ro.push(['Note','Near light speed, relativity would matter. This model ignores it.']);
+    $('#sceneTitle').textContent='Scene: '+PLANETS[A.planet].name;
+    $('#playLbl')&&($('#playLbl').textContent=playLabel(A.ts*S.speedMul));
+  } else if(tab==='fluid'){
+    drawFluidScene(); const b=flSel(), F=flForces(b); Wref=F.W;
+    items=[{name:'Weight',val:-F.W,color:C.blue},{name:'Drag',val:F.D,color:C.mag}];
+    const balanced=Math.abs(F.net)/F.W<0.01&&FL.t>0;
+    if(!FL.running&&FL.t===0) badge=['Press Drop to start',''];
+    else if(balanced) badge=['TERMINAL VELOCITY: net force = 0 N','term'];
+    else if(F.net<0) badge=['Drag is bigger than weight: slowing down','slow'];
+    else badge=['Weight is bigger than drag: speeding up','speed'];
+    ro=[['Marble',b.n+' ('+num(b.m*1000)+' g)'],['Speed',fV(b.v)],['Weight',fN(F.W)],['Drag',fN(F.D)],['Net force',fN(Math.abs(cleanNet(F.net,F.W)))],['Terminal speed here',fV(F.vt)],['Elapsed time',fT(FL.t)]];
+    $('#sceneTitle').textContent='Scene: marble in a tube of fluid';
+    $('#playLbl')&&($('#playLbl').textContent=playLabel(FL.ts*S.speedMul));
+  } else {
+    drawDryerScene(); const F=dForces(); Wref=F.W;
+    items=[{name:'Weight',val:-F.W,color:C.blue},{name:'Drag from the air',val:F.D,color:C.mag}];
+    if(D_.resting) items.push({name:'Push from nozzle',val:D_.N,color:'#5b6785',stagger:-46});
+    const net=F.D-F.W+(D_.resting?D_.N:0);
+    const hover=!D_.resting&&Math.abs(F.D-F.W)/F.W<0.02&&Math.abs(D_.v)<0.05;
+    if(D_.resting) badge=['Air is too slow to lift it. The ball rests on the nozzle.','slow'];
+    else if(hover) badge=['HOVERING: drag = weight, net force = 0 N','term'];
+    else if(F.D>F.W) badge=['Drag is bigger than weight: moving up','speed'];
+    else badge=['Weight is bigger than drag: moving down','speed'];
+    ro=[['Air speed at the ball',fV(Math.max(0,dJet(D_.y)))],['Ball speed',fV(Math.abs(D_.v))],['Weight',fN(F.W)],['Drag',fN(F.D)],['Speed it needs to hover',fV(F.vt)],['Fan at nozzle',fV(D_.u0)]];
+    $('#sceneTitle').textContent='Scene: ball in the air stream';
+  }
+  drawFBD($('#fbd'),items,{Wref});
+  const bd=$('#badge'); bd.textContent=badge[0]; bd.className='badge '+badge[1];
+  $('#readouts').innerHTML=ro.map((r,i)=>'<div class="ro'+(i===0?' big':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+  // graphs
+  const smp=currentSamples();
+  if(tab==='dryer'){
+    drawGraph($('#gf'),{ylabel:'force (N)',series:[{name:'Weight',color:C.blue,pts:thin(smp,'W')},{name:'Drag',color:C.mag,pts:thin(smp,'D')}]});
+    drawGraph($('#gv'),{ylabel:'height above nozzle (m)',series:[{name:'Ball height',color:C.navy,pts:thin(smp,'y')}]});
+  } else {
+    const netPts=smp.map(s=>[s.t,s.net]); 
+    drawGraph($('#gf'),{ylabel:'force (N)',series:[{name:'Weight',color:C.blue,pts:thin(smp,'W')},{name:'Drag',color:C.mag,pts:thin(smp,'D')},{name:'Net force',color:C.grn,pts:thin(smp,'net')}]});
+    const last=smp[smp.length-1]; const vt=last?last.vt:0;
+    drawGraph($('#gv'),{ylabel:'speed (m/s)',right:{k:MPH,label:'speed (mph)'},series:[{name:'Speed',color:C.navy,pts:thin(smp,'v')}],hline:isFinite(vt)&&vt>0?{y:vt,label:'terminal speed',color:C.grn}:null});
+  }
+}
+function playLabel(ts){ if(ts<0.97)return ts<0.1?'Slow motion: about '+num(Math.round(1/ts))+'\u00D7 slower than real life':'Slow motion: '+ts.toFixed(2)+'\u00D7 speed'; if(ts>1.03)return 'Fast forward: '+(ts>=100?Math.round(ts):ts.toFixed(1))+'\u00D7 speed'; return 'Real time'; }
+
+/* ---------------------------------------------------------------- CONTROLS */
+function setNote(t){$('#modelNote').innerHTML=t;}
+function buildControls(){
+  const c=$('#controls'); let html=''; 
+  const hideChk='<label class="chk"><input type="checkbox" id="hideNums"'+(S.hideNums?' checked':'')+'>Hide the numbers (predict first)</label><label class="chk"><input type="checkbox" id="showNet"'+(S.showNet?' checked':'')+'>Show the net-force arrow</label>';
+  const speedSel='<label for="spd">Playback</label><select id="spd"><option value="0.25">Quarter speed</option><option value="0.5">Half speed</option><option value="1" selected>Auto</option><option value="2">2\u00D7 faster</option><option value="4">4\u00D7 faster</option></select><div class="note" id="playLbl"></div>';
+  if(S.tab==='air'){
+    const objOpts=Object.entries(OBJS).map(([k,o])=>'<option value="'+k+'"'+(k===A.obj?' selected':'')+'>'+o.name+'</option>').join('');
+    const plOpts=Object.entries(PLANETS).map(([k,p])=>'<option value="'+k+'"'+(k===A.planet?' selected':'')+'>'+p.name+' (g = '+(p.g>1e6?sci(p.g,1):p.g)+' m/s\u00B2)</option>').join('');
+    const hOpts=HEIGHTS.map(x=>'<option value="'+x.v+'"'+(x.v===A.H0?' selected':'')+'>'+x.n+'</option>').join('');
+    const poses=Object.entries(airObj().poses).map(([k,p])=>'<option value="'+k+'"'+(k===A.pose?' selected':'')+'>'+p.n+'</option>').join('');
+    html='<label for="obj">What is falling?</label><select id="obj">'+objOpts+'</select>'+
+      '<label for="pose">Body position / shape</label><select id="pose"'+(Object.keys(airObj().poses).length<2?' disabled':'')+'>'+poses+'</select>'+
+      (airObj().editMass?'<label for="mass">Murphy\'s mass (kg)</label><input type="number" id="mass" min="2" max="60" step="0.5" value="'+airMass()+'">':'')+
+      '<label for="planet">Where?</label><select id="planet">'+plOpts+'</select>'+
+      '<label for="hgt">Drop height</label><select id="hgt">'+hOpts+'</select>'+
+      '<div class="row"><button class="act" id="drop">Drop!</button><button class="act alt" id="chute"'+(airObj().chute?'':' disabled')+'>Open parachute</button><button class="act ghost" id="reset">Reset</button></div>'+
+      (airObj().chute?'<label class="chk"><input type="checkbox" id="auto"'+(A.autoOpen?' checked':'')+'>Open automatically at <input type="number" id="autoAlt" min="50" max="5000" step="50" value="'+A.autoAlt+'" style="width:90px"> m</label>':'')+
+      speedSel+hideChk;
+    setNote('Drag is modeled as \u00BD \u00D7 (air density) \u00D7 (drag coefficient \u00D7 area) \u00D7 speed\u00B2. Object sizes and drag values are estimates, so real numbers vary. Air thins with height on planets that have an atmosphere.');
+  } else if(S.tab==='fluid'){
+    const fl=Object.entries(FLUIDS).map(([k,f])=>'<option value="'+k+'"'+(k===FL.fluid?' selected':'')+'>'+f.n+'</option>').join('');
+    const mb=MARBLES.map(m=>'<option value="'+m.id+'"'+(m.id===FL.sel?' selected':'')+'>'+m.n+' marble ('+(m.m*1000)+' g)</option>').join('');
+    html='<label for="fluid">Fluid in the tube</label><select id="fluid">'+fl+'</select>'+
+      '<label for="mb">Marble (all the same size)</label><select id="mb">'+mb+'</select>'+
+      '<label for="h0">Drop the marble from</label><select id="h0">'+[[0,'Right at the surface'],[0.1,'10 cm above the fluid'],[0.3,'30 cm above the fluid'],[1,'1 m above the fluid']].map(x=>'<option value="'+x[0]+'"'+(x[0]===FL.h0?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'+
+      '<label class="chk"><input type="checkbox" id="race"'+(FL.race?' checked':'')+'>Race all three marbles</label>'+
+      '<div class="row"><button class="act" id="drop">Drop!</button><button class="act ghost" id="reset">Reset</button></div>'+speedSel+hideChk;
+    setNote('Real marbles reach terminal speed in a few centimeters, so this plays in slow motion. We ignore buoyancy and lump all of the fluid\'s push into "drag".');
+  } else {
+    const ob=DRYER_OBJS.map(k=>'<option value="'+k+'"'+(k===D_.obj?' selected':'')+'>'+OBJS[k].name+'</option>').join('');
+    html='<label for="dobj">Object in the air stream</label><select id="dobj">'+ob+'</select>'+
+      '<label for="fan">Fan speed at the nozzle: <span id="fanv"></span></label><input type="range" id="fan" min="0" max="25" step="0.5" value="'+D_.u0+'">'+
+      '<div class="row"><button class="act" id="drop">Drop it in</button></div>'+hideChk;
+    setNote('The air slows down as it spreads out above the nozzle. The ball settles where the air speed equals its terminal speed, so the drag pushing up equals the weight pulling down.');
+  }
+  c.innerHTML=html;
+  $('#ctlTitle').textContent='Controls';
+  wire();
+}
+function wire(){
+  const on=(id,ev,fn)=>{const e=$('#'+id); if(e)e.addEventListener(ev,fn);};
+  on('hideNums','change',e=>{S.hideNums=e.target.checked;render();});
+  on('showNet','change',e=>{S.showNet=e.target.checked;render();});
+  on('spd','change',e=>{S.speedMul=+e.target.value;});
+  if(S.tab==='air'){
+    on('obj','change',e=>{const o=OBJS[e.target.value]; airReset({obj:e.target.value,pose:Object.keys(o.poses)[0],mass:null}); buildControls(); render();});
+    on('pose','change',e=>{airReset({pose:e.target.value}); render();});
+    on('mass','change',e=>{airReset({mass:Math.max(2,Math.min(60,+e.target.value||25))}); render();});
+    on('planet','change',e=>{airReset({planet:e.target.value}); render();});
+    on('hgt','change',e=>{airReset({H0:+e.target.value}); render();});
+    on('drop','click',()=>{ if(A.done||A.t>0)airReset(); A.running=true; S.paused=false; });
+    on('chute','click',()=>{ if(!A.running&&A.t===0){A.running=true;} openChute(); });
+    on('reset','click',()=>{airReset(); render();});
+    on('auto','change',e=>{A.autoOpen=e.target.checked;});
+    on('autoAlt','change',e=>{A.autoAlt=+e.target.value||1500;});
+  } else if(S.tab==='fluid'){
+    on('fluid','change',e=>{flReset({fluid:e.target.value}); render();});
+    on('mb','change',e=>{flReset({sel:e.target.value}); render();});
+    on('race','change',e=>{flReset({race:e.target.checked}); render();});
+    on('h0','change',e=>{flReset({h0:+e.target.value}); render();});
+    on('drop','click',()=>{ if(FL.done||FL.t>0)flReset(); FL.running=true; S.paused=false; });
+    on('reset','click',()=>{flReset(); render();});
+  } else {
+    const upd=()=>{const f=$('#fanv'); if(f)f.textContent=fV(D_.u0);}; upd();
+    on('dobj','change',e=>{dReset({obj:e.target.value}); render();});
+    on('fan','input',e=>{D_.u0=+e.target.value; upd();});
+    on('drop','click',()=>{ dReset(); });
+  }
+}
+const CHALLENGES={
+  dryer:[
+    'Start with the fan at about 15 m/s. Where does the ping pong ball settle? Draw its free-body diagram. Which arrow is longer: weight or drag?',
+    'Slowly turn the fan UP, then DOWN. What happens to the height where the ball hovers? What does that tell you about the air speed needed to hold it up?',
+    'Switch to the golf ball. Can the fan lift it? Use forces to explain what you see.',
+    'Compare 1 coffee filter and 4 stacked filters. Which needs faster air to hover? Why?'
+  ],
+  fluid:[
+    'Drop the glass marble in oil from the surface. At the very start, which force is bigger? At the end, how do the two forces compare?',
+    'Now drop it from 30 cm above the fluid. When it enters the oil, which force is bigger, weight or drag? What does the net force do to its speed?',
+    'Turn on Race. Which marble has the biggest terminal speed? Use the idea that drag must grow to match a larger weight.',
+    'Change from oil to thick syrup, then thin. What changes about the drag at the same speed?',
+    'Use "Hide the numbers" and predict the arrow lengths before the marble reaches terminal velocity.'
+  ],
+  air:[
+    'Drop a penny from the Empire State Building (320 m). What is its terminal speed in m/s and mph? Could it seriously hurt someone?',
+    'Drop the skydiver belly-down, then head-down, from 4,000 m. Which position has more drag at the same speed? Which has the bigger terminal speed?',
+    'Drop the skydiver and open the parachute. Right after it opens, which force is bigger? In which direction is the net force? Then what is the final terminal speed?',
+    'Drop the same penny on the Moon and on Venus. Compare the forces and explain why one has a terminal speed and the other does not.',
+    'Drop anything on the neutron star. Why does the speed keep growing with no limit?',
+    'Murphy skydives with and without a parachute. Which landing is safe? Open the chute early, then late, and compare.'
+  ]
+};
+function setChallenges(){ $('#challenges').innerHTML=CHALLENGES[S.tab].map(t=>'<li>'+t+'</li>').join(''); }
+
+function setTab(tab){
+  S.tab=tab; S.paused=false;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));
+  $('#gvTitle').textContent=tab==='dryer'?'Ball height over time':'Speed over time';
+  if(tab==='air'){ if(A.samples.length===0)airReset(); }
+  if(tab==='fluid'){ if(FL.bodies.length===0)flReset(); }
+  if(tab==='dryer'){ if(D_.samples.length===0)dReset(); }
+  buildControls(); setChallenges(); render();
+}
+
+/* ------------------------------------------------------------------- LOOP */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(S.tab==='air')airFrame(dt); else if(S.tab==='fluid')flFrame(dt); else dFrame(dt);
+  render(); requestAnimationFrame(loop);
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+window.addEventListener('keydown',e=>{ if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();S.paused=!S.paused;} });
+window.addEventListener('resize',render);
+
+/* test hooks (used by the automated test suite) */
+window.__tv={
+  setTab, S, A, FL, D_, PLANETS, OBJS, MPH, fV, fN, num, sci,
+  air:{reset:airReset,forces:airForces,open:openChute,advance(sec){ A.running=true; const n=Math.ceil(sec/0.05); for(let i=0;i<n&&!A.done;i++){ airStep(sec/n); recordAir(); } }},
+  fluid:{reset:flReset,forces:flForces,advance(sec){ FL.running=true; const n=Math.ceil(sec/0.01); for(let i=0;i<n&&!FL.done;i++){ flStep(sec/n); for(const b of FL.bodies)flRecord(b);} }},
+  dryer:{reset:dReset,forces:dForces,advance(sec){ D_.running=true; const n=Math.ceil(sec/0.01); for(let i=0;i<n;i++){ dStep(sec/n); dRecord(); } },jet:dJet}
+};
+setTab('dryer');
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

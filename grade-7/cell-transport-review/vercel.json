@@ -1,0 +1,6 @@
+{
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/", "destination": "/7/cell-transport", "permanent": false }
+  ]
+}

@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanical Energy Practice Problems</title>
+<style>
+:root{
+  --ink:#16213a; --paper:#eef3f9; --grid:#d9e4f0; --blue:#2f6fed; --yellow:#ffd23f;
+  --green:#1f9d6a; --red:#d8472f; --amber:#e8a317; --muted:#56667f; --white:#fff;
+  --display:"Avenir Next","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.top{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 16px; background:var(--ink); color:#fff;
+}
+.brand{background:none;border:0;color:#fff;font:800 1.05rem var(--display);cursor:pointer;padding:6px 4px;display:flex;align-items:center;gap:8px}
+.brand .paw{font-size:1.25rem}
+.top nav{display:flex;gap:8px}
+.tbtn{background:transparent;color:#fff;border:2px solid #fff;border-radius:10px;padding:6px 12px;font:700 .9rem var(--body);cursor:pointer}
+.tbtn:hover{background:#fff;color:var(--ink)}
+main{max-width:800px;margin:0 auto;padding:22px 16px 90px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,7vw,3.3rem);font-weight:800}
+.h1s{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:800}
+h2{font-size:1.3rem;font-weight:800} h3{font-size:1.1rem;font-weight:800}
+.sec{margin:28px 0 12px}
+.lede{font-size:1.1rem;max-width:62ch;margin:.2em 0 1.2em}
+.hero{padding:18px 0 8px}
+.muted{color:var(--muted)} .center{text-align:center;justify-content:center}
+.card{background:var(--white);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:18px;margin:0 0 22px}
+.card p{margin:.2em 0 .8em}
+.grid3{display:grid;gap:18px;grid-template-columns:1fr;margin-bottom:22px}
+.grid3 .card{margin:0;display:flex;flex-direction:column}
+.grid3 .card .row{margin-top:auto}
+@media(min-width:720px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.row.grow input{flex:1 1 220px}
+.btn{
+  font:700 1rem var(--body); color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:10px;
+  padding:10px 16px; min-height:44px; cursor:pointer; box-shadow:3px 3px 0 var(--ink); text-align:center; line-height:1.2;
+}
+.btn small{font-weight:500;color:var(--muted)}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--yellow)}
+.btn.primary small{color:var(--ink)}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.linkbtn{background:none;border:0;color:var(--blue);font:600 .95rem var(--body);text-decoration:underline;cursor:pointer;padding:6px 0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* running-track lanes */
+.lanes{padding:8px 16px}
+.lane{display:grid;grid-template-columns:1fr;gap:6px;padding:12px 0;border-bottom:2px dashed var(--grid)}
+.lane:last-child{border-bottom:0}
+@media(min-width:640px){.lane{grid-template-columns:230px 1fr 150px;align-items:center;gap:14px}}
+.lane-name{font-weight:700;display:flex;gap:8px;align-items:center}
+.lane-name input{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.track{position:relative;height:26px;border:2px solid var(--ink);border-radius:13px;background:repeating-linear-gradient(90deg,#fff 0 18px,#f0f5fb 18px 20px);overflow:visible}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:11px 0 0 11px;transition:width .5s}
+.fill.needs{background:var(--red)} .fill.almost{background:var(--amber)} .fill.ready{background:var(--green)} .fill.new{background:#c7d2e0}
+.runner{position:absolute;top:-3px;font-size:1.05rem;transform:translateX(-8px)}
+.flag{position:absolute;right:-4px;top:-14px;font-size:1.1rem}
+.lane-status{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:700 .78rem var(--body);padding:3px 9px;border-radius:99px;border:2px solid var(--ink);background:#fff}
+.pill.needs{background:#ffd9d2} .pill.almost{background:#ffefc2} .pill.ready{background:#c9f0dd} .pill.blind{background:var(--yellow)}
+
+/* question view */
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.chip{background:var(--yellow);border:2px solid var(--ink);border-radius:8px;padding:3px 10px;font-weight:800;font-size:.9rem}
+.lvl{font-size:.9rem;font-weight:700;color:var(--muted)}
+.counter{margin-left:auto;font-weight:700;font-size:.9rem;color:var(--muted)}
+.bar{height:10px;border:2px solid var(--ink);border-radius:6px;background:#fff;margin:0 0 14px;overflow:hidden}
+.bar div{height:100%;background:var(--blue)}
+.q .stem{font-size:1.18rem;line-height:1.5;margin-bottom:12px}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;font-size:.8rem;font-weight:700;margin-right:6px}
+.gwrap{margin:8px 0 16px}
+.graph{width:100%;max-width:560px;height:auto;display:block;border:2px solid var(--ink);border-radius:8px;background:#fff}
+.mini{width:100%;max-width:150px;height:auto;display:block;margin-top:6px}
+.mini-wrap .mini{max-width:230px;border:2px solid var(--ink);border-radius:8px;margin:10px 0}
+table.data{border-collapse:collapse;margin:12px 0}
+table.data th,table.data td{border:2px solid var(--ink);padding:5px 16px;text-align:center}
+table.data th{background:var(--yellow)}
+.opts{display:grid;gap:10px;margin:8px 0 12px}
+.opts:has(.hasimg){grid-template-columns:repeat(2,1fr)}
+@media(min-width:620px){.opts:has(.hasimg){grid-template-columns:repeat(4,1fr)}}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.opt:hover{background:#f3f7ff}
+.opt:has(input:checked){background:#e4edff;box-shadow:inset 0 0 0 2px var(--blue)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt .key{flex:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:#fff}
+.opt .optbody{flex:1;min-width:0}
+.opt.right{background:#d4f3e3;border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.opt.wrong{background:#ffdcd5;border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.numrow{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
+.numrow input{font:700 1.4rem var(--body);width:15ch;max-width:50%;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.unit{font-weight:800;font-size:1.15rem}
+.note{font-size:.9rem;color:var(--muted);margin:2px 0 10px}
+.err{color:var(--red);font-weight:700}
+input[type=text]{font:600 1rem var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+.hints{display:grid;gap:8px;margin:6px 0 12px}
+.hint{background:#fff8d6;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:.98rem}
+.actions{margin-top:12px}
+.conf{background:#f3f7ff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-top:12px}
+.conf p{margin:0 0 8px}
+.fb{border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-top:14px}
+.fb.good{background:#d4f3e3} .fb.bad{background:#ffe9e4} .fb.show{background:#e4edff}
+.fb p{margin:0 0 6px}
+.steps ol{margin:6px 0 0;padding-left:1.3em} .steps li{margin:3px 0}
+.levelmsg{margin-top:10px;font-weight:800;background:var(--yellow);border:2px solid var(--ink);border-radius:10px;padding:8px 12px}
+
+.codebox .code{font:800 clamp(1rem,4.5vw,1.45rem) ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border:2px dashed var(--ink);border-radius:10px;padding:12px;margin:10px 0;text-align:center;word-break:break-all;user-select:all}
+.loadbox .msg{min-height:0;color:var(--red);font-weight:700;margin:4px 0 0}
+.note.card,.card.note{background:#fff8d6}
+
+/* calculator */
+#calc{position:fixed;right:14px;bottom:14px;width:min(270px,calc(100vw - 28px));z-index:30;background:var(--ink);color:#fff;border-radius:16px;padding:12px;box-shadow:5px 5px 0 rgba(22,33,58,.35);border:2px solid #fff}
+#calc[hidden]{display:none}
+.calc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.calc-x{background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer;line-height:1;padding:0 6px}
+.calc-expr{min-height:1.2em;text-align:right;color:#aab8d0;font-size:.85rem}
+.calc-disp{font:700 2rem ui-monospace,Menlo,Consolas,monospace;text-align:right;background:#0f1830;border-radius:8px;padding:6px 10px;margin-bottom:10px;overflow:hidden;white-space:nowrap}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.ck{font:700 1.25rem var(--body);padding:11px 0;border-radius:10px;border:0;background:#2a3a5e;color:#fff;cursor:pointer}
+.ck:hover{background:#3a4d78} .ck.op{background:var(--blue)} .ck.eq{background:var(--yellow);color:var(--ink)} .ck.zero{grid-column:span 2}
+.ck.zero{grid-column:span 2}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:50;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* leave room so the calculator never covers the question */
+body.calc-open main{padding-bottom:400px}
+@media(min-width:1100px){body.calc-open main{padding-bottom:90px}}
+
+.kindtag{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 9px;font-weight:700;font-size:.85rem}
+.kindfilter{background:#fff8d6;padding:12px 16px}.kindfilter .row{margin:6px 0 0}.kchk{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}.kchk input{width:20px;height:20px;accent-color:var(--ink)}
+
+/* smart feedback + growth */
+.why{background:#fff;border:2px solid var(--ink);border-left-width:8px;border-radius:10px;padding:8px 12px;margin:8px 0}
+.slips{margin:6px 0 0;padding-left:1.2em}.slips li{margin:6px 0}
+.small{font-size:.85rem}
+.growth h3{margin-bottom:6px}
+.bigdelta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font:800 2.4rem var(--display);margin:4px 0 6px}
+.bigdelta .after{color:var(--green)}.bigdelta b{font-size:1.6rem}
+.bigdelta small{font:600 1rem var(--body);color:var(--muted)}
+.grow{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0;border-top:2px dashed var(--grid)}
+@media(min-width:640px){.grow{grid-template-columns:210px 1fr 54px;align-items:center;gap:14px}}
+.grow-name{font-weight:700}
+.grow-bars{display:grid;gap:5px}
+.gbar{position:relative;height:22px;border:2px solid var(--ink);border-radius:11px;background:#fff;overflow:hidden}
+.gbar span{position:absolute;left:0;top:0;bottom:0}
+.gbar em{position:relative;font:700 .75rem var(--body);font-style:normal;padding-left:9px;line-height:18px}
+.gbar.before span{background:#c7d2e0}
+.gbar.after.needs span{background:#f2a496}.gbar.after.almost span{background:#f6d27a}.gbar.after.ready span{background:#8fdcb8}.gbar.after.new span{background:#c7d2e0}
+.delta{font:800 1.1rem var(--display);text-align:center;border:2px solid var(--ink);border-radius:10px;padding:2px 0}
+.delta.up{background:#c9f0dd}.delta.down{background:#ffd9d2}.delta.flat{background:#fff}
+.gbar{height:25px}.gbar em{line-height:21px}
+.card.note{font-size:1rem;color:var(--ink)}
+.card.note h3{color:var(--ink)}
+
+.negbtn{font:800 1.15rem var(--body);min-width:58px;min-height:52px;padding:0 10px;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);touch-action:manipulation}
+.negbtn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.negbtn:disabled{opacity:.45;box-shadow:none}
+.numrow input{min-height:52px}
+.negbtn,.btn{-webkit-tap-highlight-color:transparent}
+
+/* ===== Energy Lab additions ===== */
+.red{color:var(--red);font-weight:800}
+.grid2{display:grid;gap:18px;grid-template-columns:1fr;margin-bottom:22px}
+@media(min-width:720px){.grid2{grid-template-columns:repeat(2,1fr)}}
+.grid2 .card{margin:0;display:flex;flex-direction:column}.grid2 .card .row{margin-top:auto}
+.herorow{display:flex;gap:18px;align-items:center}
+.mur{display:block;object-fit:contain}
+.heroimg{width:clamp(90px,22vw,150px);height:auto;flex:none}
+.bigimg{width:min(220px,60vw);height:auto;margin:6px auto}
+.fbimg{width:110px;height:auto}
+.murrow{display:flex;justify-content:flex-start}
+.namebox{align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 20px}
+.namebox select{font:600 1rem var(--body);padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+.lvcard.l1{border-top:10px solid var(--green)}.lvcard.l2{border-top:10px solid var(--blue)}.lvcard.l3{border-top:10px solid var(--amber)}
+.chal{background:repeating-linear-gradient(135deg,#fff 0 18px,#fff0ec 18px 36px);border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.chal .btn{border-color:var(--ink)}
+.badge-chal{display:inline-block;background:var(--red);color:#fff;font:800 .8rem var(--display);letter-spacing:.12em;padding:3px 12px;border-radius:6px;border:2px solid var(--ink);margin-bottom:6px}
+.gate{text-align:center}.gate .row{justify-content:center}
+.setup{background:#eef6ff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0}
+.setup p{margin:.3em 0}.setup ol{margin:.3em 0;padding-left:1.3em}
+table.et td{text-align:left;padding:6px 12px}
+.nudge{background:var(--yellow);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin:10px 0;font-weight:600}
+.chaltab td{padding:6px}
+.chaltab .cell{display:flex;align-items:center;gap:6px}
+.chaltab .lab{font-weight:800;min-width:2.2em}
+.chaltab input{font:700 1.2rem var(--body);width:9ch;max-width:100%;padding:8px;border:2px solid var(--ink);border-radius:8px;min-height:48px}
+.chaltab .cell.ok input{background:#d4f3e3;border-color:var(--green)}
+.chaltab .cell.no input{background:#ffdcd5;border-color:var(--red)}
+.stop{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stop .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--yellow);border:2px solid var(--ink);display:grid;place-items:center;font:800 1.3rem var(--display)}
+.stop .sbody{flex:1;min-width:200px}.stop .sbody h2{margin:0}.stop.done{background:#effaf4}
+.notesec ul{margin:6px 0 0;padding-left:1.2em}.notesec li{margin:8px 0;line-height:1.7}
+.blank{font:800 1rem var(--body);background:#ffe3de;color:var(--red);border:2px dashed var(--red);border-radius:6px;padding:0 8px;cursor:pointer;min-height:30px}
+.blank.open{background:#fff;border-style:solid}
+.scene{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f3f7ff;border:2px solid var(--ink);border-radius:12px;padding:12px;margin:8px 0 12px}
+.scene .art{font-size:3rem;line-height:1.2;text-align:center}
+.scene .motion{font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 12px}
+.arrowpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:10px auto}
+.abtn{font:800 2.2rem var(--body);min-height:72px;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink);line-height:1.1}
+.abtn:nth-child(5){font-size:1rem;background:var(--yellow)}
+.abtn:hover:not(:disabled){transform:translate(-1px,-1px)}
+.abtn.right{background:#d4f3e3;border-color:var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.abtn.wrong{background:#ffdcd5;border-color:var(--red);box-shadow:inset 0 0 0 3px var(--red)}
+.abtn:disabled{cursor:default}
+.q.bonus{border-color:var(--amber);box-shadow:5px 5px 0 var(--amber)}
+textarea{width:100%;font:500 1rem var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);margin:8px 0}
+button.opt.conc{width:100%;text-align:left;font:inherit;color:var(--ink)}
+.rampcard{padding:8px}
+iframe.ramp{width:100%;height:min(85vh,780px);min-height:520px;border:0;border-radius:8px;background:#fff}
+a.btn{text-decoration:none;display:inline-block}
+.card.conceptfirst{background:#fff8d6}
+
+.pics{display:flex;align-items:center;gap:10px;flex:none}
+.wardpic{width:clamp(70px,16vw,110px);height:clamp(70px,16vw,110px);border-radius:50%;object-fit:cover;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff}
+.murwrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+.murcap{font:italic 600 .9rem var(--body);color:var(--muted);max-width:26ch}
+.wardfig{width:120px;height:auto}
+.scene .art{display:flex;align-items:center;justify-content:center;gap:10px}
+.scene .art .big{font-size:3rem}
+.sceneimg{width:110px;height:auto}
+.herorow{flex-wrap:wrap}
+.herorow>div:last-child{flex:1 1 240px;min-width:0}
+.hero h1{font-size:clamp(1.6rem,7vw,2.6rem);overflow-wrap:anywhere}
+
+</style>
+<script>window.ENERGY_MODE="practice";</script>
+<script src="https://murphy-photos.vercel.app/murphy.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="brand" aria-label="Mechanical Energy Practice Problems home"><span class="paw" aria-hidden="true">&#128062;</span>Mechanical Energy Practice Problems</button>
+  <nav aria-label="Tools">
+    <button class="tbtn" id="progbtn">My progress</button>
+    <button class="tbtn" id="calcbtn" aria-expanded="false" aria-controls="calc">Calculator</button>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="calc" role="dialog" aria-label="Calculator" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const ROSTER=["Oliver", "David", "Cyrus", "Kamran", "Zaki", "Julien", "Alex Be.", "Alex Br.", "Drew", "Dean C.", "Alec", "Masen", "Cam", "Reid D.", "Benjamin", "Max", "William", "John", "Reid G.", "Jamie", "Dean H.", "Immanuel", "Andy", "Sam", "Saahil", "Jeeva", "Rafay", "Ari", "Luke La.", "Peter", "Timothy", "Stan", "Dilan", "Dylan", "Quentin", "Wayne", "James", "Will", "Ammar", "Viaan", "Eric", "Matthew", "Luke Se.", "Bode", "Aditya", "Alden", "Luke St.", "Chad", "Sidney", "Joshua", "Henry", "Preston", "Lawrence"];
+const FIRST=["Aditya", "Alden", "Alec", "Alex", "Ammar", "Andy", "Ari", "Benjamin", "Bode", "Cam", "Chad", "Cyrus", "David", "Dean", "Dilan", "Drew", "Dylan", "Eric", "Henry", "Immanuel", "James", "Jamie", "Jeeva", "John", "Joshua", "Julien", "Kamran", "Lawrence", "Luke", "Masen", "Matthew", "Max", "Oliver", "Peter", "Preston", "Quentin", "Rafay", "Reid", "Saahil", "Sam", "Sidney", "Stan", "Timothy", "Viaan", "Wayne", "Will", "William", "Zaki"];
+const ROB_IMG='data:image/jpeg;base64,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';
+
+/* ================= CONTENT: generators, concept items, arrow scenes ================= */
+const G = 9.8;
+const rnd = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const shuffle = a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const r2 = x=>Math.round(x*100)/100;
+const f = x=>{ const v=r2(x); return String(v); };
+const nm = ()=>pick(FIRST);
+const isClean = x=>Math.abs(x*2-Math.round(x*2))<1e-9;
+const LEVELS = {
+  1:{name:'1-Step',     tag:'ONE STEP',   blurb:'What is the KE? What is the PE? Plug in and go.'},
+  2:{name:'2-Step',     tag:'TWO STEPS',  blurb:'Something falls or is launched. Find its speed or its height.'},
+  3:{name:'3-Step',     tag:'THREE STEPS',blurb:'Thrown down, thrown up, or speed partway above the ground.'},
+  4:{name:'CHALLENGE',  tag:'CHALLENGE',  blurb:'Find KEi, PEi, KEf and PEf. This one is hard on purpose.'}
+};
+const NEEDED = 5;   // correct answers to clear a level
+
+/* ---------- table / setup helpers ---------- */
+function mk(o){ o.tol = o.tol||0.01; return o; }
+const ETAB = (startKE,startPE,endKE,endPE)=>[['Start',startKE,startPE],['End',endKE,endPE]];
+
+/* ================= LEVEL 1 ================= */
+function genL1(){
+  const t = pick(['ke','ke','pe','pe','zero']);
+  const n = nm();
+  if(t==='ke'){
+    const m = pick([2,4,6,8,10,20,40,50]), v = pick([2,3,4,5,6,8,10]);
+    const ke = 0.5*m*v*v;
+    const scen = pick([
+      `${n} glides on a skateboard at ${v} m/s. ${n} and the board have a mass of ${m} kg. What is the kinetic energy?`,
+      `A ${m} kg cart rolls along a track at ${v} m/s. What is its kinetic energy?`,
+      `Murphy (${m} kg for this problem) sprints across the field at ${v} m/s. What is Murphy's kinetic energy?`,
+      `${n} throws a ${m} kg medicine ball at ${v} m/s. What is the ball's kinetic energy?`
+    ]);
+    return mk({kind:'ke', stem:scen, answers:[{label:'KE',val:ke,unit:'J'}],
+      setup:{given:[`m = ${m} kg`,`v = ${v} m/s`], find:'KE', formula:'KE = \u00bd m v\u00b2',
+        table:null, plan:['Square the speed first, then multiply by the mass, then take half.']},
+      steps:[`KE = \u00bd m v\u00b2`,`KE = \u00bd \u00d7 ${m} \u00d7 ${v}\u00b2`,`KE = \u00bd \u00d7 ${m} \u00d7 ${v*v} = ${f(ke)} J`],
+      diags:[{val:0.5*m*v,msg:'It looks like you did not square the speed. Do v\u00d7v first, then the rest.'},
+             {val:m*v*v,msg:'Don\u2019t forget the \u00bd in front.'},{val:m*v,msg:'Square the speed (v\u00d7v), not just multiply by v.'}]});
+  }
+  if(t==='pe'){
+    const pairs=[]; [2,4,5,10,15,20,25,50].forEach(m=>[2,3,4,5,6,8,10,15,20].forEach(h=>{ if((m*h)%5===0) pairs.push([m,h]); }));
+    const [m,h]=pick(pairs); const pe=G*m*h;
+    const scen=pick([
+      `${n} holds a ${m} kg backpack on a shelf ${h} m above the floor. What is its gravitational potential energy?`,
+      `A ${m} kg roller coaster car sits at the top of a ${h} m hill. What is its potential energy (measured from the ground)?`,
+      `A ${m} kg flower pot sits on a balcony ${h} m above the street. What is its potential energy?`,
+      `Murphy (${m} kg for this problem) stands on a ledge ${h} m high. What is Murphy's potential energy?`
+    ]);
+    return mk({kind:'pe', stem:scen, answers:[{label:'PE',val:pe,unit:'J'}],
+      setup:{given:[`m = ${m} kg`,`h = ${h} m`,`g = 9.8 m/s\u00b2`], find:'PE', formula:'PE = m g h', table:null,
+        plan:['Multiply all three numbers together.']},
+      steps:[`PE = m g h`,`PE = ${m} \u00d7 9.8 \u00d7 ${h}`,`PE = ${f(pe)} J`],
+      diags:[{val:m*h,msg:'Don\u2019t forget to multiply by g = 9.8 m/s\u00b2.'},{val:m*10*h,msg:'Use g = 9.8 here, not 10.'}]});
+  }
+  // zero-energy relationship items
+  const m=pick([2,4,5,10]), h=pick([5,10,20]);
+  const z=pick([
+    {stem:`${n} sets a ${m} kg ball on the ground. What is the ball's gravitational potential energy (measured from the ground)?`, ans:0,
+      steps:['Height above the ground is h = 0 m.','PE = m g h = m \u00d7 9.8 \u00d7 0 = 0 J'], given:[`m = ${m} kg`,'h = 0 m'], find:'PE', formula:'PE = m g h'},
+    {stem:`A ${m} kg coaster car is stopped at the top of a ${h} m hill, about to roll. What is its kinetic energy right now?`, ans:0,
+      steps:['It is not moving, so v = 0 m/s.','KE = \u00bd m v\u00b2 = \u00bd \u00d7 '+m+' \u00d7 0\u00b2 = 0 J'], given:[`m = ${m} kg`,'v = 0 m/s'], find:'KE', formula:'KE = \u00bd m v\u00b2'}
+  ]);
+  return mk({kind:'zero', stem:z.stem, answers:[{label:z.find,val:0,unit:'J'}],
+    setup:{given:z.given, find:z.find, formula:z.formula, table:null, plan:['Look for a zero: is the object at rest, or on the ground?']},
+    steps:z.steps, diags:[]});
+}
+
+/* ================= LEVEL 2 ================= */
+function genL2(){
+  const t = pick(['fall_v','fall_v','fall_h','up_h']);
+  const n = nm();
+  if(t==='fall_v'){
+    const sc = pick([
+      {ks:[1,2,3,4], ms:[2,3,4,5,6,8,10], txt:(m,h)=>`${n} drops a ${m} kg bowling ball from ${f(h)} m above the ground. How fast is it going just before it hits the ground? (Ignore air resistance.)`},
+      {ks:[1,2,3,4], ms:[30,40,50,60], txt:(m,h)=>`${n} (mass ${m} kg) starts at rest at the top of a frictionless slide that is ${f(h)} m tall. How fast is ${n} moving at the bottom?`},
+      {ks:[2,3,4], ms:[200,400,500,1000], txt:(m,h)=>`A ${m} kg coaster car starts at rest at the top of a ${f(h)} m hill. With no friction, how fast is it going at the bottom?`}
+    ]);
+    const k=pick(sc.ks), m=pick(sc.ms), h=2.5*k*k, v=7*k, PE=G*m*h;
+    return mk({kind:'fall_v', stem:sc.txt(m,h), answers:[{label:'v',val:v,unit:'m/s'}],
+      setup:{given:[`m = ${m} kg`,`h = ${f(h)} m`,'g = 9.8 m/s\u00b2','starts at rest'], find:'v at the bottom (final speed)', 
+        formula:'PE = m g h     KE = \u00bd m v\u00b2',
+        table:ETAB('0 (at rest)','m g h = ?','\u00bd m v\u00b2 = ?','0 (on the ground)'),
+        plan:['Step 1: find the PE at the start.','Step 2: all of it turns into KE at the end (KE end = PE start), then solve \u00bd m v\u00b2 for v.']},
+      steps:[`Step 1: PE at the top = m g h = ${m} \u00d7 9.8 \u00d7 ${f(h)} = ${f(PE)} J`,
+             `Step 2: KE at the bottom = PE at the top = ${f(PE)} J`,
+             `\u00bd m v\u00b2 = ${f(PE)}  \u2192  v\u00b2 = (2 \u00d7 ${f(PE)}) \u00f7 ${m} = ${f(v*v)}`,
+             `v = \u221a${f(v*v)} = ${v} m/s`],
+      diags:[{val:PE,msg:`${f(PE)} is the energy (J), not the speed. Use KE = \u00bd m v\u00b2 and solve for v.`},
+             {val:v*v,msg:'You found v\u00b2. Take the square root.'}]});
+  }
+  if(t==='fall_h'){
+    const k=pick([1,2,3,4]), m=pick([2,4,6,8,10,20]), v=7*k, h=2.5*k*k, KE=0.5*m*v*v;
+    const stem=pick([
+      `${n} drops a ${m} kg rock from a bridge. Just before it hits the water it is moving ${v} m/s. How high above the water was it dropped from? (Ignore air resistance.)`,
+      `A ${m} kg skater starts at rest at the top of a ramp and reaches ${v} m/s at the bottom (no friction). How tall is the ramp?`,
+      `A ${m} kg ball is dropped from a window and hits the ground at ${v} m/s. From what height was it dropped?`
+    ]);
+    return mk({kind:'fall_h', stem, answers:[{label:'h',val:h,unit:'m'}],
+      setup:{given:[`m = ${m} kg`,`v = ${v} m/s at the bottom`,'g = 9.8 m/s\u00b2','starts at rest'], find:'h at the start (height)',
+        formula:'KE = \u00bd m v\u00b2     PE = m g h', table:ETAB('0 (at rest)','m g h = ?','\u00bd m v\u00b2 = ?','0 (on the ground)'),
+        plan:['Step 1: find the KE at the end.','Step 2: PE at the start equals that KE, then solve m g h for h.']},
+      steps:[`Step 1: KE at the bottom = \u00bd m v\u00b2 = \u00bd \u00d7 ${m} \u00d7 ${v}\u00b2 = ${f(KE)} J`,
+             `Step 2: PE at the top = KE at the bottom = ${f(KE)} J`,
+             `m g h = ${f(KE)}  \u2192  h = ${f(KE)} \u00f7 (${m} \u00d7 9.8) = ${f(h)} m`],
+      diags:[{val:KE,msg:`${f(KE)} is the energy (J). Use PE = m g h and solve for the height.`},
+             {val:KE/G,msg:'Divide by the mass too: h = PE \u00f7 (m \u00d7 g).'},{val:KE/m,msg:'Divide by g (9.8) as well: h = PE \u00f7 (m \u00d7 g).'}]});
+  }
+  // up_h : launched upward from the ground, find max height
+  const k=pick([1,2,3,4]), m=pick([2,4,6,8,10]), v=7*k, h=2.5*k*k, KE=0.5*m*v*v;
+  const stem=pick([
+    `${n} launches a ${m} kg water balloon straight up from the ground at ${v} m/s. How high does it go? (Ignore air resistance.)`,
+    `A ${m} kg ball is kicked straight up from the ground at ${v} m/s. What is its maximum height?`,
+    `A ${m} kg rocket toy leaves the ground going ${v} m/s straight up with its engine off. How high does it get?`
+  ]);
+  return mk({kind:'up_h', stem, answers:[{label:'h',val:h,unit:'m'}],
+    setup:{given:[`m = ${m} kg`,`v = ${v} m/s at the start`,'g = 9.8 m/s\u00b2','at the top it stops for an instant'], find:'h at the top (maximum height)',
+      formula:'KE = \u00bd m v\u00b2     PE = m g h', table:ETAB('\u00bd m v\u00b2 = ?','0 (on the ground)','0 (stopped at the top)','m g h = ?'),
+      plan:['Step 1: find the KE at the start.','Step 2: at the top all of it has become PE, then solve m g h for h.']},
+    steps:[`Step 1: KE at the start = \u00bd m v\u00b2 = \u00bd \u00d7 ${m} \u00d7 ${v}\u00b2 = ${f(KE)} J`,
+           `Step 2: PE at the top = KE at the start = ${f(KE)} J`,
+           `m g h = ${f(KE)}  \u2192  h = ${f(KE)} \u00f7 (${m} \u00d7 9.8) = ${f(h)} m`],
+    diags:[{val:KE,msg:`${f(KE)} is the energy (J). Use PE = m g h and solve for the height.`},
+           {val:KE/G,msg:'Divide by the mass too: h = PE \u00f7 (m \u00d7 g).'}]});
+}
+
+/* ================= LEVEL 3 ================= */
+function genL3(){
+  const t = pick(['down_v','down_v','height_v','height_v','up_maxh','up_v_at']);
+  const n = nm();
+  if(t==='down_v'){
+    const [a,b]=pick([[1,2],[2,3],[1,3],[2,4],[3,4]]);
+    const v0=7*a, v=7*b, h=2.5*(b*b-a*a), m=pick([2,4,6,8,10]);
+    const KEi=0.5*m*v0*v0, PEi=G*m*h, tot=KEi+PEi;
+    const stem=pick([
+      `${n} throws a ${m} kg ball straight DOWN at ${v0} m/s from a roof ${f(h)} m above the ground. How fast is the ball going just before it lands? (Ignore air resistance.)`,
+      `A ${m} kg coaster car passes the top of a ${f(h)} m hill at ${v0} m/s. With no friction, how fast is it going at the bottom of the hill?`,
+      `A ${m} kg stunt dummy is launched DOWNWARD at ${v0} m/s from a platform ${f(h)} m up. How fast is it moving when it reaches the ground?`
+    ]);
+    return mk({kind:'down_v', stem, answers:[{label:'v',val:v,unit:'m/s'}],
+      setup:{given:[`m = ${m} kg`,`starting speed = ${v0} m/s`,`h = ${f(h)} m`,'g = 9.8 m/s\u00b2'], find:'v at the bottom (final speed)',
+        formula:'KE = \u00bd m v\u00b2     PE = m g h     KEi + PEi = KEf + PEf',
+        table:ETAB('\u00bd m v\u2080\u00b2 = ?  (it is moving!)','m g h = ?','\u00bd m v\u00b2 = ?','0 (on the ground)'),
+        plan:['Step 1: find the KE at the start (it already has speed).','Step 2: find the PE at the start.','Step 3: add them. That total becomes the KE at the end, then solve for v.']},
+      steps:[`Step 1: KE at the start = \u00bd \u00d7 ${m} \u00d7 ${v0}\u00b2 = ${f(KEi)} J`,
+             `Step 2: PE at the start = ${m} \u00d7 9.8 \u00d7 ${f(h)} = ${f(PEi)} J`,
+             `Step 3: KE at the end = ${f(KEi)} + ${f(PEi)} = ${f(tot)} J   (PE at the end is 0)`,
+             `\u00bd m v\u00b2 = ${f(tot)}  \u2192  v\u00b2 = (2 \u00d7 ${f(tot)}) \u00f7 ${m} = ${f(v*v)}  \u2192  v = ${v} m/s`],
+      diags:[{val:Math.sqrt(2*G*h),msg:'That treats it as if it were dropped from rest. It was already moving, so add the starting KE to the starting PE.'},
+             {val:tot,msg:`${f(tot)} J is the total energy. Use KE = \u00bd m v\u00b2 to turn it into a speed.`},
+             {val:v*v,msg:'You found v\u00b2. Take the square root.'}]});
+  }
+  if(t==='height_v'){
+    const k=pick([1,2,3,4]), d=2.5*k*k, h=pick([5,10,15,20]), H=d+h, m=pick([2,4,5,10]), v=7*k;
+    const PEtop=G*m*H, PEat=G*m*h, KE=PEtop-PEat;
+    const stem=pick([
+      `${n} drops a ${m} kg ball from a ${f(H)} m cliff. How fast is the ball going when it is ${h} m above the ground? (Ignore air resistance.)`,
+      `A ${m} kg coaster car starts at rest at the top of a ${f(H)} m hill. How fast is it going when it is ${h} m above the ground on the way down? (No friction.)`,
+      `A ${m} kg ball is dropped from the top of a ${f(H)} m tower. What is its speed as it passes a window ${h} m above the ground?`
+    ]);
+    return mk({kind:'height_v', stem, answers:[{label:'v',val:v,unit:'m/s'}],
+      setup:{given:[`m = ${m} kg`,`start height = ${f(H)} m (at rest)`,`speed wanted at height ${h} m`,'g = 9.8 m/s\u00b2'], find:`v when it is ${h} m above the ground`,
+        formula:'KEi + PEi = KEf + PEf',
+        table:ETAB('0 (at rest)','m g H = ?',`\u00bd m v\u00b2 = ?`,`m g h = ?  (it is still ${h} m up!)`),
+        plan:['Step 1: find the PE at the start.','Step 2: find the PE at the end (it is NOT on the ground yet).','Step 3: KE at the end = PE start \u2212 PE end, then solve for v.']},
+      steps:[`Step 1: PE at the start = ${m} \u00d7 9.8 \u00d7 ${f(H)} = ${f(PEtop)} J`,
+             `Step 2: PE at the end = ${m} \u00d7 9.8 \u00d7 ${h} = ${f(PEat)} J`,
+             `Step 3: KE at the end = ${f(PEtop)} \u2212 ${f(PEat)} = ${f(KE)} J`,
+             `\u00bd m v\u00b2 = ${f(KE)}  \u2192  v\u00b2 = (2 \u00d7 ${f(KE)}) \u00f7 ${m} = ${f(v*v)}  \u2192  v = ${v} m/s`],
+      diags:[{val:Math.sqrt(2*G*H),msg:`That is the speed at the ground. The question asks at ${h} m up, where it has only fallen ${f(d)} m.`},
+             {val:KE,msg:`${f(KE)} J is the KE. Use KE = \u00bd m v\u00b2 to find the speed.`},
+             {val:v*v,msg:'You found v\u00b2. Take the square root.'}]});
+  }
+  if(t==='up_maxh'){
+    const k=pick([1,2,3]), v0=7*k, m=pick([2,4,6,8,10]), h0=pick([2,5,10,15]);
+    const KEi=0.5*m*v0*v0, PEi=G*m*h0, tot=KEi+PEi, H=h0+2.5*k*k;
+    const stem=pick([
+      `${n} stands on a ${h0} m high platform and throws a ${m} kg ball straight UP at ${v0} m/s. What is the highest point the ball reaches above the ground? (Ignore air resistance.)`,
+      `A ${m} kg ball is thrown straight up at ${v0} m/s from a balcony ${h0} m above the ground. What is its maximum height above the ground?`
+    ]);
+    return mk({kind:'up_maxh', stem, answers:[{label:'H',val:H,unit:'m'}],
+      setup:{given:[`m = ${m} kg`,`starting speed = ${v0} m/s (up)`,`starts ${h0} m above the ground`,'g = 9.8 m/s\u00b2'], find:'maximum height above the ground',
+        formula:'KEi + PEi = KEf + PEf', table:ETAB('\u00bd m v\u00b2 = ?','m g h\u2080 = ?','0 (stopped at the top)','m g H = ?'),
+        plan:['Step 1: find the KE at the start.','Step 2: find the PE at the start.','Step 3: add them. At the top it is all PE, then solve m g H for H.']},
+      steps:[`Step 1: KE at the start = \u00bd \u00d7 ${m} \u00d7 ${v0}\u00b2 = ${f(KEi)} J`,
+             `Step 2: PE at the start = ${m} \u00d7 9.8 \u00d7 ${h0} = ${f(PEi)} J`,
+             `Step 3: PE at the top = ${f(KEi)} + ${f(PEi)} = ${f(tot)} J`,
+             `m g H = ${f(tot)}  \u2192  H = ${f(tot)} \u00f7 (${m} \u00d7 9.8) = ${f(H)} m`],
+      diags:[{val:2.5*k*k,msg:`That is how far it rises ABOVE where it was thrown. It started ${h0} m up, so add that.`},
+             {val:tot,msg:`${f(tot)} J is the total energy. Use PE = m g H to turn it into a height.`}]});
+  }
+  // up_v_at
+  const [a,b]=pick([[2,1],[3,1],[3,2],[4,3],[4,2]]);
+  const v0=7*a, v=7*b, h=2.5*(a*a-b*b), m=pick([2,4,6,8,10]);
+  const KEi=0.5*m*v0*v0, PEat=G*m*h, KE=KEi-PEat;
+  const stem=pick([
+    `${n} launches a ${m} kg ball straight up from the ground at ${v0} m/s. How fast is it going when it is ${f(h)} m above the ground? (Ignore air resistance.)`,
+    `A ${m} kg ball is kicked straight up at ${v0} m/s from ground level. What is its speed at a height of ${f(h)} m?`
+  ]);
+  return mk({kind:'up_v_at', stem, answers:[{label:'v',val:v,unit:'m/s'}],
+    setup:{given:[`m = ${m} kg`,`starting speed = ${v0} m/s (up)`,`starts on the ground`,`speed wanted at ${f(h)} m up`,'g = 9.8 m/s\u00b2'], find:`v at ${f(h)} m above the ground`,
+      formula:'KEi + PEi = KEf + PEf', table:ETAB('\u00bd m v\u2080\u00b2 = ?','0 (on the ground)','\u00bd m v\u00b2 = ?','m g h = ?'),
+      plan:['Step 1: find the KE at the start.','Step 2: find the PE at the end height.','Step 3: KE at the end = KE start \u2212 PE end, then solve for v.']},
+    steps:[`Step 1: KE at the start = \u00bd \u00d7 ${m} \u00d7 ${v0}\u00b2 = ${f(KEi)} J   (PE at the start is 0)`,
+           `Step 2: PE at ${f(h)} m = ${m} \u00d7 9.8 \u00d7 ${f(h)} = ${f(PEat)} J`,
+           `Step 3: KE at that height = ${f(KEi)} \u2212 ${f(PEat)} = ${f(KE)} J`,
+           `\u00bd m v\u00b2 = ${f(KE)}  \u2192  v\u00b2 = (2 \u00d7 ${f(KE)}) \u00f7 ${m} = ${f(v*v)}  \u2192  v = ${v} m/s`],
+    diags:[{val:v0,msg:'That is the starting speed. Some KE turned into PE on the way up, so it is slower now.'},
+           {val:KE,msg:`${f(KE)} J is the KE. Use KE = \u00bd m v\u00b2 to find the speed.`},
+           {val:v*v,msg:'You found v\u00b2. Take the square root.'}]});
+}
+
+/* ================= LEVEL 4: CHALLENGE ================= */
+function genL4(){
+  for(let tries=0;tries<500;tries++){
+    const type=pick(['down','drop','up','coast']);
+    const n=nm(), m=pick([2,4,5,6,8,10,20,50]);
+    let hi,vi,hf,KEi,PEi,KEf,PEf,stem,endTxt;
+    if(type==='up'){
+      hi=pick([0,2,4,5,10]); vi=pick([4,6,8,10,12,14]);
+      KEi=0.5*m*vi*vi; PEi=G*m*hi; PEf=KEi+PEi; KEf=0;
+      stem=`${n} throws a ${m} kg ball straight UP at ${vi} m/s from ${hi===0?'the ground':hi+' m above the ground'}. Find the energies at the START (just after the throw) and at the very TOP of its path. (Ignore air resistance.)`;
+    } else {
+      hi=pick([5,10,15,20,25,30,40,50]);
+      vi = type==='drop'?0:pick([2,4,5,6,8,10]);
+      const hfs=[0,0,5,10,15,20].filter(x=>x<hi); hf=pick(hfs);
+      KEi=0.5*m*vi*vi; PEi=G*m*hi; PEf=G*m*hf; KEf=KEi+PEi-PEf;
+      endTxt = hf===0 ? 'just before it lands on the ground' : `when it is ${hf} m above the ground`;
+      if(type==='drop') stem=`${n} drops a ${m} kg ball from ${hi} m above the ground. Find the energies at the START (at rest, just released) and ${endTxt}. (Ignore air resistance.)`;
+      else if(type==='down') stem=`${n} throws a ${m} kg ball straight DOWN at ${vi} m/s from ${hi} m above the ground. Find the energies at the START (just after the throw) and ${endTxt}. (Ignore air resistance.)`;
+      else stem=`A ${m} kg coaster car passes the top of a ${hi} m hill at ${vi} m/s. Find the energies at the TOP and ${hf===0?'at the bottom of the hill (ground level)':'at a point '+hf+' m above the ground'}. (No friction.)`;
+    }
+    if(![KEi,PEi,KEf,PEf].every(isClean)) continue;
+    if(type!=='up' && KEf<=0) continue;
+    const given=[`m = ${m} kg`,(type==='up'||type==='down'||type==='coast')&&vi>0?`starting speed = ${vi} m/s`:'starts at rest',`starting height = ${hi} m`];
+    if(type==='up') given.push('at the top it stops for an instant'); else given.push(`final height = ${hf} m`);
+    given.push('g = 9.8 m/s\u00b2');
+    const steps=[`KEi = \u00bd m v\u00b2 = \u00bd \u00d7 ${m} \u00d7 ${vi}\u00b2 = ${f(KEi)} J`,
+                 `PEi = m g h = ${m} \u00d7 9.8 \u00d7 ${hi} = ${f(PEi)} J`];
+    if(type==='up'){
+      steps.push(`KEf = 0 J  (at the top it is stopped for an instant)`);
+      steps.push(`PEf = KEi + PEi \u2212 KEf = ${f(KEi)} + ${f(PEi)} \u2212 0 = ${f(PEf)} J`);
+    } else {
+      steps.push(`PEf = m g h = ${m} \u00d7 9.8 \u00d7 ${hf} = ${f(PEf)} J`);
+      steps.push(`KEf = KEi + PEi \u2212 PEf = ${f(KEi)} + ${f(PEi)} \u2212 ${f(PEf)} = ${f(KEf)} J`);
+    }
+    steps.push(`Check: total at the start (${f(KEi+PEi)} J) = total at the end (${f(KEf+PEf)} J) \u2713`);
+    return mk({kind:'chal_'+type, challenge:true, stem,
+      answers:[{label:'KEi',val:KEi,unit:'J'},{label:'PEi',val:PEi,unit:'J'},{label:'KEf',val:KEf,unit:'J'},{label:'PEf',val:PEf,unit:'J'}],
+      setup:{given, find:'KEi, PEi, KEf, PEf (all four, in joules)', formula:'KE = \u00bd m v\u00b2     PE = m g h     KEi + PEi = KEf + PEf',
+        table:ETAB('KEi = \u00bd m v\u00b2 = ?','PEi = m g h = ?', type==='up'?'KEf = 0 (stopped)':'KEf = ?', type==='up'?'PEf = ?':'PEf = m g h = ?'),
+        plan: type==='up'
+          ? ['Find KEi and PEi from the numbers you are given.','At the top KEf = 0.','The total energy never changes, so PEf = total \u2212 0.']
+          : ['Find KEi and PEi from the numbers you are given.','Find PEf from the final height.','The total never changes, so KEf = (KEi + PEi) \u2212 PEf.']},
+      steps, diags:[]});
+  }
+}
+
+/* ================= WORK PRACTICE: W = F d ================= */
+function genW(){
+  const t=pick(['W','W','F','d','lift','zero']);
+  const n=nm();
+  if(t==='W'){
+    const F=pick([10,15,20,25,30,40,50,60]), d=pick([2,3,4,5,6,8,10,12]), W=F*d;
+    const stem=pick([
+      `${n} pushes a sled forward with a force of ${F} N for ${d} m. How much work does ${n} do?`,
+      `Murphy pulls a wagon with a force of ${F} N for ${d} m in the direction it moves. How much work is done?`,
+      `A rope pulls a crate ${d} m across the floor with a steady force of ${F} N in the direction of motion. What is the work done?`]);
+    return mk({kind:'W',stem,answers:[{label:'W',val:W,unit:'J'}],
+      setup:{given:[`F = ${F} N`,`d = ${d} m`],find:'W',formula:'W = F \u00d7 d',table:null,plan:['The force and the motion are in the same direction, so just multiply.']},
+      steps:['W = F \u00d7 d',`W = ${F} \u00d7 ${d}`,`W = ${W} J`],diags:[{val:F+d,msg:'Multiply F \u00d7 d. Do not add them.'}]});
+  }
+  if(t==='F'){
+    const F=pick([10,15,20,25,30,40,50]), d=pick([2,3,4,5,6,8,10]), W=F*d;
+    return mk({kind:'F',stem:`${n} does ${W} J of work pushing a box ${d} m across the floor. How much force did ${n} use?`,answers:[{label:'F',val:F,unit:'N'}],
+      setup:{given:[`W = ${W} J`,`d = ${d} m`],find:'F',formula:'W = F \u00d7 d   so   F = W \u00f7 d',table:null,plan:['Rearrange the formula to get F alone, then divide.']},
+      steps:['W = F \u00d7 d  \u2192  F = W \u00f7 d',`F = ${W} \u00f7 ${d}`,`F = ${F} N`],diags:[{val:W*d,msg:'Divide, do not multiply. F = W \u00f7 d.'}]});
+  }
+  if(t==='d'){
+    const F=pick([10,15,20,25,30,40,50]), d=pick([2,3,4,5,6,8,10]), W=F*d;
+    return mk({kind:'d',stem:`A ${F} N force does ${W} J of work on a cart, pushing it forward. How far did the cart move?`,answers:[{label:'d',val:d,unit:'m'}],
+      setup:{given:[`W = ${W} J`,`F = ${F} N`],find:'d',formula:'W = F \u00d7 d   so   d = W \u00f7 F',table:null,plan:['Rearrange the formula to get d alone, then divide.']},
+      steps:['W = F \u00d7 d  \u2192  d = W \u00f7 F',`d = ${W} \u00f7 ${F}`,`d = ${d} m`],diags:[{val:W*F,msg:'Divide, do not multiply. d = W \u00f7 F.'}]});
+  }
+  if(t==='lift'){
+    const pairs=[]; [2,4,5,10,20].forEach(m=>[2,3,4,5,10].forEach(h=>{ if((m*h)%5===0) pairs.push([m,h]); }));
+    const [m,h]=pick(pairs), W=G*m*h;
+    return mk({kind:'lift',stem:`${n} lifts a ${m} kg box straight up ${h} m onto a shelf at a steady speed. The force needed equals the box's weight (m \u00d7 9.8 N). How much work does ${n} do?`,
+      answers:[{label:'W',val:W,unit:'J'}],
+      setup:{given:[`m = ${m} kg`,`d = ${h} m (straight up)`,'g = 9.8 m/s\u00b2'],find:'W',formula:'F = m g     W = F \u00d7 d',table:null,plan:['Step 1: find the force (the weight): F = m \u00d7 9.8.','Step 2: multiply that force by the distance.']},
+      steps:[`Step 1: F = m g = ${m} \u00d7 9.8 = ${f(m*G)} N`,`Step 2: W = F \u00d7 d = ${f(m*G)} \u00d7 ${h} = ${f(W)} J`,'This is also the PE the box gains: PE = m g h.'],
+      diags:[{val:m*h,msg:'The force is the weight: m \u00d7 9.8 N. Do not forget g.'}]});
+  }
+  const d=pick([5,8,10,12,15]), m=pick([5,10,20]);
+  const z=pick([
+    `${n} carries a ${m} kg crate ${d} m across a level floor at a constant height. How much work does ${n}'s lifting force do on the crate?`,
+    `Mr. Ward walks ${d} m across the room carrying a tray at a steady height. How much work does the upward force on the tray do?`,
+    `${n} pushes as hard as possible on a brick wall for 10 s. The wall does not move. How much work does ${n} do on the wall?`]);
+  return mk({kind:'zero',stem:z,answers:[{label:'W',val:0,unit:'J'}],
+    setup:{given:['Is there a force?','Does the object move?','Is the motion in the direction of the force?'],find:'W',formula:'W = F \u00d7 d (only the part of the motion along the force counts)',table:null,
+      plan:['Check all three work conditions. If one fails, W = 0.']},
+    steps:['Work needs a force AND motion in the direction of that force.','Here the force is up (or the object does not move), so no motion happens along the force.','W = 0 J'],diags:[]});
+}
+
+const GEN = {1:genL1,2:genL2,3:genL3,4:genL4,W:genW};
+
+/* ================= CONCEPT CHECK ================= */
+const CONCEPT = [
+ {type:'free', id:0, q:'An EMPTY roller coaster car and a car FULL of people start at the top of the same hill (no friction). Why do they reach the bottom at the same speed? Type your answer, then check it.',
+  model:'Both PE (m g h) and KE (\u00bd m v\u00b2) have mass in them. When PE turns into KE the masses cancel: m g h = \u00bd m v\u00b2, so v = \u221a(2 g h). The speed depends only on the height dropped, not on the mass. A full car has more energy to turn into motion, but it also has more mass to speed up, so it comes out even. (Real coasters are a little different because of friction and air resistance.)',
+  keys:['mass cancels','speed depends only on the height']},
+ {type:'mc', id:1, q:'Two balls are dropped from the same height. Ball B has twice the mass of Ball A. Just before landing, which ball is moving faster? (No air resistance.)',
+  opts:['Ball A','Ball B','They are moving at the same speed','Not enough information'], ans:2,
+  why:['Lighter does not mean faster here. Mass cancels out of m g h = \u00bd m v\u00b2.','Heavier does not mean faster. Mass cancels out of m g h = \u00bd m v\u00b2.','Right. Speed depends on the height dropped, not on the mass.','We have enough: only the height matters for the speed.']},
+ {type:'mc', id:2, q:'Same two balls (B has twice the mass of A), dropped from the same height. Just before landing, which has MORE kinetic energy?',
+  opts:['Ball A','Ball B','They have the same KE','Neither has any KE'], ans:1,
+  why:['Ball A has less mass, so less PE at the start and less KE at the end.','Right. Same speed but twice the mass: KE = \u00bd m v\u00b2 is twice as big. It started with twice the PE.','Same speed does not mean same KE. Mass is in the KE formula.','Both are moving, so both have KE.']},
+ {type:'mc', id:3, q:'A coaster car is almost stopped at the top of the first hill. Which kind of energy does it have the MOST of there?',
+  opts:['Kinetic energy','Gravitational potential energy','Thermal energy','None. It is stopped.'], ans:1,
+  why:['It is almost stopped, so KE is close to zero.','Right. It is at its highest point and barely moving: nearly all PE.','Thermal energy is not the big one at the top.','Being high up means it has a lot of PE even when stopped.']},
+ {type:'mc', id:4, q:'A car rolls from the top to the bottom of a hill with no friction. Which statement is true?',
+  opts:['PE goes up, KE goes down','PE goes down, KE goes up, and the total stays the same','PE and KE both go down','PE and KE both go up'], ans:1,
+  why:['That is the opposite of what happens going down.','Right. PE turns into KE and the total stays the same.','Energy is not lost with no friction. One goes down, the other goes up.','Energy cannot be created. If PE drops, KE has to rise by the same amount.']},
+ {type:'mc', id:5, q:'A ball is thrown straight up. At the very top of its path, which is true?',
+  opts:['KE is at its maximum','KE is zero and PE is at its maximum','Both KE and PE are zero','PE is zero and KE is at its maximum'], ans:1,
+  why:['At the top it stops for an instant, so KE is zero.','Right. It stops for an instant (no KE), and it is as high as it gets (max PE).','It is high up, so PE is not zero.','That describes the ground just after launch, not the top.']},
+ {type:'mc', id:6, q:'A cart doubles its speed. What happens to its kinetic energy?',
+  opts:['It stays the same','It doubles','It becomes 4 times bigger','It becomes 8 times bigger'], ans:2,
+  why:['Speed is in the KE formula, so KE changes.','Not quite. Speed is SQUARED in KE = \u00bd m v\u00b2.','Right. KE depends on v\u00b2, and 2\u00b2 = 4.','Too big. 2\u00b2 is 4, not 8.']},
+ {type:'mc', id:7, q:'Ball A is dropped from 5 m. Ball B (same mass) is dropped from 10 m. How does the KE of B just before landing compare to A?',
+  opts:['B has half as much','They have the same','B has twice as much','B has 4 times as much'], ans:2,
+  why:['B started higher, so it has more energy to turn into KE.','Different heights means different starting PE.','Right. B starts with twice the PE (m g h), so it ends with twice the KE.','Doubling the height doubles the PE, not quadruples it. (Doubling the SPEED quadruples KE.)']},
+ {type:'mc', id:8, q:'One ball is thrown straight down at 10 m/s from the top of a building. A second ball is thrown straight up at 10 m/s from the same spot. Which is moving faster when it hits the ground? (No air resistance.)',
+  opts:['The ball thrown down','The ball thrown up','They hit at the same speed','Cannot tell'], ans:2,
+  why:['The upward ball goes up, comes back down past the start with the same 10 m/s, and then falls the same distance.','The upward ball comes back past the start at 10 m/s. From there it is identical to the other ball.','Right. Both start with the same KE and the same PE, so they have the same total energy and the same KE at the ground.','We can tell: same start KE and PE means the same energy at the ground.']},
+ {type:'mc', id:9, q:'A skater starts at rest at a height of 2 m on one side of a frictionless half-pipe. About how high does she go on the other side?',
+  opts:['Less than 2 m','Exactly 2 m','More than 2 m','It depends on her mass'], ans:1,
+  why:['With no friction no energy is lost, so she gets back to the same height.','Right. All the PE comes back, so she reaches the same height.','She cannot gain energy from nowhere.','Mass cancels. The height is the same for any mass.']},
+ {type:'mc', id:10, q:'On a real roller coaster, the second hill has to be shorter than the first. Why?',
+  opts:['Energy is destroyed','Some mechanical energy turns into thermal energy because of friction and air resistance','The coaster gains mass on the way down','Gravity gets weaker'], ans:1,
+  why:['Energy is never destroyed. It changes form.','Right. Friction and air resistance turn some mechanical energy into thermal energy.','The coaster\u2019s mass does not change.','Gravity does not weaken from hill to hill.']},
+ {type:'mc', id:11, q:'A ball falls through the air with no air resistance. What happens to its TOTAL mechanical energy (KE + PE) as it falls?',
+  opts:['It increases','It decreases','It stays constant','It becomes zero at the bottom'], ans:2,
+  why:['KE rises, but PE falls by the same amount.','PE drops, but KE rises by the same amount.','Right. KE + PE stays constant. This is conservation of mechanical energy.','At the bottom the KE is at its maximum, so the total is not zero.']},
+ {type:'mc', id:12, q:'A pendulum swings back and forth. At the very bottom of its swing, which is true?',
+  opts:['KE is at its minimum','KE is at its maximum and PE is at its minimum','PE is at its maximum','KE and PE are both zero'], ans:1,
+  why:['The bob is moving fastest at the bottom.','Right. Lowest point means least PE and fastest speed means most KE.','The bob is at its lowest point, so PE is at its minimum.','The bob is moving, so KE is not zero.']}
+];
+
+/* ================= ARROW GAME ================= */
+const SCENES = [
+ {id:1, art:'\ud83e\uddcd\u200d\u2642\ufe0f\u2b06\ufe0f\ud83d\udce6', text:'Mr. Ward lifts a box straight UP onto a high shelf.', motion:'up', ans:'up', why:'The lifting force points up and the box moves up: same direction, so that force does work. (It raises the box\u2019s PE.)'},
+ {id:2, art:'\ud83e\uddcd\ud83d\udef7', text:'A student pushes a sled to the RIGHT across the snow.', motion:'right', ans:'right', why:'The push points right and the sled moves right: same direction, so the push does work.'},
+ {id:3, art:'\ud83e\uddcd\u200d\u2642\ufe0f\ud83c\udf7d\ufe0f', text:'Mr. Ward walks to the RIGHT across the room carrying a tray at a steady height.', motion:'right', ans:'none', why:'No work on the tray. The force holding it is UP, but the motion is SIDEWAYS. A force at a right angle to the motion does no work.'},
+ {id:4, art:'\ud83e\uddcd\ud83c\udf92', text:'A student holds a heavy backpack in place. Nothing moves.', motion:'none', ans:'none', why:'There is a force (holding up), but no motion, so no work. Your arms get tired, but in physics no work is done.'},
+ {id:5, art:'\u26be\u2b07\ufe0f', text:'A ball is dropped and falls straight DOWN. Which force does the work?', motion:'down', ans:'down', why:'Gravity pulls down and the ball moves down: same direction, so gravity does work. That is where the KE comes from.'},
+ {id:6, art:'\ud83d\udc36\ud83d\uded2\u2b05\ufe0f', text:'Murphy pulls a wagon to the LEFT.', motion:'left', ans:'left', why:'The pull points left and the wagon moves left: same direction, so the pull does work.'},
+ {id:7, art:'\ud83e\uddcd\ud83e\uddf1', text:'A student pushes as hard as they can on a brick wall. The wall does not move.', motion:'none', ans:'none', why:'There is a force, but no motion, so no work. Work needs the object to move.'},
+ {id:8, art:'\ud83c\udfd7\ufe0f\ud83d\ude97', text:'A crane lifts a car straight UP.', motion:'up', ans:'up', why:'The crane\u2019s force points up and the car moves up: same direction, so the crane does work on the car.'},
+ {id:9, art:'\ud83c\udfd2\u27a1\ufe0f', text:'A hockey puck glides to the RIGHT on frictionless ice at a steady speed. Is any force doing work on it?', motion:'right', ans:'none', why:'No work. With no friction there is no force pushing along its motion. It coasts. (Gravity and the ice push up and down, at right angles to the motion.)'},
+ {id:10, art:'\ud83e\ude82\u2b07\ufe0f', text:'A skydiver (before the parachute opens) falls DOWN. Which force does the work that speeds the skydiver up?', motion:'down', ans:'down', why:'Gravity pulls down and the skydiver moves down, so gravity does work and adds KE.'},
+ {id:11, art:'\ud83c\udfcb\ufe0f', text:'A weightlifter holds a barbell above their head, completely still.', motion:'none', ans:'none', why:'The arms push up with a big force, but the barbell does not move. No motion, no work.'},
+ {id:12, art:'\ud83e\uddb6\u26bd\u27a1\ufe0f', text:'A kicker\u2019s foot pushes a ball to the RIGHT while the foot is touching it.', motion:'right', ans:'right', why:'The foot pushes right and the ball moves right while they touch: same direction, so the foot does work on the ball.'},
+ {id:13, bonus:true, art:'\ud83d\udce6\ud83d\udca8\u27a1\ufe0f', text:'BONUS: A box slides to the RIGHT and slows down because of friction. Which arrow shows the friction force? (It does NEGATIVE work.)', motion:'right', ans:'left', why:'Friction points LEFT, opposite to the motion. Force opposite to the motion does NEGATIVE work: it takes energy away (the box slows down).'},
+ {id:14, bonus:true, art:'\ud83e\uddcd\ud83d\udcda\u2b07\ufe0f', text:'BONUS: A student slowly LOWERS a book onto a shelf. Which arrow shows the force of the student\u2019s hand? (NEGATIVE work.)', motion:'down', ans:'up', why:'The hand pushes UP to hold the book while it moves DOWN. Force opposite to the motion does NEGATIVE work: the hand takes the book\u2019s energy away.'},
+ {id:15, bonus:true, art:'\ud83e\ude82\u2b07\ufe0f', text:'BONUS: A skydiver with an open parachute falls DOWN at a steady speed. Which arrow shows the air resistance force? (NEGATIVE work.)', motion:'down', ans:'up', why:'Air resistance points UP, opposite to the motion. It does NEGATIVE work, which balances the positive work of gravity so the speed stays steady.'}
+];
+
+/* ================= WORK NOTES (blanks are [[like this]]) ================= */
+const NOTES = [
+ {h:'What is work?', items:[
+   {red:true,t:'Work is done when a [[force]] makes an object [[move]] in the direction of the force.'},
+   {red:true,t:'Formula: W = F \u00d7 d. F is in newtons (N), d in meters (m), and W in [[joules]] (J). 1 J = 1 N\u00b7m'},
+   {t:'Work is a transfer of [[energy]]. Work done ON an object changes its energy.'},
+   {t:'Lifting a box does work and raises its [[potential]] energy:   W = m g h'}]},
+ {h:'All three must be true for work', items:[
+   {red:true,t:'There is a [[force]].'},
+   {red:true,t:'The object [[moves]] (it has a displacement).'},
+   {red:true,t:'The motion is [[along]] the force, not at a right angle to it.'}]},
+ {h:'Work IS done when\u2026', items:[
+   {t:'Lifting a box straight up (force up, motion up).'},
+   {t:'Pushing a sled across the snow (force right, motion right).'},
+   {t:'Gravity pulls a dropped ball down (force down, motion down).'},
+   {t:'A kicker\u2019s foot pushes a ball while they touch.'}]},
+ {h:'Work is NOT done when\u2026', items:[
+   {red:true,t:'You push on a wall and it does not move: force, but no [[motion]].'},
+   {red:true,t:'You hold a heavy backpack still: force, but no [[motion]].'},
+   {red:true,t:'You carry a tray across the room at a steady height: the force is UP, the motion is sideways. The two are [[perpendicular]].'},
+   {red:true,t:'A puck glides on frictionless ice: it moves, but no force is pushing along its motion. It is [[coasting]].'}]},
+ {h:'Myth buster', items:[
+   {t:'\u201cI got tired, so I did work.\u201d  Getting tired is not the same as physics work. Your muscles use energy even when nothing moves, but no [[work]] is done on the wall.'}]},
+ {h:'Example', items:[
+   {t:'A student pushes a sled with 20 N for 5 m.   W = F \u00d7 d = 20 \u00d7 5 = [[100 J]]'},
+   {t:'Bonus: when the force points OPPOSITE to the motion (like friction), the work is [[negative]]. It takes energy away.'}]}
+];
+
+/* ================= ENGINE ================= */
+const KEY = 'energyLab.v1';
+const memStore = {v:null};
+function lsGet(){ try{ return localStorage.getItem(KEY); }catch(e){ return memStore.v; } }
+function lsSet(v){ memStore.v=v; try{ localStorage.setItem(KEY,v); }catch(e){} }
+function fresh(){ return {name:-1, lv:{1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, wfd:[0,0], arrow:0, notes:0, ramp:0, chal:0, concept:0}; }
+function load(){ try{ const s=JSON.parse(lsGet()); if(s&&s.lv){ return Object.assign(fresh(),s); } }catch(e){} return fresh(); }
+let S = load();
+function save(){ lsSet(JSON.stringify(S)); }
+const MODE = window.ENERGY_MODE||'full';
+const START = MODE==='practice'?'practice':'home';
+const ui = {screen:START, cur:null, level:null, arrow:null, concept:null, calcOpen:false, codeMsg:''};
+const $app = document.getElementById('app');
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastTimer=null;
+function toast(m){ const el=document.getElementById('toast'); if(!el) return; el.textContent=m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
+
+/* ---------- Murphy photos (from the Murphy Photo Bank) ---------- */
+function mur(tag,cls,cap){ return `<span class="murwrap"><img data-murphy="${tag}" data-cutout alt="Murphy" class="mur ${cls||''}" onerror="this.style.display='none'">${cap?'<span class="murcap"></span>':''}</span>`; }
+function murphyRefresh(){
+  try{ if(!window.Murphy||typeof Murphy.fill!=='function') return;
+    document.querySelectorAll('img[data-murphy]:not([data-done])').forEach(el=>{
+      el.setAttribute('data-done','1');
+      const capEl=el.parentNode&&el.parentNode.querySelector('.murcap');
+      const r=Murphy.fill(el,el.getAttribute('data-murphy'));
+      if(r&&r.then) r.then(p=>{ if(p&&capEl&&p.caption) capEl.textContent=p.caption; });
+    });
+  }catch(e){}
+}
+/* Mr. Ward stick figure (his head on a stick-figure body) */
+function ward(pose){
+  const arms = pose==='lift' ? '<line x1="52" y1="80" x2="34" y2="46"/><line x1="68" y1="80" x2="86" y2="46"/><rect x="30" y="20" width="60" height="26" rx="3" fill="#d9a441" stroke="#16213a" stroke-width="3"/><line x1="60" y1="20" x2="60" y2="46"/>'
+    : pose==='tray' ? '<line x1="66" y1="82" x2="98" y2="92"/><line x1="98" y1="92" x2="112" y2="90"/><line x1="84" y1="86" x2="124" y2="86" stroke-width="5"/><rect x="100" y="72" width="12" height="14" rx="2" fill="#fff"/>'
+    : '<line x1="52" y1="82" x2="40" y2="106"/><line x1="68" y1="82" x2="80" y2="106"/>';
+  return `<svg class="wardfig" viewBox="0 0 140 175" role="img" aria-label="Mr. Ward"><defs><clipPath id="hc"><circle cx="60" cy="48" r="26"/></clipPath></defs>
+  <g stroke="#16213a" stroke-width="4" stroke-linecap="round" fill="none"><line x1="48" y1="118" x2="40" y2="165"/><line x1="72" y1="118" x2="80" y2="165"/><polygon points="60,76 40,122 80,122" fill="#2f6fed"/>${arms}</g>
+  <image href="${ROB_IMG}" x="34" y="22" width="52" height="52" clip-path="url(#hc)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="48" r="26" fill="none" stroke="#16213a" stroke-width="3"/></svg>`;
+}
+function sceneArt(sc){
+  if(sc.id===1) return ward('lift');
+  if(sc.id===3) return ward('tray');
+  if(sc.id===6) return '<span class="murwrap">'+`<img data-murphy="silly" data-cutout alt="Murphy" class="mur sceneimg" onerror="this.style.display='none'">`+'</span><span class="big">\ud83d\uded2</span>';
+  return sc.art;
+}
+
+/* ---------- progress code (versioned: old codes must always keep decoding) ---------- */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function crc8(b){ let c=0; for(const x of b){ c^=x; for(let i=0;i<8;i++) c=(c&0x80)?(((c<<1)^0x07)&255):((c<<1)&255); } return c; }
+const n4 = v=>Math.max(0,Math.min(15,v|0));
+function encodeProgress(st){
+  const by=[0x10|(st.notes?1:0)|(st.ramp?2:0)|(st.chal?4:0), st.name<0?255:st.name];
+  [1,2,3,4].forEach(l=>by.push((n4(st.lv[l][0])<<4)|n4(st.lv[l][1])));
+  by.push((n4(st.arrow)<<4)|n4(st.wfd[0]));
+  by.push(n4(st.wfd[1])<<4);
+  by.push(st.concept&255,(st.concept>>8)&255);
+  by.push(crc8(by));
+  let bits='',out=''; by.forEach(b=>{ bits+=b.toString(2).padStart(8,'0'); });
+  while(bits.length%5) bits+='0';
+  for(let i=0;i<bits.length;i+=5) out+=B32[parseInt(bits.slice(i,i+5),2)];
+  return 'ENG-'+out.match(/.{1,5}/g).join('-');
+}
+function decodeProgress(str){
+  try{
+    let s=String(str).toUpperCase().replace(/[^0-9A-Z]/g,'');
+    if(s.startsWith('ENG')) s=s.slice(3);
+    s=s.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');
+    let bits=''; for(const ch of s){ const i=B32.indexOf(ch); if(i<0) return null; bits+=i.toString(2).padStart(5,'0'); }
+    if(bits.length<8) return null;
+    const ver=parseInt(bits.slice(0,4),2);
+    if(ver!==1) return null;
+    const N=11; if(bits.length<N*8) return null;
+    const by=[]; for(let i=0;i<N;i++) by.push(parseInt(bits.slice(i*8,i*8+8),2));
+    if(crc8(by.slice(0,N-1))!==by[N-1]) return null;
+    const nameIdx=by[1]; if(nameIdx!==255 && nameIdx>=ROSTER.length) return null;
+    const st=fresh();
+    st.notes=by[0]&1?1:0; st.ramp=by[0]&2?1:0; st.chal=by[0]&4?1:0; st.name=nameIdx===255?-1:nameIdx;
+    [1,2,3,4].forEach((l,i)=>{ st.lv[l]=[by[2+i]>>4,by[2+i]&15]; });
+    st.arrow=by[6]>>4; st.wfd=[by[6]&15,by[7]>>4]; st.concept=by[8]|(by[9]<<8);
+    return st;
+  }catch(e){ return null; }
+}
+
+/* ---------- helpers ---------- */
+const doneCount = l=>Math.min(NEEDED,S.lv[l][0]);
+const conceptDone = ()=>{ let c=0; for(let i=0;i<CONCEPT.length;i++) if(S.concept>>i&1) c++; return c; };
+function stars(l){ let s=''; for(let i=0;i<NEEDED;i++) s+= i<doneCount(l)?'\u2b50':'\u25cb'; return s; }
+function parseNum(s){ s=String(s).replace(/[\u2212\u2013]/g,'-').replace(/,/g,'').trim(); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+function near(val,target){ return Math.abs(val-target) <= Math.max(0.011, Math.abs(target)*0.01); }
+function copyText(txt,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>fallbackCopy(txt,msg)); } else fallbackCopy(txt,msg);
+}
+function fallbackCopy(txt,msg){ const t=document.createElement('textarea'); t.value=txt; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); toast(msg); }catch(e){ toast('Select the code and copy it by hand.'); } t.remove(); }
+function nameLabel(){ return S.name>=0?ROSTER[S.name]:''; }
+
+/* ---------- screens ---------- */
+function nameBox(){
+  return `<div class="row namebox"><label for="who"><b>Who is this?</b></label>
+    <select id="who" data-change="who"><option value="-1">Pick your name</option>${ROSTER.map((r,i)=>`<option value="${i}"${S.name===i?' selected':''}>${esc(r)}</option>`).join('')}</select></div>`;
+}
+function homeScreen(){
+  const pr=[1,2,3].reduce((a,l)=>a+doneCount(l),0);
+  const wk=(S.notes?1:0)+(S.arrow>=12?1:0)+(S.ramp?1:0)+(S.wfd[0]>=NEEDED?1:0);
+  return `<section class="hero herorow"><div class="pics"><img class="wardpic" src="${ROB_IMG}" alt="Mr. Ward">${mur('happy','heroimg')}</div><div><h1>What are we doing today?</h1><p class="lede">Pick a section. Your progress saves on this device, and you can copy a code to keep it.</p></div></section>
+  ${nameBox()}
+  <div class="card conceptfirst"><h2>\ud83e\udde0 Concept Check</h2><p>No math. Do you understand how energy changes? Includes the empty roller coaster question.</p><p class="note">${conceptDone()} of ${CONCEPT.length} done</p><div class="row"><button class="btn primary" data-act="go" data-to="concept">Check my thinking</button></div></div>
+  <div class="grid2">
+    <div class="card"><h2>\u26a1 Mechanical Energy Practice</h2><p>Step-by-step problems with KE and PE, from one step up to a real CHALLENGE.</p><p class="note">${pr} of ${NEEDED*3} correct in the first three levels${S.lv[4][0]?' \u00b7 challenge started':''}</p><div class="row"><button class="btn primary" data-act="go" data-to="practice">Start practice</button></div></div>
+    <div class="card"><h2>\ud83d\udcaa Work</h2><p>Notes on what work is (and is not), a game, the Murphy Ramp, and W = F \u00d7 d.</p><p class="note">${wk} of 4 stops done</p><div class="row"><button class="btn primary" data-act="go" data-to="work">Go to Work</button></div></div>
+  </div>
+  <p class="note">Tip: the calculator button is at the top. Use g = 9.8 m/s\u00b2 everywhere on this site.</p>`;
+}
+function practiceScreen(){
+  const card=l=>{
+    const L=LEVELS[l];
+    if(l===4) return `<div class="card chal"><span class="badge-chal">CHALLENGE</span><h2>\ud83d\udd25 ${L.name}</h2><p>${L.blurb}</p><p class="note">${stars(4)}</p><div class="row"><button class="btn primary" data-act="level" data-l="4">${S.chal?'Back to the challenge':'I\u2019m ready'}</button></div></div>`;
+    return `<div class="card lvcard l${l}"><span class="chip">${L.tag}</span><h2>${L.name}</h2><p>${L.blurb}</p><p class="note">${stars(l)}${doneCount(l)>=NEEDED?' Cleared!':''}</p><div class="row"><button class="btn primary" data-act="level" data-l="${l}">Go</button></div></div>`;
+  };
+  const head = MODE==='practice' ? `<section class="hero herorow"><div class="pics"><img class="wardpic" src="${ROB_IMG}" alt="Mr. Ward">${mur('happy','heroimg')}</div><div><h1>Mechanical Energy Practice Problems</h1><p class="lede">Pick a level. Each problem has a <b>Help me set it up</b> button if you get stuck. Get ${NEEDED} right to clear a level.</p></div></section>${nameBox()}` : `<h1 class="h1s">Mechanical Energy Practice</h1>
+  <p class="lede">Pick a level. Each problem has a <b>Help me set it up</b> button if you get stuck. Get ${NEEDED} right to clear a level.</p>`;
+  return `${head}
+  <div class="grid2">${card(1)}${card(2)}${card(3)}${card(4)}</div>
+  ${MODE==='practice'?'':'<div class="row"><button class="btn ghost" data-act="go" data-to="home">Back to home</button></div>'}`;
+}
+function gateScreen(){
+  return `<div class="card chal gate"><span class="badge-chal">CHALLENGE</span><h1 class="h1s">Ready for a challenge?</h1>
+  <p>This level is hard on purpose. You will find <b>all four</b> energies in one problem: KE<sub>i</sub>, PE<sub>i</sub>, KE<sub>f</sub> and PE<sub>f</sub>.</p>
+  <p>If you can do the 3-Step problems, you can do this. The <b>Help me set it up</b> button is still there.</p>
+  <div class="row"><button class="btn primary" data-act="gateyes">Bring it on</button><button class="btn" data-act="go" data-to="practice">Not yet</button></div></div>`;
+}
+function newCur(l){ const q=GEN[l](); return {q, level:l, wrong:0, stage:'answering', setup:false, solve:false, msg:'', marks:[], vals:q.answers.map(()=>'')}; }
+function setupHTML(q){
+  const s=q.setup; let h='<div class="setup"><h3>\ud83e\uddf0 Set it up (don\u2019t solve yet)</h3>';
+  h+=`<p><b>Given:</b> ${s.given.map(esc).join(' &nbsp;\u00b7&nbsp; ')}</p><p><b>Find:</b> ${esc(s.find)}</p><p><b>Formula:</b> <span class="red">${esc(s.formula)}</span></p>`;
+  if(s.table){ h+=`<table class="data et"><tr><th></th><th>KE</th><th>PE</th></tr>${s.table.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table><p class="note">Energy is conserved: KEi + PEi = KEf + PEf (no friction).</p>`; }
+  h+=`<p><b>Plan:</b></p><ol>${s.plan.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>`;
+  return h;
+}
+function qScreen(){
+  const c=ui.cur, q=c.q, l=c.level, isW=(l==='W');
+  const name = isW?'W = F \u00d7 d Practice':LEVELS[l].name;
+  const got = isW?Math.min(NEEDED,S.wfd[0]):doneCount(l);
+  const pct=Math.round(got/NEEDED*100);
+  const dis = c.stage!=='answering';
+  let inputs='';
+  if(q.answers.length===1){
+    inputs=`<div class="numrow"><button class="negbtn" data-act="neg" data-i="0" ${dis?'disabled':''} aria-label="Toggle negative">+/\u2212</button><input id="a0" inputmode="decimal" autocomplete="off" value="${esc(c.vals[0])}" ${dis?'disabled':''} aria-label="Your answer"><span class="unit">${q.answers[0].unit}</span></div>`;
+  } else {
+    inputs=`<table class="data chaltab"><tr><th></th><th>Start</th><th>End</th></tr>`+
+      [['KE',0,2],['PE',1,3]].map(r=>`<tr><th>${r[0]}</th>${[r[1],r[2]].map(i=>`<td><div class="cell ${c.marks[i]===true?'ok':c.marks[i]===false?'no':''}"><span class="lab">${q.answers[i].label}</span><input id="a${i}" inputmode="decimal" autocomplete="off" value="${esc(c.vals[i])}" ${dis?'disabled':''} aria-label="${q.answers[i].label} in joules"><span class="unit">J</span></div></td>`).join('')}</tr>`).join('')+`</table>`;
+  }
+  let fb='';
+  if(c.stage==='right'){ fb=`<div class="fb good"><p><b>\u2705 Correct!</b></p><div class="murrow">${mur('right','fbimg',true)}</div>${(isW?S.wfd[0]:S.lv[l][0])===NEEDED?`<div class="levelmsg">\ud83c\udf89 You cleared ${name}!</div>`:''}</div>`; }
+  else if(c.stage==='shown'){ fb=`<div class="fb show"><p><b>Here is how it works:</b></p><div class="steps"><ol>${q.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div><p class="note">Study the steps, then try a new one.</p></div>`; }
+  else if(c.msg){ fb=`<div class="fb bad"><p>${c.msg}</p><div class="murrow">${mur('wrong','fbimg',true)}</div></div>`; }
+  const nudge = (c.wrong>=2 && !c.setup && c.stage==='answering')?`<div class="nudge">Stuck? Tap <b>Help me set it up</b>. It shows what is given, what to find, and the plan.</div>`:'';
+  const setupBtn = !c.setup && c.stage==='answering' ? `<button class="btn" data-act="setup">\ud83e\uddf0 Help me set it up</button>` : '';
+  const solveBtn = c.setup && c.stage==='answering' ? `<button class="btn" data-act="solve">\ud83d\udcd6 Show me how to solve</button>` : '';
+  const actions = c.stage==='answering'
+    ? `<button class="btn primary" data-act="check">Check</button>${setupBtn}${solveBtn}<button class="btn ghost" data-act="skip">Skip</button>`
+    : `<button class="btn primary" data-act="next">Next problem</button>`;
+  const back = isW?'work':'practice';
+  return `<div class="q card ${q.challenge?'chal':''}">
+    <div class="qhead">${q.challenge?'<span class="badge-chal">CHALLENGE</span>':`<span class="chip">${name}</span>`}<span class="counter">${got} of ${NEEDED} to clear</span></div>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    <div class="stem">${esc(q.stem)}</div>
+    ${q.challenge?'<p class="note">Answer all four in joules (J). KE<sub>i</sub>, PE<sub>i</sub> = start. KE<sub>f</sub>, PE<sub>f</sub> = end.</p>':''}
+    ${inputs}
+    ${nudge}
+    ${c.setup?setupHTML(q):''}
+    ${fb}
+    <div class="row actions">${actions}</div>
+  </div>
+  <div class="row"><button class="linkbtn" data-act="go" data-to="${back}">\u2190 Back to ${isW?'Work':'levels'}</button></div>`;
+}
+function workScreen(){
+  const stop=(n,t,d,ok,to)=>`<div class="card stop ${ok?'done':''}"><span class="num">${n}</span><div class="sbody"><h2>${t} ${ok?'\u2705':''}</h2><p>${d}</p></div><button class="btn primary" data-act="go" data-to="${to}">${ok?'Open again':'Open'}</button></div>`;
+  return `<div class="herorow"><div class="pics"><img class="wardpic" src="${ROB_IMG}" alt="Mr. Ward">${mur('curious','heroimg')}</div><div><h1 class="h1s">Work</h1><p class="lede">Four stops. Do them in order.</p></div></div>
+  ${stop(1,'Notes: What work IS and what it is NOT','Fill in the key words as you go.',S.notes,'notes')}
+  ${stop(2,'Game: Which Way Is the Work?','Pick the arrow for the force doing the work, or NO WORK DONE.',S.arrow>=12,'arrow')}
+  ${stop(3,'The Murphy Ramp','Use the ramp applet and fill in your worksheet.',S.ramp,'ramp')}
+  ${stop(4,'Practice: W = F \u00d7 d','Short problems. Watch for the NO WORK tricks.',S.wfd[0]>=NEEDED,'wfd')}
+  <div class="row"><button class="btn ghost" data-act="go" data-to="home">Back to home</button></div>`;
+}
+function notesScreen(){
+  const fill = t=>esc(t).replace(/\[\[(.+?)\]\]/g,(m,a)=>`<button class="blank" data-act="blank" data-v="${a}">________</button>`);
+  return `<h1 class="h1s">Notes: What is work?</h1><p class="note">Tap a blank to reveal the word. <span class="red">Red = copy it down.</span></p>
+  <div class="row"><button class="btn" data-act="showall">Show all words</button></div>
+  ${NOTES.map(sec=>`<div class="card notesec"><h2>${esc(sec.h)}</h2><ul>${sec.items.map(it=>`<li class="${it.red?'red':''}">${fill(it.t)}</li>`).join('')}</ul></div>`).join('')}
+  <div class="row"><button class="btn primary" data-act="notesdone">I finished my notes</button><button class="btn ghost" data-act="go" data-to="work">Back to Work</button></div>`;
+}
+/* ----- arrow game ----- */
+const ARR={up:'\u2b06\ufe0f',down:'\u2b07\ufe0f',left:'\u2b05\ufe0f',right:'\u27a1\ufe0f'};
+const MOTXT={up:'Motion: UP \u2b06\ufe0f',down:'Motion: DOWN \u2b07\ufe0f',left:'Motion: LEFT \u2b05\ufe0f',right:'Motion: RIGHT \u27a1\ufe0f',none:'Motion: none (it is not moving)'};
+function startArrow(){
+  const main=shuffle(SCENES.filter(s=>!s.bonus)), bonus=SCENES.filter(s=>s.bonus);
+  ui.arrow={order:main.concat(bonus), i:0, correct:0, picked:null, streak:0, best:0, done:false};
+}
+function arrowScreen(){
+  const a=ui.arrow;
+  if(a.done){
+    const mainRight=Math.min(12,a.mainCorrect||0);
+    return `<div class="card center"><h1 class="h1s">Round over!</h1>${mur(mainRight>=10?'proud':'curious','bigimg')}
+    <p class="lede">Main round: <b>${a.mainCorrect}</b> of 12. Bonus: <b>${a.bonusCorrect}</b> of 3.</p>
+    <div class="row center"><button class="btn primary" data-act="arrowagain">Play again</button><button class="btn" data-act="go" data-to="work">Back to Work</button></div></div>`;
+  }
+  const sc=a.order[a.i], isB=!!sc.bonus, shown=a.picked!==null;
+  const btn=(k,label)=>{ let cls='abtn'; if(shown){ if(k===sc.ans) cls+=' right'; else if(k===a.picked) cls+=' wrong'; } return `<button class="${cls}" data-act="pick" data-k="${k}" ${shown?'disabled':''}>${label}</button>`; };
+  const ok = a.picked===sc.ans;
+  return `<div class="q card ${isB?'bonus':''}">
+    <div class="qhead"><span class="chip">${isB?'BONUS (negative work)':'Scene '+(a.i+1)+' of 12'}</span><span class="counter">\ud83d\udd25 streak ${a.streak}</span></div>
+    <div class="scene"><div class="art">${sceneArt(sc)}</div><div class="motion">${MOTXT[sc.motion]}</div></div>
+    <div class="stem">${esc(sc.text)}</div>
+    <p class="note">Which arrow shows the <b>force that does the work</b>? Or is it NO WORK DONE?</p>
+    <div class="arrowpad">
+      <span></span>${btn('up','\u2b06\ufe0f')}<span></span>
+      ${btn('left','\u2b05\ufe0f')}${btn('none','NO WORK<br>DONE')}${btn('right','\u27a1\ufe0f')}
+      <span></span>${btn('down','\u2b07\ufe0f')}<span></span>
+    </div>
+    ${shown?`<div class="fb ${ok?'good':'bad'}"><p><b>${ok?'\u2705 Yes!':'\u274c Not quite.'}</b> ${esc(sc.why)}</p></div><div class="row actions"><button class="btn primary" data-act="arrownext">${a.i===a.order.length-1?'Finish':'Next scene'}</button></div>`:''}
+  </div><div class="row"><button class="linkbtn" data-act="go" data-to="work">\u2190 Back to Work</button></div>`;
+}
+function rampScreen(){
+  return `<h1 class="h1s">The Murphy Ramp</h1><p class="lede">Use the ramp, then fill in your worksheet.</p>
+  <div class="card rampcard"><iframe class="ramp" src="ramp/intro.html" title="Murphy Ramp applet"></iframe></div>
+  <div class="row"><a class="btn" href="ramp/intro.html" target="_blank" rel="noopener">Open in a new tab</a><button class="btn primary" data-act="rampdone">I finished the ramp</button><button class="btn ghost" data-act="go" data-to="work">Back to Work</button></div>`;
+}
+/* ----- concept check ----- */
+function startConcept(){ ui.concept={order:shuffle(CONCEPT.filter(c=>c.type==='mc')), i:0, picked:null, free:{shown:false,text:''}, mode:'free', opt:null}; ui.concept.order.unshift(CONCEPT[0]); ui.concept.perm=null; }
+function conceptScreen(){
+  if(!ui.concept) startConcept();
+  const k=ui.concept;
+  if(k.i>=k.order.length){
+    return `<div class="card center"><h1 class="h1s">Concept Check complete</h1>${mur('proud','bigimg')}<p class="lede">You have <b>${conceptDone()}</b> of ${CONCEPT.length} marked done.</p>
+    <div class="row center"><button class="btn primary" data-act="conceptagain">Go again</button><button class="btn" data-act="go" data-to="home">Back to home</button></div></div>`;
+  }
+  const it=k.order[k.i];
+  const head=`<div class="qhead"><span class="chip">Question ${k.i+1} of ${k.order.length}</span><span class="counter">${conceptDone()} of ${CONCEPT.length} done</span></div>`;
+  if(it.type==='free'){
+    return `<div class="q card">${head}<div class="stem">${esc(it.q)}</div>
+    <textarea id="freetext" rows="4" placeholder="Type your answer here..." ${k.free.shown?'disabled':''}>${esc(k.free.text)}</textarea>
+    ${k.free.shown?`<div class="fb show"><p><b>Model answer:</b></p><p>${esc(it.model)}</p><p><b>Did you say:</b> <span class="red">the masses cancel</span> and <span class="red">the speed depends only on the height</span>?</p></div>
+      <div class="row actions"><button class="btn primary" data-act="freeyes">I got the key idea</button><button class="btn" data-act="freeno">Not yet</button></div>`
+    :`<div class="row actions"><button class="btn primary" data-act="freecheck">Check my answer</button><button class="btn ghost" data-act="conceptskip">Skip</button></div>`}
+    </div><div class="row"><button class="linkbtn" data-act="go" data-to="home">\u2190 Back to home</button></div>`;
+  }
+  if(!k.perm){ k.perm=shuffle(it.opts.map((o,i)=>i)); }
+  const shown=k.picked!==null;
+  const opts=k.perm.map((oi,pos)=>{ let cls='opt'; if(shown){ if(oi===it.ans) cls+=' right'; else if(oi===k.picked) cls+=' wrong'; }
+    return `<button class="${cls} conc" data-act="cpick" data-oi="${oi}" ${shown?'disabled':''}><span class="key">${'ABCD'[pos]}</span><span class="optbody">${esc(it.opts[oi])}</span></button>`; }).join('');
+  return `<div class="q card">${head}<div class="stem">${esc(it.q)}</div><div class="opts">${opts}</div>
+  ${shown?`<div class="fb ${k.picked===it.ans?'good':'bad'}"><p><b>${k.picked===it.ans?'\u2705 Yes!':'\u274c Not quite.'}</b> ${esc(it.why[k.picked===it.ans?it.ans:k.picked])}</p>${k.picked!==it.ans?`<p><b>Right answer:</b> ${esc(it.opts[it.ans])}. ${esc(it.why[it.ans])}</p>`:''}</div><div class="row actions"><button class="btn primary" data-act="cnext">Next</button></div>`:`<div class="row actions"><button class="btn ghost" data-act="conceptskip">Skip</button></div>`}
+  </div><div class="row"><button class="linkbtn" data-act="go" data-to="home">\u2190 Back to home</button></div>`;
+}
+/* ----- progress ----- */
+function progressScreen(){
+  const code=encodeProgress(S);
+  return `<h1 class="h1s">My progress</h1>
+  ${nameBox()}
+  <div class="card codebox"><h2>Save my progress</h2><p>Copy this code and keep it (email it to yourself or save a note). It brings your progress back on any device.</p><div class="code" id="codeshow">${code}</div>
+    <div class="row"><button class="btn primary" data-act="copycode">Copy code</button></div></div>
+  <div class="card loadbox"><h2>Load a code</h2><div class="row grow"><input type="text" id="codein" placeholder="ENG-XXXXX-XXXXX-..." autocomplete="off"><button class="btn" data-act="loadcode">Load</button></div><p class="msg" id="codemsg">${esc(ui.codeMsg)}</p></div>
+  <div class="card"><h3>What I have done</h3><ul>
+   <li>1-Step: ${stars(1)}</li><li>2-Step: ${stars(2)}</li><li>3-Step: ${stars(3)}</li><li>Challenge: ${stars(4)}</li>
+   ${MODE==='practice'?'':`<li>Work notes: ${S.notes?'done':'not yet'} \u00b7 Arrow game best: ${S.arrow} \u00b7 Ramp: ${S.ramp?'done':'not yet'} \u00b7 W = F \u00d7 d: ${Math.min(NEEDED,S.wfd[0])} of ${NEEDED}</li>
+   <li>Concept Check: ${conceptDone()} of ${CONCEPT.length}</li>`}</ul></div>
+  <div class="row"><button class="btn ghost" data-act="go" data-to="${START}">${MODE==='practice'?'Back to the levels':'Back to home'}</button></div>`;
+}
+const screens={home:homeScreen,practice:practiceScreen,gate:gateScreen,q:qScreen,work:workScreen,notes:notesScreen,arrow:arrowScreen,ramp:rampScreen,concept:conceptScreen,progress:progressScreen,wfd:qScreen};
+
+/* ---------- actions ---------- */
+function go(to){
+  if(to==='arrow'){ if(!ui.arrow||ui.arrow.done) startArrow(); }
+  if(to==='wfd'){ if(!ui.cur||ui.cur.level!=='W'||ui.cur.stage!=='answering') ui.cur=newCur('W'); ui.screen='q'; render(true); return; }
+  if(to==='concept' && !ui.concept) startConcept();
+  ui.screen=to; render(true);
+}
+function readInputs(){ const c=ui.cur; c.vals=c.q.answers.map((a,i)=>{ const el=document.getElementById('a'+i); return el?el.value:c.vals[i]; }); }
+function record(level,ok){
+  if(level==='W'){ if(ok) S.wfd[0]=n4(S.wfd[0]+1); else S.wfd[1]=n4(S.wfd[1]+1); }
+  else { if(ok) S.lv[level][0]=n4(S.lv[level][0]+1); else S.lv[level][1]=n4(S.lv[level][1]+1); }
+  save();
+}
+function doCheck(){
+  const c=ui.cur, q=c.q; readInputs();
+  const nums=c.vals.map(parseNum);
+  if(nums.some(isNaN)){ c.msg = q.answers.length>1?'Type a number in every box.':'Type a number first.'; render(); return; }
+  const oks=q.answers.map((a,i)=>near(nums[i],a.val));
+  if(oks.every(Boolean)){ c.stage='right'; c.msg=''; c.marks=oks; record(c.level,true); render(); murphyRefresh(); return; }
+  if(c.wrong===0) record(c.level,false);
+  c.wrong++; c.marks=oks;
+  if(q.answers.length===1){
+    const d=(q.diags||[]).find(d=>near(nums[0],d.val));
+    c.msg = d ? `\u274c ${esc(d.msg)}` : '\u274c Not quite. Check your numbers and try again.';
+    if(nums[0]<0 && q.answers[0].val>0) c.msg='\u274c Check the sign. Is your answer supposed to be negative?';
+  } else {
+    const bad=q.answers.map((a,i)=>oks[i]?null:a.label.replace(/<[^>]+>/g,'')).filter(Boolean);
+    c.msg=`\u274c ${oks.filter(Boolean).length} of 4 are right. Check: ${bad.join(', ')}. Remember: KEi + PEi = KEf + PEf.`;
+  }
+  render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return; const act=b.dataset.act;
+  if(act==='go'){ go(b.dataset.to); return; }
+  if(act==='level'){ const l=+b.dataset.l; if(l===4&&!S.chal){ ui.screen='gate'; render(true); return; } ui.cur=newCur(l); ui.screen='q'; render(true); return; }
+  if(act==='gateyes'){ S.chal=1; save(); ui.cur=newCur(4); ui.screen='q'; render(true); return; }
+  if(act==='check'){ doCheck(); return; }
+  if(act==='setup'){ readInputs(); ui.cur.setup=true; render(); return; }
+  if(act==='solve'){ readInputs(); ui.cur.stage='shown'; render(); return; }
+  if(act==='skip'||act==='next'){ const l=ui.cur.level; ui.cur=newCur(l); render(true); return; }
+  if(act==='neg'){ const el=document.getElementById('a'+b.dataset.i); if(el){ el.value=el.value.startsWith('-')?el.value.slice(1):'-'+el.value; el.focus(); } return; }
+  if(act==='blank'){ const open=b.classList.toggle('open'); b.textContent=open?b.dataset.v:'________'; return; }
+  if(act==='showall'){ document.querySelectorAll('.blank').forEach(x=>{ x.classList.add('open'); x.textContent=x.dataset.v; }); return; }
+  if(act==='notesdone'){ S.notes=1; save(); toast('Notes done!'); go('work'); return; }
+  if(act==='rampdone'){ S.ramp=1; save(); toast('Ramp done!'); go('work'); return; }
+  if(act==='pick'){ const a=ui.arrow; if(a.picked!==null) return; a.picked=b.dataset.k; const sc=a.order[a.i]; const ok=a.picked===sc.ans;
+    if(ok){ a.correct++; a.streak++; a.best=Math.max(a.best,a.streak); if(!sc.bonus){ a.mainCorrect=(a.mainCorrect||0)+1; } else a.bonusCorrect=(a.bonusCorrect||0)+1; } else a.streak=0;
+    if(!sc.bonus && (a.mainCorrect||0)>S.arrow){ S.arrow=Math.min(15,a.mainCorrect); save(); }
+    render(); return; }
+  if(act==='arrownext'){ const a=ui.arrow; if(a.i===a.order.length-1){ a.done=true; a.mainCorrect=a.mainCorrect||0; a.bonusCorrect=a.bonusCorrect||0; } else { a.i++; a.picked=null; } render(true); return; }
+  if(act==='arrowagain'){ startArrow(); render(true); return; }
+  if(act==='cpick'){ const k=ui.concept; if(k.picked!==null) return; k.picked=+b.dataset.oi; const it=k.order[k.i]; if(k.picked===it.ans){ S.concept|=(1<<it.id); save(); } render(); return; }
+  if(act==='cnext'||act==='conceptskip'){ const k=ui.concept; k.i++; k.picked=null; k.perm=null; k.free={shown:false,text:''}; render(true); return; }
+  if(act==='freecheck'){ const t=document.getElementById('freetext'); ui.concept.free.text=t?t.value:''; ui.concept.free.shown=true; render(); return; }
+  if(act==='freeyes'){ S.concept|=1; save(); const k=ui.concept; k.i++; k.free={shown:false,text:''}; render(true); return; }
+  if(act==='freeno'){ const k=ui.concept; k.i++; k.free={shown:false,text:''}; render(true); return; }
+  if(act==='conceptagain'){ startConcept(); render(true); return; }
+  if(act==='copycode'){ copyText(encodeProgress(S),'Code copied!'); return; }
+  if(act==='loadcode'){ const v=document.getElementById('codein').value; const st=decodeProgress(v); if(!st){ ui.codeMsg='That code did not work. Check it for typos and try again.'; } else { S=st; save(); ui.codeMsg='Progress loaded!'; toast('Progress loaded!'); } render(); return; }
+});
+document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.change==='who'){ S.name=parseInt(e.target.value,10); save(); } });
+document.addEventListener('keydown',e=>{
+  if(e.target.id&&/^a\d$/.test(e.target.id)&&e.key==='Enter'&&ui.cur&&ui.cur.stage==='answering'){ e.preventDefault(); doCheck(); }
+  if(e.target.id==='codein'&&e.key==='Enter'){ e.preventDefault(); document.querySelector('[data-act="loadcode"]').click(); }
+});
+
+/* ---------- render ---------- */
+function render(scrollTop){
+  const keep=document.getElementById('codein')?document.getElementById('codein').value:'';
+  $app.innerHTML=screens[ui.screen]();
+  const ci=document.getElementById('codein'); if(ci&&keep) ci.value=keep;
+  if(scrollTop) window.scrollTo(0,0);
+  if(ui.screen==='q'){ const n=document.getElementById('a0'); if(n&&!n.disabled) n.focus({preventScroll:true}); }
+  murphyRefresh();
+}
+
+/* ---------- calculator ---------- */
+const calc={cur:'0',prev:null,op:null,fresh:true,expr:''};
+function calcFmt(n){ if(!isFinite(n)) return 'Error'; return String(+n.toFixed(8)); }
+function calcCompute(a,b,op){ return op==='+'?a+b : op==='\u2212'?a-b : op==='\u00d7'?a*b : (b===0?NaN:a/b); }
+function calcPress(k){
+  if(calc.cur==='Error'&&k!=='C'){ return; }
+  if(/^[0-9]$/.test(k)){ if(calc.fresh){ calc.cur=k; calc.fresh=false; } else if(calc.cur.replace(/[-.]/g,'').length<12) calc.cur = calc.cur==='0'?k:calc.cur+k; }
+  else if(k==='.'){ if(calc.fresh){ calc.cur='0.'; calc.fresh=false; } else if(!calc.cur.includes('.')) calc.cur+='.'; }
+  else if(['+','\u2212','\u00d7','\u00f7'].includes(k)){
+    if(calc.op&&!calc.fresh){ calc.cur=calcFmt(calcCompute(calc.prev,parseFloat(calc.cur),calc.op)); }
+    calc.prev=parseFloat(calc.cur); calc.op=k; calc.fresh=true; calc.expr=calc.cur+' '+k;
+  }
+  else if(k==='='){ if(calc.op!=null){ const r=calcCompute(calc.prev,parseFloat(calc.cur),calc.op); calc.expr=calc.prev+' '+calc.op+' '+calc.cur+' ='; calc.cur=calcFmt(r); calc.op=null; calc.prev=null; calc.fresh=true; } }
+  else if(k==='C'){ calc.cur='0'; calc.prev=null; calc.op=null; calc.fresh=true; calc.expr=''; }
+  else if(k==='\u232b'){ if(!calc.fresh&&calc.cur.length>1) calc.cur=calc.cur.slice(0,-1); else { calc.cur='0'; calc.fresh=true; } if(calc.cur==='-') calc.cur='0'; }
+  else if(k==='\u00b1'){ if(calc.cur!=='0'){ calc.cur=calc.cur.startsWith('-')?calc.cur.slice(1):'-'+calc.cur; } }
+  else if(k==='\u221a'){ const r=Math.sqrt(parseFloat(calc.cur)); calc.expr='\u221a'+calc.cur+' ='; calc.cur=isNaN(r)?'Error':calcFmt(r); calc.fresh=true; calc.op=null; }
+  else if(k==='x\u00b2'){ const v=parseFloat(calc.cur); calc.expr=calc.cur+'\u00b2 ='; calc.cur=calcFmt(v*v); calc.fresh=true; calc.op=null; }
+  const d=document.getElementById('calcdisp'), x=document.getElementById('calcexpr');
+  if(d) d.textContent=calc.cur.replace('-','\u2212'); if(x) x.textContent=calc.expr.replace('-','\u2212');
+}
+function renderCalc(){
+  const el=document.getElementById('calc'); el.hidden=!ui.calcOpen; document.body.classList.toggle('calc-open',ui.calcOpen);
+  document.getElementById('calcbtn').setAttribute('aria-expanded',ui.calcOpen);
+  if(ui.calcOpen&&!el.dataset.built){
+    const keys=['C','\u00b1','\u232b','\u00f7','7','8','9','\u00d7','4','5','6','\u2212','1','2','3','+','0','.','=','\u221a','x\u00b2'];
+    el.innerHTML=`<div class="calc-top"><b>Calculator</b><button class="calc-x" id="calcx" aria-label="Close calculator">\u00d7</button></div><div class="calc-expr" id="calcexpr"></div><div class="calc-disp" id="calcdisp" aria-live="polite">0</div><div class="calc-keys">${keys.map(k=>`<button class="ck ${'\u00f7\u00d7\u2212+'.includes(k)?'op':k==='='?'eq':k==='0'?'zero':''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+    el.addEventListener('click',e=>{ const k=e.target.closest('[data-k]'); if(k) calcPress(k.dataset.k); if(e.target.id==='calcx'){ ui.calcOpen=false; renderCalc(); } });
+    el.dataset.built='1';
+  }
+}
+document.getElementById('calcbtn').addEventListener('click',()=>{ ui.calcOpen=!ui.calcOpen; renderCalc(); });
+document.getElementById('progbtn').addEventListener('click',()=>{ ui.screen='progress'; render(true); });
+document.getElementById('brand').addEventListener('click',()=>{ ui.screen=START; render(true); });
+render();
+
+</script>
+</body>
+</html>

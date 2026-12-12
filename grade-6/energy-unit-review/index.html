@@ -1,0 +1,1365 @@
+=<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Energy Study Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFD43B'/%3E%3Cpath d='M18 4 7 18h7l-2 10 11-14h-7z' fill='%2312203F'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#E8F1FB; --grid:#D3E3F5; --paper:#FFFFFF; --ink:#12203F; --muted:#485A7C;
+  --line:#12203F; --shadow:#12203F; --volt:#FFD43B; --on-volt:#12203F;
+  --good:#146C43; --good-bg:#DAF5E5; --bad:#A8231B; --bad-bg:#FCE4E1;
+  --info:#2441C9; --info-bg:#E4EAFF; --focus:#2441C9;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0C1630; --grid:#14234A; --paper:#162550; --ink:#EDF2FF; --muted:#A9B8DA;
+    --line:#5C73AE; --shadow:#050B1C;
+    --good:#79E3AB; --good-bg:#12392B; --bad:#FFA197; --bad-bg:#452020;
+    --info:#A9BDFF; --info-bg:#1E2F66; --focus:#FFD43B;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Avenir Next Rounded","Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:18px; line-height:1.45; -webkit-tap-highlight-color:transparent;
+}
+#app{max-width:760px; margin:0 auto; padding:18px 16px 56px; outline:none}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(36px,9vw,56px); line-height:1.02; letter-spacing:-0.02em; font-weight:900}
+h2{font-size:clamp(24px,5.5vw,32px); line-height:1.15; font-weight:900; letter-spacing:-0.01em}
+.sub{color:var(--muted); margin-top:10px; max-width:34em}
+.mt{margin-top:18px}
+.stack{display:grid; gap:14px}
+.foot{margin-top:22px; color:var(--muted); font-size:15px}
+
+/* ---------- cards and buttons ---------- */
+.card{background:var(--paper); border:3px solid var(--line); border-radius:18px; box-shadow:5px 5px 0 var(--shadow); padding:20px}
+.btn{
+  font:inherit; font-weight:800; color:var(--ink); background:var(--paper);
+  border:3px solid var(--line); border-radius:14px; box-shadow:3px 3px 0 var(--shadow);
+  min-height:56px; padding:12px 20px; cursor:pointer; touch-action:manipulation;
+  -webkit-appearance:none; appearance:none;
+}
+.btn:active:not(:disabled){transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow)}
+.btn:disabled{opacity:.5; cursor:not-allowed; box-shadow:none}
+.btn.primary{background:var(--volt); color:var(--on-volt); border-color:#12203F}
+.btn.big{display:block; width:100%; text-align:left; padding:14px 18px}
+.btn.small{min-height:44px; padding:8px 14px; font-size:16px; box-shadow:2px 2px 0 var(--shadow)}
+.btn.ghost{background:transparent; box-shadow:none}
+.btn .t{display:block; font-size:20px}
+.btn .d{display:block; font-weight:600; font-size:15px; opacity:.85; margin-top:2px}
+button:focus-visible,textarea:focus-visible{outline:4px solid var(--focus); outline-offset:3px}
+
+/* ---------- battery and meters ---------- */
+.hero .charge{margin-top:22px}
+.battery{position:relative; display:flex; gap:6px; padding:8px; margin-right:16px; border:3px solid var(--line); border-radius:12px}
+.battery::after{content:""; position:absolute; right:-17px; top:50%; width:11px; height:24px; transform:translateY(-50%); background:var(--line); border-radius:0 5px 5px 0}
+.cell{flex:1; height:36px; border:2px solid var(--line); border-radius:6px; display:block}
+.cell.part{background:var(--c); opacity:.4; border-color:var(--c)}
+.cell.on{background:var(--c); border-color:var(--c)}
+.chargetxt{margin-top:10px; font-weight:700}
+.meter{display:inline-flex; gap:3px; vertical-align:middle}
+.meter i{display:block; width:18px; height:10px; border:2px solid var(--line); border-radius:3px}
+.meter i.on{background:var(--c); border-color:var(--c)}
+
+/* ---------- quiz screen ---------- */
+.bar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+.barmid{font-weight:800; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums; font-size:22px; background:var(--volt); color:var(--on-volt); border:3px solid #12203F; border-radius:10px; padding:2px 10px}
+.pts,.streak{font-weight:800}
+.chip{display:inline-flex; align-items:center; gap:10px; border:3px solid var(--line); border-radius:999px; padding:4px 14px 4px 10px; font-weight:800; font-size:16px; background:var(--paper)}
+.dot{width:14px; height:14px; border-radius:50%; background:var(--c)}
+.qtext{font-size:clamp(21px,4.6vw,26px); line-height:1.3; font-weight:800; margin:16px 0 14px}
+.pick{color:var(--muted); font-weight:700; font-size:16px; margin:0 0 10px}
+.fig{margin:6px 0 16px; background:var(--paper); border:3px solid var(--line); border-radius:14px; padding:8px}
+.fig svg{display:block; width:100%; height:auto; max-width:520px; margin:0 auto}
+.cap{font-size:15px; color:var(--muted); margin:6px 8px 2px}
+.fs{stroke:var(--ink); fill:none; stroke-width:2}
+.fs.thick{stroke-width:4; stroke-linecap:round}
+.fs.dash{stroke-dasharray:7 6; opacity:.6}
+.fs.dot{stroke-dasharray:2 5; opacity:.7}
+.bobt{fill:#fff; font:800 16px ui-rounded,system-ui,sans-serif}
+.balt{fill:#12203F; font:800 15px ui-rounded,system-ui,sans-serif}
+.bl{fill:var(--ink); font:700 13px ui-rounded,system-ui,sans-serif}
+.bn{fill:var(--ink); font:800 14px ui-rounded,system-ui,sans-serif}
+.bt{fill:var(--ink); font:800 15px ui-rounded,system-ui,sans-serif}
+
+.opts{display:grid; gap:12px}
+.opt{
+  font:inherit; font-weight:700; color:var(--ink); text-align:left; width:100%;
+  display:flex; gap:14px; align-items:flex-start; background:var(--paper);
+  border:3px solid var(--line); border-radius:14px; padding:12px 14px; min-height:60px;
+  cursor:pointer; box-shadow:3px 3px 0 var(--shadow); touch-action:manipulation;
+  -webkit-appearance:none; appearance:none;
+}
+.opt:active:not(:disabled){transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow)}
+.opt .badge{flex:0 0 38px; height:38px; border-radius:10px; border:3px solid var(--line); display:grid; place-items:center; font-weight:900; background:var(--bg)}
+.opt .txt{flex:1; padding-top:4px}
+.opt .tag{display:block; font-size:14px; font-weight:800; margin-top:4px}
+.opt.sel{background:var(--info-bg); border-color:var(--info)}
+.opt.sel .badge{background:var(--info); color:var(--paper); border-color:var(--info)}
+.opt.right{background:var(--good-bg); border-color:var(--good)}
+.opt.right .tag{color:var(--good)}
+.opt.wrong{background:var(--bad-bg); border-color:var(--bad)}
+.opt.wrong .tag{color:var(--bad)}
+.opt.show,.opt.missed{border-style:dashed; border-color:var(--good)}
+.opt.show .tag,.opt.missed .tag{color:var(--good)}
+.opt:disabled{cursor:default; color:var(--ink); box-shadow:none}
+.actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px}
+.hint{border:3px dashed var(--info); background:var(--info-bg); border-radius:14px; padding:12px 14px; margin-top:14px; font-weight:600}
+.fb{border:3px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:18px; background:var(--paper)}
+.fb.good{border-color:var(--good); background:var(--good-bg)}
+.fb.bad{border-color:var(--bad); background:var(--bad-bg)}
+.fb h3{font-size:22px; margin-bottom:6px}
+.fb p{margin:6px 0}
+.next{margin-top:16px}
+
+/* ---------- lists, progress, save ---------- */
+.skill{display:grid; gap:10px}
+.skill .top{display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap}
+.skill h3{font-size:20px; display:flex; align-items:center; gap:10px}
+.skill .lvl{font-weight:800}
+.skill .meta{color:var(--muted); font-size:15px}
+.results{list-style:none; padding:0; display:grid; gap:10px}
+.results li{display:flex; align-items:center; gap:12px; font-weight:700}
+.mark{flex:0 0 34px; height:34px; border-radius:10px; border:3px solid var(--line); display:grid; place-items:center; font-weight:900}
+.mark.good{background:var(--good-bg); border-color:var(--good); color:var(--good)}
+.mark.bad{background:var(--bad-bg); border-color:var(--bad); color:var(--bad)}
+.msg{border:3px solid var(--line); border-radius:12px; padding:10px 14px; font-weight:700; margin-top:14px}
+.msg.good{border-color:var(--good); background:var(--good-bg)}
+.msg.bad{border-color:var(--bad); background:var(--bad-bg)}
+.code{
+  width:100%; display:block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:16px; line-height:1.5;
+  letter-spacing:.04em; word-break:break-all; color:var(--ink); background:var(--bg);
+  border:3px solid var(--line); border-radius:12px; padding:12px; resize:none;
+}
+.steps{padding-left:22px; display:grid; gap:6px; margin:12px 0 16px}
+.score{font-size:clamp(52px,14vw,84px); line-height:1; font-weight:900; letter-spacing:-0.02em}
+.statrow{display:flex; gap:22px; flex-wrap:wrap; margin-top:12px; font-weight:700}
+.sr{position:absolute; left:-9999px}
+
+@media (prefers-reduced-motion: reduce){
+  .btn,.opt{transition:none}
+}
+
+/* ---------- challenge label ---------- */
+.challenge{display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--volt); color:#12203F; border:3px solid #12203F; border-radius:14px; box-shadow:4px 4px 0 var(--shadow); padding:10px 14px; margin:0 0 14px}
+.challenge .tagc{background:#12203F; color:var(--volt); font-weight:900; font-size:22px; letter-spacing:.06em; padding:2px 12px; border-radius:8px}
+.challenge .lvlc{font-weight:700; font-size:16px; flex:1 1 220px}
+</style>
+</head>
+<body>
+<main id="app" tabindex="-1"></main>
+<noscript><p style="padding:24px">This study site needs JavaScript turned on.</p></noscript>
+<script>
+/* Question bank. IMPORTANT: save codes depend on question ORDER.
+   Add new questions at the END of the list. Never reorder or delete.
+   Fields: id, s=skill, q=question, o=options, a=answer index (or array for t:'multi'),
+   h=hint, w=why, x={optionIndex:feedback}, d=1 for quick-check question, f=figure,
+   c=1 hard challenge, c=2 very hard challenge (challenge questions only appear in the Challenge round). */
+const BANK = [
+
+/* ===== Kinetic energy ===== */
+{id:'ke1',s:'ke',q:'A runner is sprinting down the track. Which kind of energy does she have because she is moving?',
+ o:['Kinetic energy','Gravitational potential energy','Chemical potential energy','Elastic potential energy'],a:0,
+ h:'Energy of motion has its own name.',
+ w:'Kinetic energy is the energy of motion. Anything that is moving has it.',
+ x:{1:'Gravitational potential energy depends on height, not on motion.',2:'Her food does store chemical energy, but the energy of her motion is kinetic.',3:'Elastic energy is stored when something is stretched or squished.'}},
+
+{id:'ke2',s:'ke',d:1,q:'Which object has the MOST kinetic energy?',
+ o:['A 5 kg bowling ball rolling slowly (1 m/s)','A 5 kg bowling ball rolling fast (4 m/s)','A 1 kg tennis ball rolling fast (4 m/s)','A 1 kg tennis ball rolling slowly (1 m/s)'],a:1,
+ h:'Kinetic energy depends on two things. Compare both of them.',
+ w:'The bowling ball has more mass than the tennis ball, and 4 m/s is faster than 1 m/s. More mass and more speed means the most kinetic energy.',
+ x:{0:'Same mass as the best answer, but it is moving slower.',2:'Same speed as the best answer, but much less mass.',3:'This one has the least mass and the least speed, so it has the least kinetic energy.'}},
+
+{id:'ke3',s:'ke',q:'What two things does an object’s kinetic energy depend on?',
+ o:['Mass and speed','Mass and height','Speed and temperature','Height and shape'],a:0,
+ h:'Think about why a fast truck is more dangerous than a slow bicycle.',
+ w:'Kinetic energy depends on mass and speed. Increase either one and the kinetic energy goes up.',
+ x:{1:'Mass and height are the two things that change gravitational potential energy.'}},
+
+{id:'ke4',s:'ke',q:'A truck and a small car are driving at the same speed. Which has more kinetic energy, and why?',
+ o:['The truck, because it has more mass','The car, because it is smaller and quicker','They have the same kinetic energy because the speed is the same','Neither, because kinetic energy only depends on height'],a:0,
+ h:'The speeds are equal. What is different?',
+ w:'With the same speed, the object with more mass has more kinetic energy.',
+ x:{1:'The problem says they are going the same speed.',2:'Speed is only one of the two things. Mass matters too.',3:'Height changes potential energy, not kinetic energy.'}},
+
+{id:'ke5',s:'ke',q:'A ball is thrown straight up. For an instant at the very top, it stops moving. What is true about its kinetic energy at that instant?',
+ o:['It is zero','It is at its maximum','It is the same as at the moment it left your hand','It turns into mass'],a:0,
+ h:'Kinetic energy needs motion.',
+ w:'No motion means no kinetic energy. At the very top, all of the ball’s energy is potential energy for that instant.',
+ x:{1:'Kinetic energy is greatest when speed is greatest, which is right after the ball leaves your hand.',2:'At the moment it left your hand the ball was moving fast. At the top it is not moving.',3:'Energy does not turn into mass here.'}},
+
+{id:'ke6',s:'ke',t:'multi',q:'Which of these have kinetic energy right now?',
+ o:['A raindrop falling from a cloud','A book resting on a desk','A fan blade spinning','A parked car'],a:[0,2],
+ h:'Kinetic means moving.',
+ w:'The falling raindrop and the spinning fan blade are moving, so they have kinetic energy. The book and the parked car are not moving.',
+ x:{1:'The book is sitting still.',3:'The car is parked, so it is not moving.'}},
+
+/* ===== Potential energy ===== */
+{id:'pe1',s:'pe',q:'Which type of potential energy is stored in a stretched rubber band?',
+ o:['Elastic potential energy','Gravitational potential energy','Chemical potential energy','Kinetic energy'],a:0,
+ h:'Think stretch and squish.',
+ w:'Stretching or squishing something stores elastic potential energy, like a rubber band, a spring, or a bow.',
+ x:{1:'Gravitational potential energy is about height above the ground.',2:'Chemical potential energy is stored in food, fuel, and batteries.',3:'Kinetic energy is the energy of motion. The band is just stretched.'}},
+
+{id:'pe2',s:'pe',q:'A battery is sitting on a table, not in any device yet. What kind of energy is stored in it?',
+ o:['Chemical potential energy','Elastic potential energy','Gravitational potential energy','Radiant energy'],a:0,
+ h:'Batteries, food, and wood all store this type.',
+ w:'Batteries, food, and fuels store chemical potential energy.',
+ x:{3:'Radiant energy would be light. The battery has not made any yet.',2:'The battery’s energy is not stored because of its height.'}},
+
+{id:'pe3',s:'pe',q:'Which object has the MOST gravitational potential energy?',
+ o:['A 1 kg book, 5 m high','A 4 kg box, 2 m high','A 2 kg box, 3 m high','A 4 kg box, 3 m high'],a:3,
+ h:'Gravitational potential energy goes up with both mass and height.',
+ w:'The 4 kg box at 3 m has a lot of mass and is also high up. It beats the other 4 kg box because it is higher.',
+ x:{0:'It is the highest, but it has very little mass.',1:'Same mass as the best answer, but not as high.',2:'Less mass and less height than the best answer.'}},
+
+{id:'pe4',s:'pe',d:1,q:'What two things change an object’s gravitational potential energy?',
+ o:['Mass and height','Speed and height','Mass and speed','Shape and temperature'],a:0,
+ h:'Think about the shelves Gizmo. What did you change?',
+ w:'Heavier objects and higher objects have more gravitational potential energy.',
+ x:{1:'Speed is part of kinetic energy.',2:'That pair describes kinetic energy.'}},
+
+{id:'pe5',s:'pe',q:'Two divers have the same mass. One stands on a 10 m platform and the other on a 3 m platform. Which statement is true?',
+ o:['The 10 m diver has more gravitational potential energy','The 3 m diver has more gravitational potential energy','They have the same gravitational potential energy','Both have zero potential energy until they jump'],a:0,
+ h:'Same mass. What is different?',
+ w:'With the same mass, the higher diver has more gravitational potential energy. Standing still up high already counts as stored energy.',
+ x:{3:'Standing high up already stores energy. The jump just changes it into kinetic energy.'}},
+
+{id:'pe6',s:'pe',t:'multi',q:'Which of these store CHEMICAL potential energy?',
+ o:['An apple','A charged battery','A compressed spring','A log of firewood','A boulder on a cliff'],a:[0,1,3],
+ h:'Food, fuel, and batteries.',
+ w:'Food, batteries, and fuel store chemical potential energy. The spring is elastic and the boulder is gravitational.',
+ x:{2:'A compressed spring stores elastic potential energy.',4:'A boulder up high stores gravitational potential energy.'}},
+
+{id:'pe7',s:'pe',q:'A bowling ball sits on a shelf. You slide it sideways along the shelf, keeping it at the same height. What happens to its gravitational potential energy?',
+ o:['It stays the same','It increases','It decreases','It changes into kinetic energy'],a:0,
+ h:'Does the height change?',
+ w:'Gravitational potential energy depends on height, not on side-to-side position.',
+ x:{1:'Only moving it higher would increase it.',3:'The ball is not falling, so there is no change to kinetic energy.'}},
+
+/* ===== Pendulums and bouncing ===== */
+{id:'swing1',s:'swing',d:1,f:'pend',q:'A pendulum swings back and forth between V and Z. At which point is it moving the fastest?',
+ o:['V','W','X','Y','Z'],a:2,
+ h:'Where is the pendulum lowest?',
+ w:'At the bottom of the swing, the potential energy has turned into kinetic energy, so the pendulum is moving fastest.',
+ x:{0:'At V the pendulum stops for an instant before swinging back.',4:'At Z the pendulum stops for an instant before swinging back.',1:'It is still speeding up at W.',3:'It is already slowing down at Y.'}},
+
+{id:'swing2',s:'swing',t:'multi',f:'pend',q:'Where does the pendulum have the MOST gravitational potential energy?',
+ o:['V','W','X','Y','Z'],a:[0,4],
+ h:'Potential energy is biggest where the pendulum is highest. There can be more than one spot.',
+ w:'Both ends of the swing are the highest points, so potential energy is greatest at V and at Z.',
+ x:{2:'X is the lowest point, so potential energy is smallest there.',1:'W is partway up, but not the highest.',3:'Y is partway up, but not the highest.'}},
+
+{id:'swing3',s:'swing',f:'pend',q:'At point Z the pendulum stops for an instant before swinging back. What is true about its energy at Z?',
+ o:['All potential energy, no kinetic energy','All kinetic energy, no potential energy','Half potential and half kinetic','It has no energy at all'],a:0,
+ h:'If it is stopped, how much kinetic energy does it have?',
+ w:'Stopped means zero kinetic energy. At the highest point all of the mechanical energy is potential energy.',
+ x:{1:'That describes the bottom of the swing, where it is moving fastest.',3:'It still has potential energy because it is high up.'}},
+
+{id:'swing4',s:'swing',f:'pend',q:'The pendulum swings from Z down to X. Which energy change happens?',
+ o:['Potential energy changes to kinetic energy','Kinetic energy changes to potential energy','Thermal energy changes to sound energy','Nothing changes'],a:0,
+ h:'It is getting lower and faster.',
+ w:'As the pendulum falls, it loses height (less potential energy) and gains speed (more kinetic energy).',
+ x:{1:'That happens when it swings up from X toward the far side.',3:'The total stays the same, but the forms are changing.'}},
+
+{id:'swing5',s:'swing',q:'Another pendulum is released from a HIGHER starting point than the first one. How does its speed at the bottom of the swing compare?',
+ o:['It is faster','It is slower','It is the same','It is zero'],a:0,
+ h:'Higher up means more stored energy.',
+ w:'A higher start means more potential energy. That all becomes kinetic energy at the bottom, so it moves faster.',
+ x:{2:'The same height would give the same speed. This one starts higher.'}},
+
+{id:'swing6',s:'swing',f:'bounce',q:'A ball is dropped from point 1 and bounces. Which of these points has the MOST kinetic energy?',
+ o:['Point 1','Point 2','Point 3','Point 4'],a:2,
+ h:'Look for the point where it has fallen the farthest without having bounced yet.',
+ w:'Point 3 is just before the ball hits the ground. It has fallen the whole way, so almost all of its energy is kinetic.',
+ x:{0:'At point 1 the ball has not started moving yet.',1:'It is still speeding up at point 2.',3:'Point 4 is the top of a bounce, where it is almost stopped.'}},
+
+{id:'swing7',s:'swing',f:'bounce',q:'Look at the same bouncing ball. At which of these points is it moving the SLOWEST?',
+ o:['Point 2','Point 3','Point 4','Point 5'],a:2,
+ h:'Where does the ball stop for an instant?',
+ w:'At the top of a bounce, the ball stops for an instant before falling again. That is the slowest it moves.',
+ x:{0:'The ball is falling and speeding up at point 2.',1:'Point 3 is the fastest point shown.',3:'The ball is already falling and speeding up at point 5.'}},
+
+{id:'swing8',s:'swing',q:'A skater starts at rest at the top of a half-pipe and rolls down to the bottom. Compared with the top, at the bottom she has...',
+ o:['Less potential energy and more kinetic energy','More potential energy and more kinetic energy','Less potential energy and less kinetic energy','More potential energy and less kinetic energy'],a:0,
+ h:'She is lower and moving faster.',
+ w:'Lower means less potential energy. Faster means more kinetic energy. Potential energy turned into kinetic energy.',
+ x:{1:'The total stays the same, so one cannot go up unless the other goes down.',2:'Both cannot go down. The energy changes form, it does not disappear.',3:'That describes going back up the ramp, not rolling down.'}},
+
+/* ===== Mechanical energy ===== */
+{id:'mech1',s:'mech',q:'What is mechanical energy?',
+ o:['The kinetic energy plus the potential energy of an object','Only the energy of moving objects','The energy stored in food and fuel','The heat energy in an object'],a:0,
+ h:'It is a combination of two things.',
+ w:'Mechanical energy is the total of an object’s kinetic energy and potential energy.',
+ x:{1:'That is only kinetic energy.',2:'That is chemical potential energy.',3:'That is thermal energy.'}},
+
+{id:'mech2',s:'mech',f:'bars',q:'These bar graphs show one ball at three different moments. At which moment is the ball highest above the ground?',
+ o:['Moment 1','Moment 2','Moment 3'],a:1,
+ h:'Gravitational potential energy goes up with height. Find the biggest PE bar.',
+ w:'Moment 2 has the tallest PE bar, so the ball is highest then. Notice the Total bar is the same in every graph.',
+ x:{0:'Moment 1 has a small PE bar, so the ball is low.',2:'At Moment 3 the ball is about halfway up.'}},
+
+{id:'mech3',s:'mech',f:'bars',q:'Look at the same three moments. At which moment is the ball moving the fastest?',
+ o:['Moment 1','Moment 2','Moment 3'],a:0,
+ h:'Find the biggest KE bar.',
+ w:'Moment 1 has the tallest KE bar, so the ball is moving fastest then.',
+ x:{1:'Moment 2 has the smallest KE bar. The ball is nearly stopped.',2:'Moment 3 is in the middle. The ball is moving, but not the fastest.'}},
+
+{id:'mech4',s:'mech',f:'barsNum',q:'Ignore friction. What is the total mechanical energy of the ball at Moment 3?',
+ o:['10 units','5 units','0 units','15 units'],a:0,
+ h:'Total mechanical energy is KE plus PE.',
+ w:'5 + 5 = 10 units. Without friction, the total is the same at every moment.',
+ x:{1:'5 is only one of the two bars. Add KE and PE together.',2:'The ball is moving and is above the ground, so it has energy.',3:'Add the two bars, but do not count anything twice.'}},
+
+{id:'mech5',s:'mech',d:1,q:'A cart has 60 J of potential energy and 40 J of kinetic energy. What is its mechanical energy?',
+ o:['100 J','20 J','40 J','60 J'],a:0,
+ h:'Mechanical energy is KE plus PE.',
+ w:'60 J + 40 J = 100 J.',
+ x:{1:'That is the difference. Mechanical energy is the sum.',2:'That is only the kinetic energy.',3:'That is only the potential energy.'}},
+
+{id:'mech6',s:'mech',q:'A coaster has 900 J of potential energy at the top and no kinetic energy. Ignore friction. At a spot where its potential energy is 300 J, how much kinetic energy does it have?',
+ o:['600 J','300 J','900 J','1200 J'],a:0,
+ h:'The total mechanical energy stays the same.',
+ w:'The total stays 900 J. If 300 J is potential, the other 900 − 300 = 600 J must be kinetic.',
+ x:{1:'Only 300 J is potential. The rest of the 900 J has to be kinetic.',2:'The coaster still has 300 J of potential energy, so kinetic cannot be all 900 J.',3:'The total cannot grow. It stays at 900 J.'}},
+
+{id:'mech7',s:'mech',q:'A ball falls toward the ground. Ignore air. What happens to its energy as it falls?',
+ o:['Potential energy goes down and kinetic energy goes up','Potential energy goes up and kinetic energy goes down','Both go up','Both go down'],a:0,
+ h:'It is getting lower and faster.',
+ w:'Falling means less height (less PE) and more speed (more KE). The total stays the same.',
+ x:{1:'That describes a ball moving upward.',2:'Both cannot go up. The total stays the same.',3:'Both cannot go down. The energy does not disappear.'}},
+
+/* ===== Forms of energy ===== */
+{id:'forms1',s:'forms',d:1,q:'Which form of energy comes from electrons moving through a wire?',
+ o:['Electrical energy','Nuclear energy','Sound energy','Thermal energy'],a:0,
+ h:'It is in the name of the thing moving.',
+ w:'Electrical energy is the energy of moving electrons.',
+ x:{1:'Nuclear energy is stored inside the center of atoms.',2:'Sound is a vibration that travels through matter.',3:'Thermal energy is the motion of particles in matter.'}},
+
+{id:'forms2',s:'forms',q:'Visible light, microwaves, and X-rays are all examples of which form of energy?',
+ o:['Radiant energy','Sound energy','Chemical potential energy','Elastic potential energy'],a:0,
+ h:'Think of waves of light.',
+ w:'Radiant energy travels in waves. Light, microwaves, and X-rays are all kinds of radiant energy.',
+ x:{1:'Sound needs matter to travel through. Light and microwaves can cross empty space.'}},
+
+{id:'forms3',s:'forms',q:'Your tablet gets Wi-Fi from a router. Which form of energy carries the Wi-Fi signal?',
+ o:['Radiant energy (radio waves)','Sound energy','Nuclear energy','Gravitational potential energy'],a:0,
+ h:'Wi-Fi is invisible, but it travels as waves.',
+ w:'Wi-Fi uses radio waves. Radio waves are a type of radiant energy, just like light.',
+ x:{1:'You cannot hear Wi-Fi, and sound needs matter to travel through.'}},
+
+{id:'forms4',s:'forms',q:'Fission and fusion release energy that is stored inside atoms. What is this energy called?',
+ o:['Nuclear energy','Thermal energy','Elastic potential energy','Radiant energy'],a:0,
+ h:'It is stored in the nucleus.',
+ w:'Nuclear energy is stored in the nucleus of an atom and released by fission or fusion.',
+ x:{3:'Radiant energy can be released, but it is not what is stored inside the atom.'}},
+
+{id:'forms5',s:'forms',q:'Thermal energy always moves from...',
+ o:['hot objects to cold objects','cold objects to hot objects','big objects to small objects','fast objects to slow objects'],a:0,
+ h:'Think about an ice cube in your hand.',
+ w:'Thermal energy always flows from hot to cold. The ice cube feels cold because your hand is sending thermal energy into it.',
+ x:{1:'Cold does not flow into a hot object. Thermal energy flows out of the hot object.'}},
+
+{id:'forms6',s:'forms',q:'Why does sound travel better through water than through air?',
+ o:['Water particles are closer together, so they pass the vibration along easily','Water is colder than air','Sound is a kind of light, and light moves well through water','Water particles are bigger than air particles'],a:0,
+ h:'Sound is a vibration passed from particle to particle.',
+ w:'Sound moves as particles bump into each other. Closer particles pass the vibration along faster.',
+ x:{2:'Sound is not light. It is a vibration that needs matter to travel through.'}},
+
+{id:'forms7',s:'forms',q:'An ice cube feels cold. Does it have thermal energy?',
+ o:['Yes, its particles are still moving, just slowly','No, cold things have no thermal energy','Only after it starts melting','Only if it is touching something hot'],a:0,
+ h:'Are the particles in ice completely still?',
+ w:'All matter has thermal energy because its particles are always moving. Cold just means less of it.',
+ x:{1:'There is no such thing as “cold energy.” Cold means the particles have less thermal energy.'}},
+
+{id:'forms8',s:'forms',t:'multi',q:'Which of these are forms of energy?',
+ o:['Sound','Light (radiant)','Mass','Electrical'],a:[0,1,3],
+ h:'One of these is “stuff,” not energy.',
+ w:'Sound, light, and electrical energy are forms of energy. Mass is the “stuff” things are made of.',
+ x:{2:'Mass is stuff. Energy is what causes change in stuff.'}},
+
+/* ===== Energy transformations ===== */
+{id:'tr1',s:'transform',d:1,q:'A solar panel turns sunlight into electricity. Which energy transformation is this?',
+ o:['Radiant to electrical','Electrical to radiant','Thermal to chemical potential','Kinetic to sound'],a:0,
+ h:'Sunlight is the starting form.',
+ w:'Sunlight is radiant energy. The panel changes it into electrical energy.',
+ x:{1:'That is backwards. That is what a light bulb does.'}},
+
+{id:'tr2',s:'transform',q:'A hiker eats a granola bar and then walks up a hill. Which chain best describes the energy?',
+ o:['Chemical potential to kinetic to gravitational potential','Kinetic to chemical potential to thermal','Elastic potential to kinetic to sound','Radiant to electrical to sound'],a:0,
+ h:'Food first, then movement, then height.',
+ w:'The food stores chemical energy. Her muscles turn it into motion (kinetic). Climbing stores some as gravitational potential energy.',
+ x:{1:'The chain runs the other way around.'}},
+
+{id:'tr3',s:'transform',t:'multi',q:'A campfire burns wood. Which forms of energy does the fire give off?',
+ o:['Thermal energy (heat)','Radiant energy (light)','Elastic potential energy','Nuclear energy'],a:[0,1],
+ h:'What can you feel and see when you sit by a fire?',
+ w:'Burning turns chemical potential energy into thermal energy (heat) and radiant energy (light).',
+ x:{2:'Nothing is being stretched or squished.',3:'Nuclear energy comes from changes inside atoms. Burning is a chemical change.'}},
+
+{id:'tr4',s:'transform',q:'You press a doorbell and it rings. Which transformation happens?',
+ o:['Electrical to sound','Sound to electrical','Thermal to electrical','Chemical potential to nuclear'],a:0,
+ h:'What goes in, and what comes out?',
+ w:'The doorbell uses electrical energy and changes it into sound energy.',
+ x:{1:'That would be a microphone.'}},
+
+{id:'tr5',s:'transform',q:'You pull back a toy slingshot and let go. What energy change happens as it launches?',
+ o:['Elastic potential to kinetic','Kinetic to elastic potential','Gravitational potential to chemical potential','Thermal to radiant'],a:0,
+ h:'The stretched rubber is storing energy.',
+ w:'The stretched band stores elastic potential energy. When you let go, it changes into kinetic energy.',
+ x:{1:'That is what happens when you pull it back, not when it launches.'}},
+
+{id:'tr6',s:'transform',q:'In our burning-food lab, the food starts with chemical potential energy. Which chain shows how the water got warmer?',
+ o:['Chemical potential to thermal (the flame) to thermal energy in the water','Thermal to chemical potential to kinetic','Radiant to chemical potential to sound','Kinetic to thermal to chemical potential'],a:0,
+ h:'Food burns, the flame is hot, the water heats up.',
+ w:'Burning the food changes chemical potential energy into thermal energy in the flame. The flame passes thermal energy into the water.',
+ x:{3:'That is backwards. The food starts with chemical potential energy.'}},
+
+{id:'tr7',s:'transform',q:'Water stored behind a dam falls through a turbine and spins a generator. Which chain is correct?',
+ o:['Gravitational potential to kinetic to electrical','Electrical to kinetic to gravitational potential','Chemical potential to nuclear to sound','Thermal to elastic potential to radiant'],a:0,
+ h:'High water falls, spins something, makes electricity.',
+ w:'The high water has gravitational potential energy. Falling gives it kinetic energy, and the generator changes that into electrical energy.',
+ x:{1:'This is backwards.'}},
+
+{id:'tr8',s:'transform',q:'A light bulb glows. What is the bulb’s main energy change?',
+ o:['Electrical to radiant (and some thermal)','Radiant to electrical','Chemical potential to sound','Kinetic to nuclear'],a:0,
+ h:'Electricity goes in. What comes out that you can see?',
+ w:'A bulb changes electrical energy into radiant energy (light). It also gives off some thermal energy, which is why bulbs get warm.',
+ x:{1:'That is backwards. That is what a solar panel does.'}},
+
+/* ===== Conservation of energy ===== */
+{id:'cons1',s:'cons',d:1,q:'Which statement best describes the law of conservation of energy?',
+ o:['Energy cannot be created or destroyed, only changed from one form to another','Energy is used up when objects slow down','Energy can be created when machines run','Energy can only change forms one time'],a:0,
+ h:'Think about what always stays the same.',
+ w:'The total amount of energy stays the same. Energy can change form, but it is never created or destroyed.',
+ x:{1:'When objects slow down, their energy changes form. It is not used up.',2:'Machines change energy from one form to another. They do not make new energy.',3:'Energy can change forms as many times as you like.'}},
+
+{id:'cons2',s:'cons',q:'A dead-bounce ball hits the floor and stays there. Where did its energy go?',
+ o:['It changed into thermal and sound energy','It was destroyed when the ball stopped','It stayed inside the ball as kinetic energy','It went back into gravity'],a:0,
+ h:'Energy is never destroyed.',
+ w:'The ball’s kinetic energy changed into thermal energy and sound energy in the ball and the floor.',
+ x:{1:'Energy is never destroyed. It changes form.',2:'The ball stopped moving, so it has no kinetic energy.'}},
+
+{id:'cons3',s:'cons',q:'A bouncy ball dropped from 1.0 m only bounces back up to 0.7 m. What best explains the missing height?',
+ o:['Some mechanical energy changed to thermal and sound energy during the bounce','Some energy was destroyed','The ball gained mass','Gravity got stronger'],a:0,
+ h:'Where could the energy go besides height?',
+ w:'Each bounce changes a little kinetic energy into thermal and sound energy, so there is less left to lift the ball.',
+ x:{1:'Energy is never destroyed.',2:'The ball does not change mass.',3:'Gravity stays the same.'}},
+
+{id:'cons4',s:'cons',q:'An inventor says her machine puts out MORE energy than it takes in. Based on the law of conservation of energy, what should you think?',
+ o:['It is not possible, because energy cannot be created','It is possible if the machine is very large','It is possible if it uses electricity','It is possible, but only on the Moon'],a:0,
+ h:'Can a machine make new energy?',
+ w:'Machines can only change energy from one form to another. They cannot make more energy than they take in.',
+ x:{1:'Size does not matter. Energy is still conserved.',2:'Electricity is a form of energy. It does not make new energy.',3:'Conservation of energy works everywhere.'}},
+
+{id:'cons5',s:'cons',q:'In a closed system, what happens to the total amount of energy over time?',
+ o:['It stays the same','It slowly disappears','It keeps increasing','It doubles every second'],a:0,
+ h:'Conservation means “keeping the same.”',
+ w:'In a closed system, energy changes form but the total stays the same.',
+ x:{1:'Energy changes form, but it does not disappear.',2:'Energy cannot be created.'}},
+
+{id:'cons6',s:'cons',q:'A campfire burns the wood down to a small pile of ash. Where did the energy stored in the wood go?',
+ o:['It changed into thermal and radiant energy that spread out','It was destroyed by the fire','It went back into the ground','It stayed in the ash'],a:0,
+ h:'What does a fire give off?',
+ w:'The chemical potential energy in the wood changed into thermal energy and light, which spread into the air and surroundings.',
+ x:{1:'Energy is never destroyed.',3:'The ash is not storing that energy. It was released.'}},
+
+/* ===== Friction and thermal energy ===== */
+{id:'fric1',s:'fric',d:1,q:'You rub your hands together quickly and they get warm. Which energy change is happening?',
+ o:['Kinetic to thermal','Thermal to kinetic','Chemical potential to nuclear','Radiant to sound'],a:0,
+ h:'Your hands are moving, and then they are warm.',
+ w:'Friction changes kinetic energy (motion) into thermal energy (heat).',
+ x:{1:'That is backwards. Friction does not turn heat into motion.'}},
+
+{id:'fric2',s:'fric',q:'A sled slides across a snowy field and slowly stops. Which statement is true?',
+ o:['Friction changed the sled’s kinetic energy into thermal energy','Friction destroyed the sled’s kinetic energy','The sled ran out of mass','Friction changed the sled’s kinetic energy into gravitational potential energy'],a:0,
+ h:'Energy cannot be destroyed.',
+ w:'Friction turns kinetic energy into thermal energy. The sled and snow get a tiny bit warmer.',
+ x:{1:'Energy is never destroyed. It changed form.',2:'Mass is not what the sled runs out of.',3:'The sled did not go uphill, so its height did not change.'}},
+
+{id:'fric3',s:'fric',q:'You slide the same block across two surfaces. Which surface will make the block and surface get warmer?',
+ o:['Rough sandpaper','Smooth ice','Both the same','Neither, sliding never makes heat'],a:0,
+ h:'More friction means more heat.',
+ w:'Rougher surfaces cause more friction, so more kinetic energy changes into thermal energy.',
+ x:{3:'Sliding always makes at least a little heat from friction.'}},
+
+{id:'fric4',s:'fric',q:'The brake pads on a bike squeeze the wheel to stop it. What energy change happens?',
+ o:['Kinetic energy to thermal energy','Thermal energy to kinetic energy','Elastic potential to chemical potential','Radiant to electrical'],a:0,
+ h:'The bike slows down, and the brakes get warm.',
+ w:'Friction in the brakes changes the bike’s kinetic energy into thermal energy.',
+ x:{1:'That would speed the bike up.'}},
+
+{id:'fric5',s:'fric',t:'multi',q:'Which of these involve friction turning motion into heat?',
+ o:['Rubbing your hands together','Striking a match on the rough strip','A book sliding across a desk and stopping','A lamp turned on'],a:[0,1,2],
+ h:'Look for things rubbing or sliding.',
+ w:'Rubbing, striking, and sliding all create friction that changes kinetic energy into thermal energy.',
+ x:{3:'A lamp changes electrical energy into light and heat, but nothing is rubbing or sliding.'}},
+
+{id:'fric6',s:'fric',q:'A spacecraft returning to Earth gets extremely hot. What causes this?',
+ o:['Friction with the air changes kinetic energy into thermal energy','The spacecraft is closer to the Sun','Gravity creates thermal energy from nothing','The spacecraft burns up its mass'],a:0,
+ h:'It is moving very fast through the air.',
+ w:'The spacecraft moves so fast that friction with the air changes a huge amount of kinetic energy into thermal energy.',
+ x:{2:'Energy is never created from nothing.'}},
+
+{id:'fric7',s:'fric',q:'A toy car rolls across the floor and stops. Which statement is NOT correct?',
+ o:['Some of its kinetic energy changed to thermal energy','Its energy was destroyed','The floor and wheels got slightly warmer','The total amount of energy stayed the same'],a:1,
+ h:'Look for the statement that breaks the law of conservation of energy.',
+ w:'The energy was not destroyed. It changed from kinetic energy into thermal energy, and the total stayed the same.',
+ x:{0:'This statement is correct, so it is not the answer.',2:'This statement is correct, so it is not the answer.',3:'This statement is correct, so it is not the answer.'}},
+
+/* ===== Energy changes in pictures (scenes drawn in ui.js) ===== */
+{id:'pic1',s:'pics',d:1,f:'sc_climb',q:'A wrestler climbs a ladder to grab a belt hanging high above the ring. Which energy change is happening?',
+ o:['Chemical potential to kinetic to gravitational potential','Gravitational potential to kinetic','Elastic potential to kinetic','Kinetic to thermal'],a:0,
+ h:'Where does his climbing energy come from, and what is higher at the end?',
+ w:'His muscles use chemical potential energy from food to move (kinetic). Climbing lifts him higher, so he gains gravitational potential energy.',
+ x:{1:'That is what would happen if he fell. He is going up.',2:'Nothing is stretched or squished in this picture.',3:'Some thermal energy is made as he climbs, but it is not the main change.'}},
+
+{id:'pic2',s:'pics',f:'sc_climb',q:'Where does the wrestler’s energy to climb the ladder come from?',
+ o:['Chemical potential energy from the food he ate','Elastic potential energy in the ladder','Nuclear energy in the mat','Thermal energy in the ropes'],a:0,
+ h:'What does a person use for fuel?',
+ w:'People get energy from food. Muscles change that chemical potential energy into motion.',
+ x:{1:'The ladder is not stretched or squished.',2:'The mat is not releasing nuclear energy.',3:'Thermal energy flows from hot to cold. It is not what powers a climb.'}},
+
+{id:'pic3',s:'pics',f:'sc_leap',q:'A wrestler jumps off the top of the ladder and falls toward the mat. As he falls, which energy change is happening?',
+ o:['Gravitational potential to kinetic','Kinetic to gravitational potential','Chemical potential to elastic potential','Thermal to radiant'],a:0,
+ h:'He is getting lower and faster.',
+ w:'Falling means less height (less gravitational potential energy) and more speed (more kinetic energy).',
+ x:{1:'That would be going up, like climbing the ladder.'}},
+
+{id:'pic4',s:'pics',t:'multi',f:'sc_leap',q:'The wrestler is halfway down in the air. Which of these forms of energy does he have right now?',
+ o:['Kinetic energy','Gravitational potential energy','Elastic potential energy','Radiant energy'],a:[0,1],
+ h:'He is moving and he is up high.',
+ w:'He is moving (kinetic) and still above the mat (gravitational potential). Nothing is stretched, and he is not giving off light.',
+ x:{2:'Nothing is stretched or squished.',3:'Radiant energy is light and similar waves. He is not giving any off.'}},
+
+{id:'pic5',s:'pics',f:'sc_leap',q:'Compared with when he stood at the top of the ladder, how much kinetic energy does the wrestler have just before he hits the mat?',
+ o:['More, because he is moving the fastest','Less, because he is lower','The same as at the top','None, because he is in the air'],a:0,
+ h:'At the top he was standing still.',
+ w:'At the top he was not moving. Just before landing he is falling fast, so his kinetic energy is at its greatest.',
+ x:{1:'Lower means less potential energy, but he is moving much faster.',3:'Being in the air does not matter. He is moving, so he has kinetic energy.'}},
+
+{id:'pic6',s:'pics',t:'multi',f:'sc_slam',q:'The wrestler lands with a loud THUD. Which energy changes happen when he hits the mat?',
+ o:['Kinetic to sound','Kinetic to thermal','Thermal to kinetic','Sound to gravitational potential'],a:[0,1],
+ h:'He stops moving. Where does the motion go? You can hear one of the answers.',
+ w:'His kinetic energy changes into sound energy (the thud) and thermal energy (the mat and his body warm up a tiny bit).',
+ x:{2:'That is backwards. The mat does not start him moving.',3:'Sound does not lift anything into the air.'}},
+
+{id:'pic7',s:'pics',f:'sc_slam',q:'After the THUD, the wrestler lies still on the mat. What happened to the energy he had while falling?',
+ o:['It changed into sound and thermal energy','It was destroyed','It all turned back into gravitational potential energy','It disappeared into the ropes'],a:0,
+ h:'Remember the law of conservation of energy.',
+ w:'Energy is never destroyed. His falling energy changed into sound and thermal energy, which spread out into the room.',
+ x:{1:'Energy is never destroyed. It changes form.',2:'He is lying on the mat, so he did not gain height.'}},
+
+{id:'pic8',s:'pics',f:'sc_slide',q:'A wrestler slides across the mat and slowly comes to a stop. Which energy change is happening?',
+ o:['Kinetic to thermal','Thermal to kinetic','Gravitational potential to kinetic','Chemical potential to nuclear'],a:0,
+ h:'What force slows something that slides?',
+ w:'Friction between his body and the mat changes kinetic energy into thermal energy. The mat and his skin get slightly warmer.',
+ x:{1:'That is backwards. Friction does not make motion from heat.',2:'He is not falling, so height is not changing.'}},
+
+{id:'pic9',s:'pics',f:'sc_ropes',q:'A wrestler runs at the ropes. The ropes stretch back, then spring him toward the center of the ring. Which chain of energy changes happens?',
+ o:['Kinetic to elastic potential to kinetic','Gravitational potential to kinetic to sound','Chemical potential to thermal to radiant','Elastic potential to gravitational potential to kinetic'],a:0,
+ h:'The ropes stretch like a giant rubber band.',
+ w:'His motion stretches the ropes (kinetic to elastic potential). The ropes spring back and push him (elastic potential to kinetic).',
+ x:{3:'He starts out running, not stretched. The ropes get stretched by his motion first.'}},
+
+{id:'pic10',s:'pics',f:'sc_ropes',q:'When the ropes are stretched the most, the wrestler stops for an instant. Which energy is greatest right then?',
+ o:['Elastic potential energy','Kinetic energy','Radiant energy','Nuclear energy'],a:0,
+ h:'Stopped means no motion. What is stretched?',
+ w:'He is stopped, so kinetic energy is zero for that instant. The stretched ropes hold the energy as elastic potential energy.',
+ x:{1:'He is stopped for that instant, so kinetic energy is zero.'}},
+
+{id:'pic11',s:'pics',t:'multi',f:'sc_arena',q:'Look at the arena. Which forms of energy can you find in the picture?',
+ o:['Radiant energy (light from the spotlights)','Sound energy (from the speakers)','Electrical energy (in the cables)','Nuclear energy (in the ring mat)'],a:[0,1,2],
+ h:'Look at the lights, the speaker, and the cables.',
+ w:'The spotlights give off radiant energy, the speaker gives off sound, and the cables carry electrical energy. The mat has no nuclear energy to speak of.',
+ x:{3:'Nuclear energy is stored inside atoms and only released by fission or fusion.'}},
+
+{id:'pic12',s:'pics',f:'sc_arena',q:'The speakers are plugged in and playing music for the crowd. Which energy change makes the sound?',
+ o:['Electrical to sound','Sound to electrical','Radiant to sound','Chemical potential to nuclear'],a:0,
+ h:'What does the speaker plug into?',
+ w:'The speaker takes electrical energy from the cable and changes it into sound energy.',
+ x:{1:'That would be a microphone.'}},
+
+{id:'pic13',s:'pics',f:'sc_arena',q:'The spotlights are plugged in. They shine on the ring and get hot. Which energy change is happening?',
+ o:['Electrical to radiant and thermal','Radiant to electrical','Sound to thermal','Chemical potential to elastic potential'],a:0,
+ h:'One form in, two forms out.',
+ w:'A spotlight changes electrical energy into radiant energy (light) and thermal energy (heat) at the same time.',
+ x:{1:'That is what a solar panel does.'}},
+
+{id:'pic14',s:'pics',f:'sc_bike',q:'A cyclist eats a banana and pedals up a hill. Which energy is INCREASING as she climbs?',
+ o:['Gravitational potential energy','Chemical potential energy in her body','Elastic potential energy','Nuclear energy'],a:0,
+ h:'She is getting higher.',
+ w:'Going up a hill means gaining height, so her gravitational potential energy increases.',
+ x:{1:'Her chemical energy is being used up as she pedals, so it is decreasing.'}},
+
+{id:'pic15',s:'pics',f:'sc_bike',q:'Which energy in the cyclist’s body is being used up as she pedals up the hill?',
+ o:['Chemical potential energy','Gravitational potential energy','Radiant energy','Sound energy'],a:0,
+ h:'Think about the banana.',
+ w:'Her muscles are changing chemical potential energy from food into motion. That store gets smaller as she pedals.',
+ x:{1:'Her gravitational potential energy is going up as she climbs.'}},
+
+{id:'pic16',s:'pics',f:'sc_tramp',q:'In picture A, a girl is at the very top of her trampoline jump and stopped for an instant. Which energy is greatest?',
+ o:['Gravitational potential energy','Kinetic energy','Elastic potential energy','Sound energy'],a:0,
+ h:'She is stopped, and she is as high as she gets.',
+ w:'Stopped means no kinetic energy. She is at her highest, so gravitational potential energy is greatest.',
+ x:{1:'She is stopped for an instant, so kinetic energy is zero.',2:'The trampoline is not stretched in picture A.'}},
+
+{id:'pic17',s:'pics',f:'sc_tramp',q:'In picture B, she is at the very bottom, the trampoline is stretched down, and she is stopped for an instant. Which energy is greatest?',
+ o:['Elastic potential energy','Gravitational potential energy','Kinetic energy','Radiant energy'],a:0,
+ h:'What is stretched?',
+ w:'The stretched trampoline stores elastic potential energy. She is stopped, so there is no kinetic energy for that instant.',
+ x:{1:'She is at her lowest point, so gravitational potential energy is smallest.',2:'She is stopped for an instant, so kinetic energy is zero.'}},
+
+{id:'pic18',s:'pics',f:'sc_tramp',q:'Going from picture A down to picture B, which chain of energy changes happens?',
+ o:['Gravitational potential to kinetic to elastic potential','Elastic potential to kinetic to gravitational potential','Chemical potential to sound to thermal','Kinetic to gravitational potential to elastic potential'],a:0,
+ h:'She falls, then the trampoline stretches.',
+ w:'She falls (gravitational potential to kinetic). Then the trampoline stretches and stores her motion energy (kinetic to elastic potential).',
+ x:{1:'That chain goes from B back up to A.'}},
+
+/* ===== CHALLENGE questions (c:1 hard, c:2 very hard). Only used in Challenge round. ===== */
+{id:'c1',s:'pe',c:1,q:'Use g = 10 m/s². A 2 kg ball is lifted 5 m above the floor. How much gravitational potential energy does it gain? (PE = mass × g × height)',
+ o:['100 J','10 J','50 J','20 J'],a:0,
+ h:'Multiply all three numbers: mass × g × height.',
+ w:'PE = 2 kg × 10 m/s² × 5 m = 100 J.',
+ x:{1:'You used only some of the numbers. Use all three: 2 × 10 × 5.',2:'That is 10 × 5, which forgets the mass.',3:'That is 2 × 10, which forgets the height.'}},
+
+{id:'c2',s:'mech',c:1,q:'The 2 kg ball from the last question (lifted 5 m, g = 10) is dropped. Ignore air. How much kinetic energy does it have just before it hits the floor?',
+ o:['100 J','200 J','50 J','0 J'],a:0,
+ h:'Where did its potential energy go?',
+ w:'All 100 J of gravitational potential energy changes into kinetic energy, because nothing else takes any away.',
+ x:{1:'Energy cannot double. The ball only had 100 J to start.',2:'Without friction or air, no energy is lost along the way.',3:'Just before landing it is moving fastest, so it has the most kinetic energy.'}},
+
+{id:'c3',s:'ke',c:1,q:'Use KE = ½ × mass × speed². A 4 kg cart is moving at 3 m/s. What is its kinetic energy?',
+ o:['18 J','36 J','12 J','6 J'],a:0,
+ h:'Square the speed first: 3 × 3 = 9.',
+ w:'KE = ½ × 4 × 3² = ½ × 4 × 9 = 18 J.',
+ x:{1:'That is 4 × 9, which forgets the ½.',2:'That is 4 × 3, which forgets to square the speed.',3:'That is ½ × 4 × 3, which forgets to square the speed.'}},
+
+{id:'c4',s:'ke',c:2,q:'The 4 kg cart speeds up from 3 m/s to 6 m/s. How many times bigger does its kinetic energy get?',
+ o:['4 times','2 times','6 times','8 times'],a:0,
+ h:'Speed is squared in the formula. Compare 6² with 3².',
+ w:'At 3 m/s the cart has 18 J. At 6 m/s it has ½ × 4 × 36 = 72 J. 72 ÷ 18 = 4, so doubling the speed makes kinetic energy 4 times bigger.',
+ x:{1:'It would be 2 times if kinetic energy only went up with speed, but the speed is squared.',2:'Try the numbers: compare ½ × 4 × 3² with ½ × 4 × 6².',3:'That is too big. Calculate both kinetic energies and divide.'}},
+
+{id:'c5',s:'mech',c:2,q:'You drop a 1 kg ball from 10 m and a 2 kg ball from 5 m. Ignore air. Which ball has more kinetic energy just before hitting the ground?',
+ o:['They have the same kinetic energy','The 1 kg ball','The 2 kg ball','There is not enough information'],a:0,
+ h:'Find each ball’s starting potential energy with mass × g × height.',
+ w:'1 × g × 10 = 10g and 2 × g × 5 = 10g. They start with the same potential energy, so they end with the same kinetic energy.',
+ x:{1:'It starts higher, but it has half the mass. Multiply to check.',2:'It has more mass, but it starts lower. Multiply to check.',3:'You can solve it. Multiply mass × height for each ball.'}},
+
+{id:'c6',s:'ke',c:1,q:'A heavy bowling ball and a light tennis ball are dropped from the same height. Ignore air. Just before they land, which statement is true?',
+ o:['They move at the same speed, but the bowling ball has more kinetic energy','The bowling ball moves faster and has more kinetic energy','The tennis ball moves faster because it is lighter','They have the same speed and the same kinetic energy'],a:0,
+ h:'Without air, everything falls the same way. Then think about mass and kinetic energy.',
+ w:'Without air resistance, all objects fall at the same speed. The bowling ball has more mass, so it has more kinetic energy at that same speed.',
+ x:{1:'Heavier does not mean faster when you ignore air.',2:'Lighter objects do not fall faster when you ignore air.',3:'The speeds match, but kinetic energy also depends on mass.'}},
+
+{id:'c7',s:'pe',c:1,q:'On the Moon, g is only 1.6 m/s². An astronaut lifts a 2 kg rock 5 m. How much gravitational potential energy does it gain? (PE = mass × g × height)',
+ o:['16 J','100 J','10 J','3.2 J'],a:0,
+ h:'Use 1.6 for g.',
+ w:'PE = 2 × 1.6 × 5 = 16 J. The same lift stores less energy on the Moon because gravity is weaker.',
+ x:{1:'That is the answer on Earth with g = 10. The Moon’s gravity is weaker.',2:'That is only 2 × 5. Do not forget g.',3:'That is 2 × 1.6. Do not forget the height.'}},
+
+{id:'c8',s:'mech',c:2,q:'A coaster car starts at rest at the top of a 40 m hill. Ignore friction. The next hill is 50 m tall. What happens?',
+ o:['The car cannot make it over the 50 m hill','The car makes it over with energy to spare','The car reaches exactly the top of the 50 m hill','It depends on how heavy the car is'],a:0,
+ h:'Can the car ever have more potential energy than it started with?',
+ w:'The car can never rise higher than where it started if no energy is added. A 50 m hill needs more potential energy than the car had at 40 m.',
+ x:{1:'It would need extra energy. Where would that come from?',2:'Reaching 50 m takes more potential energy than it started with.',3:'Heavier or lighter, the car can never rise above its starting height without friction or an outside push.'}},
+
+{id:'c9',s:'swing',c:1,f:'pend',q:'A pendulum is released from point Z. Because of friction, on the other side it only swings up to point W (not as high as V). Which statement is true?',
+ o:['Its mechanical energy got smaller, and the missing energy became thermal energy','Its total energy got smaller because energy was destroyed','Its mechanical energy stayed the same because it is still moving','It gained energy from the air'],a:0,
+ h:'Compare the heights. What does friction do to mechanical energy?',
+ w:'W is lower than V, so the pendulum has less potential energy there. Friction changed some mechanical energy into thermal energy. The total of all forms stayed the same.',
+ x:{1:'Energy is never destroyed. It changed form.',2:'It could not be lower if its mechanical energy stayed the same.',3:'Air takes energy from a pendulum. It does not add any.'}},
+
+{id:'c10',s:'cons',c:1,q:'A real pendulum starts with 100 J of potential energy. After a few swings, its highest point only has 60 J of potential energy. Where did the other 40 J go?',
+ o:['It changed into thermal energy (and a little sound) because of friction','It was destroyed','It went into the pendulum’s mass','It is still potential energy, hidden at the bottom'],a:0,
+ h:'Energy is never destroyed.',
+ w:'Friction at the pivot and air resistance changed 40 J of mechanical energy into thermal energy and a little sound. The 100 J total is still there.',
+ x:{1:'Energy is never destroyed.',2:'The pendulum’s mass does not change.',3:'At the bottom the energy shows up as kinetic energy. None of it is hidden.'}},
+
+{id:'c11',s:'cons',c:1,q:'A ball bounces lower each time. After each bounce, which amount stays exactly the same?',
+ o:['The total of all forms of energy, including thermal and sound','The ball’s mechanical energy','The ball’s kinetic energy','The ball’s potential energy at the top'],a:0,
+ h:'Think about the law of conservation of energy.',
+ w:'The ball’s mechanical energy shrinks because some turns into thermal and sound energy. When you count every form, the total never changes.',
+ x:{1:'Mechanical energy shrinks each bounce. That is why the bounces get lower.',2:'Kinetic energy changes constantly as the ball moves.',3:'The top of each bounce is lower, so this keeps changing.'}},
+
+{id:'c12',s:'cons',c:1,q:'Which of these shows energy being destroyed?',
+ o:['A puck slows down and stops','A candle burns down','A battery runs out','None of them. Energy is never destroyed'],a:3,
+ h:'Check the law of conservation of energy.',
+ w:'In every case the energy changed form. The puck’s became thermal energy, the candle’s became heat and light, and the battery’s became other forms. None was destroyed.',
+ x:{0:'The puck’s kinetic energy changed into thermal energy through friction.',1:'The candle changed chemical energy into thermal and radiant energy.',2:'The battery’s chemical energy changed into electrical and thermal energy.'}},
+
+{id:'c13',s:'forms',c:1,q:'A cup of hot cocoa cools down on a table. Which statement best describes what happens to its thermal energy?',
+ o:['It flows into the cooler air and table, so the cocoa has less and the surroundings have more','It disappears because the cocoa is cooling','Cold flows from the air into the cocoa','It changes into mass in the cup'],a:0,
+ h:'Thermal energy moves from hot to cold.',
+ w:'Thermal energy flows from hot to cold. The cocoa loses some and the surroundings gain it, so the total is conserved.',
+ x:{1:'Energy is never destroyed.',2:'There is no “cold” that flows. Thermal energy flows out of the hot cocoa.',3:'Thermal energy does not turn into mass here.'}},
+
+{id:'c14',s:'transform',c:1,q:'Sunlight hits a solar panel that powers a fan, and the fan blows air. Which chain of energy changes is correct?',
+ o:['Radiant to electrical to kinetic','Electrical to radiant to kinetic','Radiant to kinetic to electrical','Thermal to chemical potential to kinetic'],a:0,
+ h:'Sunlight comes first. Moving air comes last.',
+ w:'The panel changes radiant energy (sunlight) into electrical energy. The fan motor changes electrical energy into kinetic energy (moving air).',
+ x:{1:'The chain starts in the wrong place. The Sun’s light is radiant energy and comes first.',2:'The fan does not make electricity here. The panel does.'}},
+
+{id:'c15',s:'transform',c:2,q:'A coal power plant burns coal to heat water into steam. The steam spins a turbine, which turns a generator. Which chain of energy changes is correct?',
+ o:['Chemical potential to thermal to kinetic to electrical','Thermal to chemical potential to electrical to kinetic','Chemical potential to kinetic to thermal to electrical','Nuclear to thermal to radiant to electrical'],a:0,
+ h:'Follow the story from the coal to the wires.',
+ w:'Burning coal changes chemical potential energy into thermal energy. The hot steam spins the turbine (kinetic), and the generator changes that into electrical energy.',
+ x:{3:'Coal is burned (a chemical change). It is not split like nuclear fuel.',2:'The steam is made by heat first, and then it spins the turbine.',1:'This chain starts in the wrong place. Coal stores chemical potential energy.'}},
+
+{id:'c16',s:'pics',c:2,f:'sc_leap',q:'Wrestler A has a mass of 100 kg and wrestler B has a mass of 50 kg. They each jump from the same ladder height. Ignore air. Just before landing, which statement is true?',
+ o:['They move at the same speed, and A has twice as much kinetic energy','A moves twice as fast, and they have the same kinetic energy','A moves twice as fast and has twice as much kinetic energy','They move at the same speed and have the same kinetic energy'],a:0,
+ h:'Think about the falling ball question. Same height means the same speed. What about mass and kinetic energy?',
+ w:'Same height with no air means the same speed. A has double the mass, so A starts with double the potential energy and ends with double the kinetic energy.',
+ x:{1:'Without air, they fall at the same speed. A has more mass, so A has more kinetic energy.',2:'They fall at the same speed. Heavier objects do not fall faster.',3:'The speeds match, but A has more mass, so A has more kinetic energy.'}},
+
+{id:'c17',s:'pics',c:1,f:'sc_climb',q:'Use g = 10 m/s². A 60 kg wrestler climbs 2 m up the ladder. How much gravitational potential energy does he gain? (PE = mass × g × height)',
+ o:['1,200 J','120 J','600 J','12 J'],a:0,
+ h:'Multiply 60 × 10 × 2.',
+ w:'PE = 60 × 10 × 2 = 1,200 J.',
+ x:{1:'That is 60 × 2. Do not forget g.',2:'That is 60 × 10. Do not forget the height.',3:'That is much too small. Multiply all three numbers.'}},
+
+{id:'c18',s:'pe',c:2,q:'Use g = 10 m/s². A 5 kg box on a shelf has 100 J of gravitational potential energy. How high is the shelf?',
+ o:['2 m','20 m','0.5 m','10 m'],a:0,
+ h:'PE = mass × g × height. Find mass × g first, then divide the energy by it.',
+ w:'mass × g = 5 × 10 = 50. Height = 100 ÷ 50 = 2 m.',
+ x:{1:'That is 100 ÷ 5. You also need to divide by g.',2:'That is 50 ÷ 100, which is upside down. Divide the energy by 50.',3:'A 10 m shelf would give 5 × 10 × 10 = 500 J, which is too much.'}},
+
+{id:'c19',s:'ke',c:2,q:'Use KE = ½ × mass × speed². A 1 kg ball has 32 J of kinetic energy. How fast is it moving?',
+ o:['8 m/s','16 m/s','32 m/s','4 m/s'],a:0,
+ h:'Work backward: ½ × 1 × speed² = 32. What number times itself gives the result?',
+ w:'½ × speed² = 32, so speed² = 64. Since 8 × 8 = 64, the speed is 8 m/s.',
+ x:{1:'16 × 16 = 256, which is much too big.',2:'32 × 32 = 1,024, which is far too big.',3:'4 × 4 = 16, and ½ × 16 = 8 J, which is too small.'}}
+
+];
+/*LOGIC_START*/
+const MASTERED = 75;
+const SKILLS = [
+  {id:'ke',        name:'Kinetic energy',              blurb:'The energy of motion',                          color:'#E8772E'},
+  {id:'pe',        name:'Potential energy',            blurb:'Gravitational, elastic, and chemical',          color:'#2D6BE0'},
+  {id:'swing',     name:'Pendulums and bouncing',      blurb:'Where is kinetic or potential energy biggest?', color:'#7A5BD6'},
+  {id:'mech',      name:'Mechanical energy',           blurb:'Kinetic plus potential, and bar graphs',        color:'#0F8F83'},
+  {id:'forms',     name:'Forms of energy',             blurb:'Thermal, sound, radiant, electrical, nuclear',  color:'#D4A017'},
+  {id:'transform', name:'Energy transformations',      blurb:'How energy changes form',                       color:'#D9467A'},
+  {id:'cons',      name:'Conservation of energy',      blurb:'Energy is never destroyed',                     color:'#3C9B4F'},
+  {id:'fric',      name:'Friction and thermal energy', blurb:'Where did the motion go?',                      color:'#C94B3B'},
+  {id:'pics',      name:'Energy changes in pictures',  blurb:'Spot the energy change in a scene',             color:'#0A95B8'}
+];
+const SKILL = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+BANK.forEach((q, i) => { q.i = i; });
+
+function freshState(){
+  return {diag:false, best:0, mastery:Object.fromEntries(SKILLS.map(s => [s.id, 0])), status:new Array(BANK.length).fill(0)};
+}
+let state = freshState();
+const sess = {asked:0, skillAt:{}, qAt:{}, lastSkill:null, lastQ:null};
+function resetSess(){ sess.asked = 0; sess.skillAt = {}; sess.qAt = {}; sess.lastSkill = null; sess.lastQ = null; }
+
+function shuffle(a){
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+function isRight(q, o){ return q.t === 'multi' ? q.a.includes(o) : o === q.a; }
+function grade(q, sel){
+  if (q.t === 'multi') return sel.length === q.a.length && q.a.every(x => sel.includes(x));
+  return sel.length === 1 && sel[0] === q.a;
+}
+function started(sid){ return BANK.some(q => !q.c && q.s === sid && state.status[q.i] !== 0); }
+function levelLabel(sid){
+  const m = state.mastery[sid];
+  if (!started(sid)) return 'Not started';
+  if (m >= MASTERED) return 'Mastered';
+  if (m >= 50) return 'Getting there';
+  if (m >= 25) return 'Warming up';
+  return 'Needs work';
+}
+function weakest(){
+  let best = SKILLS[0];
+  for (const s of SKILLS){ if (state.mastery[s.id] < state.mastery[best.id]) best = s; }
+  return best;
+}
+function charged(){ return SKILLS.filter(s => state.mastery[s.id] >= MASTERED).length; }
+
+function weightedPick(items, wfn){
+  let tot = 0;
+  const ws = items.map(it => { const w = Math.max(0.01, wfn(it)); tot += w; return w; });
+  let r = Math.random() * tot;
+  for (let i = 0; i < items.length; i++){ r -= ws[i]; if (r <= 0) return items[i]; }
+  return items[items.length - 1];
+}
+
+/* Adaptive picker: weaker skills come up more often, missed questions return after a gap,
+   mastered skills still appear now and then for review. */
+function pickQuestion(focus){
+  const pool = focus ? SKILLS.filter(s => s.id === focus) : SKILLS;
+  const skill = weightedPick(pool, s => {
+    const m = state.mastery[s.id];
+    let w = m >= MASTERED ? 5 + Math.min(20, (sess.asked - (sess.skillAt[s.id] || 0)) * 1.2) : 25 + (100 - m);
+    if (!focus && s.id === sess.lastSkill) w *= 0.3;
+    return w;
+  });
+  const cands = BANK.filter(q => !q.c && q.s === skill.id && q.id !== sess.lastQ);
+  return weightedPick(cands, q => {
+    const st = state.status[q.i];
+    const gap = sess.asked - (sess.qAt[q.id] === undefined ? -99 : sess.qAt[q.id]);
+    let w = st === 0 ? 5 : (st === 2 ? (gap >= 2 ? 7 : 0.4) : 1.5);
+    if (gap < 4) w *= 0.2;
+    return w;
+  });
+}
+
+function applyAnswer(q, correct, usedHint){
+  const before = state.mastery[q.s];
+  let m = before + (correct ? (usedHint ? 12 : 25) : -20);
+  m = Math.max(0, Math.min(100, m));
+  state.mastery[q.s] = m;
+  state.status[q.i] = correct ? 1 : 2;
+  sess.asked++; sess.qAt[q.id] = sess.asked; sess.skillAt[q.s] = sess.asked;
+  sess.lastSkill = q.s; sess.lastQ = q.id;
+  return {before, after:m, mastered:before < MASTERED && m >= MASTERED};
+}
+/* ---------- challenge round: separate from skill meters; earns stars ---------- */
+const CHALLENGE_TOTAL = BANK.filter(q => q.c).length;
+function stars(){ return BANK.filter(q => q.c && state.status[q.i] === 1).length; }
+function pickChallenge(){
+  const cands = BANK.filter(q => q.c && q.id !== sess.lastQ);
+  return weightedPick(cands, q => {
+    const st = state.status[q.i];
+    const gap = sess.asked - (sess.qAt[q.id] === undefined ? -99 : sess.qAt[q.id]);
+    let w = st === 0 ? 5 : (st === 2 ? (gap >= 2 ? 6 : 0.4) : 0.8);
+    if (gap < 4) w *= 0.2;
+    return w;
+  });
+}
+function applyChallenge(q, correct){
+  const had = state.status[q.i] === 1;
+  if (correct) state.status[q.i] = 1; else if (!had) state.status[q.i] = 2;
+  sess.asked++; sess.qAt[q.id] = sess.asked; sess.lastQ = q.id;
+  return {newStar: correct && !had};
+}
+function applyDiag(q, correct){
+  state.mastery[q.s] = correct ? 50 : 10;
+  state.status[q.i] = correct ? 1 : 2;
+}
+
+/* ---------- save codes ---------- */
+const CODE_VER = 'C';
+function b36(n, len){ return Math.max(0, Math.round(n)).toString(36).toUpperCase().padStart(len, '0'); }
+function checksum(str){ let h = 7; for (const ch of str){ h = (h * 31 + ch.charCodeAt(0)) % 1296; } return b36(h, 2); }
+function encodeState(st){
+  const body = CODE_VER + (st.diag ? '1' : '0') + SKILLS.map(s => b36(st.mastery[s.id], 2)).join('') + b36(Math.min(st.best, 46655), 3) + st.status.join('');
+  const full = body + checksum(body);
+  return 'ENERGY-' + full.match(/.{1,5}/g).join('-');
+}
+function decodeState(code){
+  let c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.startsWith('ENERGY')) c = c.slice(6);
+  if (!c.length) return {error:'Paste your code into the box first.'};
+  if (c[0] !== CODE_VER) return {error:'This code does not match this version of the site. Check that you copied the whole code.'};
+  const need = 2 + SKILLS.length * 2 + 3 + BANK.length + 2;
+  if (c.length < need) return {error:'That code is too short. Check that you copied all of it.'};
+  if (c.length > need) return {error:'That code is too long. Check that you only pasted the code.'};
+  const body = c.slice(0, -2);
+  if (checksum(body) !== c.slice(-2)) return {error:'That code has a mistake in it. Check each character and try again.'};
+  const st = freshState();
+  st.diag = c[1] === '1';
+  let p = 2;
+  for (const s of SKILLS){
+    const m = parseInt(c.slice(p, p + 2), 36); p += 2;
+    if (!(m >= 0 && m <= 100)) return {error:'That code has a mistake in it. Check each character and try again.'};
+    st.mastery[s.id] = m;
+  }
+  st.best = parseInt(c.slice(p, p + 3), 36); p += 3;
+  for (let i = 0; i < BANK.length; i++){
+    const d = c[p + i];
+    if (d !== '0' && d !== '1' && d !== '2') return {error:'That code has a mistake in it. Check each character and try again.'};
+    st.status[i] = +d;
+  }
+  return {state:st};
+}
+/*LOGIC_END*/
+/* ===================== UI ===================== */
+const app = document.getElementById('app');
+const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const DIAG = BANK.filter(q => q.d);
+const LETTERS = 'ABCDEFGH';
+
+let screen = 'home', mode = 'practice', focus = null, cur = null;
+let diagI = 0, diagRes = [], msg = '', msgKind = 'good', loadText = '', confirmReset = false;
+let sprint = null;
+
+function fmt(ms){ const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function meter(sid){
+  const lit = Math.min(3, Math.floor(state.mastery[sid] / 25));
+  return `<span class="meter" style="--c:${SKILL[sid].color}" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function msgHTML(){ return msg ? `<div class="msg ${msgKind}" role="status">${esc(msg)}</div>` : ''; }
+
+/* ---------- figures ---------- */
+function figPend(){
+  const cx = 200, cy = 24, L = 170, angs = [-60, -30, 0, 30, 60], labs = ['V', 'W', 'X', 'Y', 'Z'];
+  const pts = angs.map(a => { const r = a * Math.PI / 180; return {x:cx + L * Math.sin(r), y:cy + L * Math.cos(r)}; });
+  let g = `<line class="fs thick" x1="110" y1="${cy}" x2="290" y2="${cy}"/>`;
+  g += `<path class="fs dash" d="M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} A${L} ${L} 0 0 0 ${pts[4].x.toFixed(1)} ${pts[4].y.toFixed(1)}"/>`;
+  pts.forEach((p, i) => { g += `<line class="fs ${i === 2 ? '' : 'dot'}" x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/>`; });
+  pts.forEach((p, i) => { g += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="15" fill="#2441C9" stroke="#12203F" stroke-width="2"/><text class="bobt" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" dy=".35em" text-anchor="middle">${labs[i]}</text>`; });
+  return {svg:`<svg viewBox="0 0 400 226" role="img" aria-label="A pendulum hanging from a bar. Five positions are marked: V at the far left and high, W lower left, X at the very bottom, Y lower right, Z at the far right and high.">${g}</svg>`,
+          cap:'Ignore friction. The pendulum swings back and forth between V and Z.'};
+}
+function figBounce(){
+  const pts = [[40, 30], [77.5, 84.5], [118, 149], [217, 70], [261, 94.5], [352, 112]];
+  let g = `<line class="fs thick" x1="10" y1="176" x2="420" y2="176"/>`;
+  for (let x = 24; x < 420; x += 22) g += `<line class="fs" x1="${x}" y1="176" x2="${x - 10}" y2="188"/>`;
+  g += `<path class="fs dash" d="M40 30 Q70 70 130 168 Q217 -28 305 168 Q352 56 400 168"/>`;
+  pts.forEach((p, i) => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="#E8772E" stroke="#12203F" stroke-width="2"/><text class="balt" x="${p[0]}" y="${p[1]}" dy=".35em" text-anchor="middle">${i + 1}</text>`; });
+  return {svg:`<svg viewBox="0 0 430 194" role="img" aria-label="A bouncing ball path with six numbered points. Point 1 is the high starting point. Points 2 and 3 are on the way down. Point 4 is the top of the first bounce. Point 5 is on the way down again. Point 6 is the top of the second, smaller bounce.">${g}</svg>`,
+          cap:'The ball bounces straight up and down. The picture is spread out sideways so you can see each point. Point 3 is just above the ground.'};
+}
+function figBars(withTotal, nums){
+  const panels = [{t:'Moment 1', ke:8, pe:2}, {t:'Moment 2', ke:2, pe:8}, {t:'Moment 3', ke:5, pe:5}];
+  const base = 150, u = 13;
+  let g = `<line class="fs thick" x1="6" y1="${base}" x2="424" y2="${base}"/>`;
+  panels.forEach((p, i) => {
+    const x0 = 10 + i * 142;
+    const bars = [['KE', p.ke, '#E8772E'], ['PE', p.pe, '#2441C9']];
+    if (withTotal) bars.push(['Total', p.ke + p.pe, '#0F8F83']);
+    const bw = withTotal ? 30 : 34, gap = withTotal ? 8 : 14;
+    bars.forEach((b, j) => {
+      const bx = x0 + 8 + j * (bw + gap), h = b[1] * u;
+      g += `<rect x="${bx}" y="${base - h}" width="${bw}" height="${h}" fill="${b[2]}" stroke="#12203F" stroke-width="2"/>`;
+      if (nums) g += `<text class="bn" x="${bx + bw / 2}" y="${base - h - 6}" text-anchor="middle">${b[1]}</text>`;
+      g += `<text class="bl" x="${bx + bw / 2}" y="${base + 16}" text-anchor="middle">${b[0]}</text>`;
+    });
+    g += `<text class="bt" x="${x0 + 62}" y="190" text-anchor="middle">${p.t}</text>`;
+  });
+  const alt = nums
+    ? 'Three bar graphs of kinetic energy (KE) and potential energy (PE). Moment 1: KE 8, PE 2. Moment 2: KE 2, PE 8. Moment 3: KE 5, PE 5.'
+    : 'Three bar graphs of kinetic energy (KE), potential energy (PE), and total energy. Moment 1 has a tall KE bar and a short PE bar. Moment 2 has a short KE bar and a tall PE bar. Moment 3 has KE and PE bars the same height. The total bar is the same height in all three.';
+  return {svg:`<svg viewBox="0 0 430 200" role="img" aria-label="${alt}">${g}</svg>`, cap:'Each graph is a snapshot of the same ball. Ignore friction and air.'};
+}
+
+/* ---------- picture scenes (original art, no logos) ---------- */
+const K = '#12203F';
+function scBG(dark){ return `<rect width="430" height="240" rx="10" fill="${dark ? '#1B2340' : '#EEF4FC'}"/>`; }
+function scMat(){ return `<rect x="0" y="206" width="430" height="34" fill="#3B6FD4"/><line x1="0" y1="206" x2="430" y2="206" stroke="${K}" stroke-width="3"/>`; }
+function scLine(x1, y1, x2, y2, c, w, extra){ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c || K}" stroke-width="${w || 3}" stroke-linecap="round" ${extra || ''}/>`; }
+function scText(x, y, t, size, fill){ return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fill || K}" font-family="ui-rounded,system-ui,sans-serif">${t}</text>`; }
+function person(x, y, o){
+  o = o || {};
+  const s = o.s || 1, skin = o.skin || '#F2B88B', tr = o.tr || '#E63946';
+  const hip = [x, y];
+  const neck = [x + (o.neck ? o.neck[0] : 0) * s, y + (o.neck ? o.neck[1] : -34) * s];
+  const j = (from, d, def) => { const v = d || def; return [from[0] + v[0] * s, from[1] + v[1] * s]; };
+  const ends = [[hip, neck], [neck, j(neck, o.la, [-18, 18])], [neck, j(neck, o.ra, [18, 18])], [hip, j(hip, o.ll, [-10, 34])], [hip, j(hip, o.rl, [10, 34])]];
+  const head = [neck[0] + (neck[0] - x) * 0.38, neck[1] + (neck[1] - y) * 0.38];
+  let g = '';
+  ends.forEach(e => { g += scLine(e[0][0].toFixed(1), e[0][1].toFixed(1), e[1][0].toFixed(1), e[1][1].toFixed(1), K, 9 * s); });
+  ends.forEach(e => { g += scLine(e[0][0].toFixed(1), e[0][1].toFixed(1), e[1][0].toFixed(1), e[1][1].toFixed(1), skin, 5 * s); });
+  g += `<circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="${10 * s}" fill="${skin}" stroke="${K}" stroke-width="2"/>`;
+  g += `<circle cx="${x}" cy="${y}" r="${7.5 * s}" fill="${tr}" stroke="${K}" stroke-width="2"/>`;
+  return g;
+}
+function lying(x, y, dir, o){
+  o = Object.assign({neck:[-34 * dir, 0], la:[-6 * dir, 18], ra:[-4 * dir, -18], ll:[30 * dir, 8], rl:[32 * dir, -8]}, o || {});
+  return person(x, y, o);
+}
+function ringRopes(x0, x1, ys, c){ return ys.map(y => scLine(x0, y, x1, y, c || '#D1384A', 4)).join(''); }
+function wrap(inner, alt, cap){ return {svg:`<svg viewBox="0 0 430 240" role="img" aria-label="${alt}">${inner}</svg>`, cap}; }
+function arrowRight(x1, x2, y){ return scLine(x1, y, x2, y, K, 4) + `<polygon points="${x2 + 10},${y} ${x2 - 4},${y - 8} ${x2 - 4},${y + 8}" fill="${K}"/>`; }
+
+function scClimb(){
+  let g = scBG() + scMat() + ringRopes(14, 416, [120, 150, 180]);
+  g += `<rect x="8" y="100" width="10" height="106" fill="#8A93A6" stroke="${K}" stroke-width="2"/><rect x="412" y="100" width="10" height="106" fill="#8A93A6" stroke="${K}" stroke-width="2"/>`;
+  const xl = y => 150 + (206 - y) * (40 / 162);
+  g += scLine(150, 206, 190, 44, '#8A93A6', 6) + scLine(200, 206, 240, 44, '#8A93A6', 6);
+  [70, 100, 130, 160, 190].forEach(y => { g += scLine(xl(y).toFixed(1), y, (xl(y) + 50).toFixed(1), y, '#8A93A6', 5); });
+  g += scLine(215, 0, 215, 30, K, 2) + `<rect x="190" y="28" width="50" height="20" rx="4" fill="#F4B400" stroke="${K}" stroke-width="2"/><circle cx="215" cy="38" r="6" fill="#D1384A" stroke="${K}" stroke-width="2"/>`;
+  g += person(214, 114, {neck:[4, -32], la:[-18, -40], ra:[16, -44], ll:[-14, 34], rl:[10, 30]});
+  return wrap(g, 'A wrestler climbing a tall ladder in a wrestling ring, reaching up for a gold belt that hangs from above.', 'A wrestler climbs a ladder toward a belt hanging high above the ring.');
+}
+function scLeap(){
+  let g = scBG() + scMat();
+  const xl = y => 50 + (206 - y) * (32 / 140);
+  g += scLine(50, 206, 82, 66, '#8A93A6', 6) + scLine(98, 206, 130, 66, '#8A93A6', 6);
+  [90, 120, 150, 180].forEach(y => { g += scLine(xl(y).toFixed(1), y, (xl(y) + 48).toFixed(1), y, '#8A93A6', 5); });
+  g += `<path d="M122 58 Q215 -8 322 186" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="7 6" opacity=".6"/>`;
+  g += person(236, 104, {neck:[0, -32], la:[-26, -10], ra:[26, -10], ll:[-16, 32], rl:[16, 32]});
+  g += lying(345, 196, 1, {s:.9, tr:'#2A9D8F'});
+  return wrap(g, 'A wrestler in the air halfway down from the top of a tall ladder, following a dashed curved path toward another wrestler lying on the mat.', 'A wrestler jumps from the top of the ladder. The dashed line shows his path.');
+}
+function scSlam(){
+  let g = scBG() + scMat() + lying(250, 194, 1);
+  for (const d of [-150, -120, -90, -60, -30]){
+    const a = d * Math.PI / 180;
+    g += scLine((250 + 24 * Math.cos(a)).toFixed(1), (196 + 24 * Math.sin(a)).toFixed(1), (250 + 46 * Math.cos(a)).toFixed(1), (196 + 46 * Math.sin(a)).toFixed(1), K, 3);
+  }
+  for (const r of [66, 88, 110]){
+    const a1 = -140 * Math.PI / 180, a2 = -40 * Math.PI / 180;
+    g += `<path d="M${(250 + r * Math.cos(a1)).toFixed(1)} ${(180 + r * Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(250 + r * Math.cos(a2)).toFixed(1)} ${(180 + r * Math.sin(a2)).toFixed(1)}" fill="none" stroke="${K}" stroke-width="3" opacity=".55"/>`;
+  }
+  g += scText(250, 44, 'THUD!', 30, '#C0392B');
+  return wrap(g, 'A wrestler lying flat on the mat just after landing. Short lines burst out from the impact point, curved sound waves spread upward, and the word THUD is above.', 'A wrestler lands flat on the mat.');
+}
+function scSlide(){
+  let g = scBG() + scMat() + lying(220, 196, 1, {s:1});
+  [172, 184, 196].forEach((y, i) => { g += scLine(60 + i * 8, y, 118 + i * 8, y, K, 3, 'opacity=".5"'); });
+  g += arrowRight(300, 380, 150);
+  return wrap(g, 'A wrestler lying on the mat, sliding feet-first to the right. Speed lines trail behind his head and an arrow points to the right.', 'A wrestler slides across the mat. The arrow shows which way he is moving.');
+}
+function scRopes(){
+  let g = scBG() + scMat();
+  g += `<rect x="345" y="84" width="14" height="122" fill="#8A93A6" stroke="${K}" stroke-width="2"/>`;
+  [100, 130, 160].forEach(y => { g += scLine(345, y, 292, y + 16, '#D1384A', 5); });
+  [112, 132, 152].forEach((y, i) => { g += scLine(60 + i * 6, y, 120 + i * 6, y, K, 3, 'opacity=".5"'); });
+  g += person(210, 150, {neck:[16, -30], la:[-16, 16], ra:[22, 6], ll:[-28, 26], rl:[22, 32]});
+  g += arrowRight(150, 215, 40);
+  return wrap(g, 'A wrestler running to the right toward a corner post with three red ropes. Speed lines trail behind him and an arrow points toward the ropes.', 'A wrestler runs toward the ropes. The arrow shows his direction.');
+}
+function scArena(){
+  let g = scBG(true) + scMat() + ringRopes(120, 416, [140, 162, 184]);
+  g += scLine(120, 10, 340, 10, '#9AA5BD', 5);
+  [160, 240, 320].forEach(x => {
+    g += `<polygon points="${x - 8},30 ${x + 8},30 ${x + 40},200 ${x - 40},200" fill="#FFE066" opacity=".28"/><rect x="${x - 14}" y="14" width="28" height="16" rx="3" fill="#9AA5BD" stroke="${K}" stroke-width="2"/>`;
+  });
+  g += person(215, 176, {s:.75}) + person(268, 176, {s:.75, tr:'#2A9D8F'});
+  g += `<rect x="18" y="104" width="62" height="92" rx="6" fill="#2B3354" stroke="#9AA5BD" stroke-width="3"/><circle cx="49" cy="134" r="13" fill="none" stroke="#9AA5BD" stroke-width="3"/><circle cx="49" cy="172" r="18" fill="none" stroke="#9AA5BD" stroke-width="3"/>`;
+  [18, 30, 42].forEach(r => { g += `<path d="M92 ${150 - r} A${r} ${r} 0 0 1 92 ${150 + r}" fill="none" stroke="#E8EEFF" stroke-width="3" opacity=".8"/>`; });
+  g += `<rect x="382" y="96" width="34" height="46" rx="4" fill="#FFD43B" stroke="${K}" stroke-width="2"/><polygon points="402,102 390,124 398,124 394,138 410,115 402,115" fill="${K}"/>`;
+  g += `<path d="M399 142 L399 226 L49 226 L49 196" fill="none" stroke="#9AA5BD" stroke-width="3"/><path d="M399 96 L399 10 L340 10" fill="none" stroke="#9AA5BD" stroke-width="3"/>`;
+  return wrap(g, 'A wrestling arena at night. Three spotlights shine beams down on the ring where two wrestlers stand. A speaker on the left has sound waves coming out. A yellow power box on the right has cables running to the speaker and the lights.', 'An arena with spotlights, a speaker, a power box, and cables.');
+}
+function scBike(){
+  let g = scBG() + `<polygon points="0,205 410,68 430,61 430,240 0,240" fill="#7CB342" stroke="${K}" stroke-width="3"/>`;
+  const R = [194, 121], F = [254, 101], S = [204, 92], H = [246, 82], B = [222, 116];
+  g += `<circle cx="${R[0]}" cy="${R[1]}" r="18" fill="none" stroke="${K}" stroke-width="4"/><circle cx="${F[0]}" cy="${F[1]}" r="18" fill="none" stroke="${K}" stroke-width="4"/>`;
+  [[R, S], [S, B], [R, B], [B, H], [H, F], [S, H]].forEach(p => { g += scLine(p[0][0], p[0][1], p[1][0], p[1][1], '#D1384A', 4); });
+  g += person(206, 86, {tr:'#2D6BE0', neck:[14, -30], la:[26, 22], ra:[26, 22], ll:[14, 30], rl:[18, 30]});
+  g += scText(80, 60, 'Hill', 22);
+  return wrap(g, 'A cyclist riding a bicycle up a grassy hill that slopes upward to the right.', 'A cyclist pedals up a hill.');
+}
+function scTramp(){
+  let g = scBG() + `<rect x="0" y="206" width="430" height="34" fill="#7CB342"/><line x1="0" y1="206" x2="430" y2="206" stroke="${K}" stroke-width="3"/>`;
+  g += scLine(215, 14, 215, 226, K, 2, 'stroke-dasharray="6 6" opacity=".4"');
+  g += scLine(52, 170, 52, 206, '#8A93A6', 5) + scLine(168, 170, 168, 206, '#8A93A6', 5) + scLine(40, 170, 180, 170, K, 5);
+  g += person(110, 58, {neck:[0, -32], la:[-22, -22], ra:[22, -22], ll:[-12, 34], rl:[12, 34]});
+  g += scText(110, 234, 'A', 26);
+  g += scLine(262, 168, 262, 206, '#8A93A6', 5) + scLine(378, 168, 378, 206, '#8A93A6', 5) + `<path d="M250 168 Q320 218 390 168" fill="none" stroke="${K}" stroke-width="5"/>`;
+  g += person(320, 170, {neck:[0, -28], la:[-22, 10], ra:[22, 10], ll:[-18, 18], rl:[18, 18]});
+  g += scText(320, 234, 'B', 26);
+  return wrap(g, 'Two pictures side by side. Picture A: a girl high in the air above a flat trampoline at the top of a jump. Picture B: the same girl crouched at the bottom with the trampoline bed stretched downward.', 'Picture A is the top of the jump. Picture B is the bottom of the jump.');
+}
+const SCENES = {sc_climb:scClimb, sc_leap:scLeap, sc_slam:scSlam, sc_slide:scSlide, sc_ropes:scRopes, sc_arena:scArena, sc_bike:scBike, sc_tramp:scTramp};
+
+function figHTML(q){
+  const f = q.f === 'pend' ? figPend() : q.f === 'bounce' ? figBounce() : q.f === 'bars' ? figBars(true, false) : q.f === 'barsNum' ? figBars(false, true) : (SCENES[q.f] ? SCENES[q.f]() : null);
+  return f ? `<figure class="fig" style="margin-left:0;margin-right:0">${f.svg}<p class="cap">${f.cap}</p></figure>` : '';
+}
+
+/* ---------- screens ---------- */
+function homeHTML(){
+  const n = charged(), w = weakest();
+  const cells = SKILLS.map(s => { const m = state.mastery[s.id]; return `<i class="cell ${m >= MASTERED ? 'on' : (m >= 25 ? 'part' : '')}" style="--c:${s.color}"></i>`; }).join('');
+  const primary = !state.diag
+    ? `<button class="btn primary big" data-act="start-diag"><span class="t">Start the quick check</span><span class="d">${DIAG.length} questions, about 3 minutes. It finds what to practice first.</span></button>`
+    : `<button class="btn primary big" data-act="practice"><span class="t">Keep practicing</span><span class="d">Next up: ${esc(w.name)}</span></button>`;
+  const second = !state.diag
+    ? `<button class="btn big" data-act="practice"><span class="t">Skip to practice</span><span class="d">Jump right in. The site adjusts as you go.</span></button>` : '';
+  return `
+  <section class="card hero">
+    <h1>Energy Study Lab</h1>
+    <p class="sub">Mr. Ward’s 6th grade science, Unit 2. Practice that changes to match what you need.</p>
+    <div class="charge">
+      <div class="battery" role="img" aria-label="${n} of ${SKILLS.length} skills charged">${cells}</div>
+      <p class="chargetxt"><strong>${n} of ${SKILLS.length}</strong> skills charged</p>
+    </div>
+  </section>
+  ${msgHTML()}
+  <div class="stack mt">
+    ${primary}${second}
+    <button class="btn big" data-act="sprint"><span class="t">5-minute sprint</span><span class="d">Race the clock. Streaks earn bonus points.</span></button>
+    <button class="btn big" data-act="challenge"><span class="t">Challenge round</span><span class="d">Harder questions, clearly labeled. Challenge stars: ${stars()} of ${CHALLENGE_TOTAL}.</span></button>
+    <button class="btn big" data-act="progress"><span class="t">My skills</span><span class="d">See what is charged and what needs practice.</span></button>
+    <button class="btn big" data-act="save"><span class="t">Save or load my progress</span><span class="d">Get a code so you can pick up where you left off.</span></button>
+  </div>
+  <p class="foot">Practice only. Nothing here is graded, and nothing is saved unless you copy your code.</p>`;
+}
+
+function challengeBanner(q){
+  return `<div class="challenge" role="note"><span class="tagc">CHALLENGE</span><span class="lvlc">${q.c === 2 ? 'Very hard.' : 'Hard.'} This one is tougher than normal. It is okay to miss it, and it will not hurt your skill meters.</span></div>`;
+}
+
+function quizHTML(){
+  const q = cur.q, s = SKILL[q.s], multi = q.t === 'multi';
+  let mid;
+  if (mode === 'diag') mid = `Quick check: question ${diagI + 1} of ${DIAG.length}`;
+  else if (mode === 'sprint') mid = `<span id="timer" class="timer">${fmt(Math.max(0, sprint.endAt - Date.now()))}</span><span class="pts">Score ${sprint.score}</span>${sprint.streak >= 2 ? `<span class="streak">Streak ${sprint.streak}</span>` : ''}`;
+  else if (mode === 'challenge') mid = `Challenge round: ${stars()} of ${CHALLENGE_TOTAL} stars`;
+  else mid = focus ? `Practice: ${esc(SKILL[focus].name)}` : 'Practice';
+  const chip = `<span class="chip" style="--c:${s.color}"><span class="dot"></span>${esc(s.name)}${mode === 'diag' ? '' : meter(q.s)}</span>`;
+
+  const opts = cur.order.map((orig, i) => {
+    const chosen = cur.sel.includes(orig), right = isRight(q, orig);
+    let cls = 'opt', tag = '';
+    if (!cur.done){ if (chosen) cls += ' sel'; }
+    else if (chosen && right){ cls += ' right'; tag = 'Correct'; }
+    else if (chosen && !right){ cls += ' wrong'; tag = 'Not this one'; }
+    else if (right){ cls += multi ? ' missed' : ' show'; tag = multi ? 'You missed this one' : 'Correct answer'; }
+    return `<button class="${cls}" data-act="opt" data-i="${i}" ${cur.done ? 'disabled' : ''} ${multi ? `aria-pressed="${chosen}"` : ''}>
+      <span class="badge" aria-hidden="true">${chosen && !cur.done && multi ? '✓' : LETTERS[i]}</span>
+      <span class="txt">${esc(q.o[orig])}${tag ? `<span class="tag">${tag}</span>` : ''}</span></button>`;
+  }).join('');
+
+  let actions = '';
+  if (!cur.done){
+    if (multi) actions += `<button class="btn primary" data-act="check" ${cur.sel.length ? '' : 'disabled'}>Check my answer</button>`;
+    if ((mode === 'practice' || mode === 'challenge') && !cur.hint) actions += `<button class="btn" data-act="hint">Show a hint</button>`;
+  }
+  const hint = (cur.hint && !cur.done) ? `<div class="hint"><strong>Hint:</strong> ${esc(q.h)}</div>` : '';
+  const last = mode === 'diag' && diagI === DIAG.length - 1;
+
+  return `
+  <div class="bar"><button class="btn small ghost" data-act="home">Home</button><div class="barmid">${mid}</div></div>
+  ${q.c ? challengeBanner(q) : ''}
+  ${chip}
+  <h2 class="qtext">${esc(q.q)}</h2>
+  ${figHTML(q)}
+  ${multi ? '<p class="pick">Select all that apply.</p>' : ''}
+  <div class="opts">${opts}</div>
+  ${actions ? `<div class="actions">${actions}</div>` : ''}
+  ${hint}
+  ${cur.done ? fbHTML() + `<button class="btn primary big next" data-act="next"><span class="t">${last ? 'See my results' : 'Next question'}</span></button>` : ''}`;
+}
+
+function fbHTML(){
+  const q = cur.q, r = cur.res, multi = q.t === 'multi';
+  const notes = cur.sel.filter(o => !isRight(q, o)).map(o => q.x && q.x[o]).filter(Boolean);
+  const praise = ['Correct!', 'Nice work!', 'Yes, that’s it!', 'You got it!'];
+  const head = r.correct ? praise[Math.floor(Math.random() * praise.length)] : (multi && cur.sel.some(o => isRight(q, o)) ? 'Close, but not quite.' : 'Not quite.');
+  let extra = '';
+  if (mode === 'sprint' && r.correct) extra += `<p><strong>+${r.pts} points</strong></p>`;
+  if (mode === 'practice' && !r.correct) extra += `<p>This one will come back later so you can try it again.</p>`;
+  if (mode === 'challenge') extra += r.correct ? (r.newStar ? '<p><strong>Challenge star earned!</strong></p>' : '') : '<p>That was a CHALLENGE question, so your skill meters did not change. It will come back later.</p>';
+  if (r.mastered) extra += `<p><strong>Skill charged!</strong> You mastered ${esc(SKILL[q.s].name)}.</p>`;
+  return `<div class="fb ${r.correct ? 'good' : 'bad'}" id="fb" role="status">
+    <h3>${head}</h3>
+    ${multi && !r.correct ? '<p>Look at the marks above to see which choices were right.</p>' : ''}
+    ${notes.map(n => `<p>${esc(n)}</p>`).join('')}
+    <p>${esc(q.w)}</p>${extra}</div>`;
+}
+
+function diagDoneHTML(){
+  const bySkill = {};
+  diagRes.forEach(r => { bySkill[r.sid] = r.correct; });
+  const rows = SKILLS.map(s => {
+    const ok = bySkill[s.id];
+    return `<li><span class="mark ${ok ? 'good' : 'bad'}" aria-hidden="true">${ok ? '✓' : '✗'}</span><span>${esc(s.name)}: ${ok ? 'strong start' : 'practice this first'}</span></li>`;
+  }).join('');
+  const needs = SKILLS.filter(s => bySkill[s.id] === false).length;
+  return `
+  <h2>Quick check done</h2>
+  <p class="sub">${needs === 0 ? 'You got every skill right. Practice will mix in harder review.' : `${needs} skill${needs === 1 ? '' : 's'} to work on. Practice will start there.`}</p>
+  <div class="card mt"><ul class="results">${rows}</ul></div>
+  <div class="stack mt">
+    <button class="btn primary big" data-act="practice"><span class="t">Start practicing</span></button>
+    <button class="btn big" data-act="save"><span class="t">Save my progress</span><span class="d">Copy a code so you do not lose this.</span></button>
+    <button class="btn big" data-act="home"><span class="t">Back to home</span></button>
+  </div>`;
+}
+
+function progressHTML(){
+  const cards = SKILLS.map(s => {
+    const total = BANK.filter(q => !q.c && q.s === s.id).length;
+    const tried = BANK.filter(q => !q.c && q.s === s.id && state.status[q.i] !== 0).length;
+    return `<div class="card skill">
+      <div class="top"><h3><span class="dot" style="--c:${s.color}"></span>${esc(s.name)}</h3><span class="lvl">${levelLabel(s.id)} ${meter(s.id)}</span></div>
+      <p class="meta">${esc(s.blurb)}. ${tried} of ${total} questions tried.</p>
+      <div><button class="btn small" data-act="practice" data-skill="${s.id}">Practice this skill</button></div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="bar"><button class="btn small ghost" data-act="home">Home</button></div>
+  <h2>My skills</h2>
+  <p class="sub">A skill is charged when all three cells are filled. Right answers fill cells. Misses bring practice back sooner.</p>
+  <p class="sub">Challenge stars: <strong>${stars()} of ${CHALLENGE_TOTAL}</strong></p>
+  <div class="stack mt">${cards}</div>
+  <div class="stack mt">
+    <button class="btn primary big" data-act="practice"><span class="t">Practice what I need most</span></button>
+  </div>`;
+}
+
+function saveHTML(){
+  const code = encodeState(state);
+  const reset = confirmReset
+    ? `<p class="sub">This clears everything on this page. Your old code will still work if you saved it.</p><div class="actions"><button class="btn" data-act="reset2">Yes, start over</button><button class="btn ghost" data-act="reset-cancel">Cancel</button></div>`
+    : `<button class="btn small" data-act="reset1">Start over</button>`;
+  return `
+  <div class="bar"><button class="btn small ghost" data-act="home">Home</button></div>
+  <h2>Save or load my progress</h2>
+  ${msgHTML()}
+  <div class="card mt">
+    <h3>Your code</h3>
+    <ol class="steps"><li>Tap Copy code.</li><li>Paste it into a note, or email it to yourself.</li><li>Next time, paste it below and tap Load.</li></ol>
+    <textarea id="codebox" class="code" readonly rows="5" aria-label="Your save code">${code}</textarea>
+    <div class="actions"><button class="btn primary" data-act="copy">Copy code</button></div>
+    <p id="flash" class="sub" role="status"></p>
+  </div>
+  <div class="card mt">
+    <h3>Load a code</h3>
+    <textarea id="loadbox" class="code" rows="4" placeholder="Paste your code here" aria-label="Paste a save code here">${esc(loadText)}</textarea>
+    <div class="actions"><button class="btn primary" data-act="load">Load code</button></div>
+  </div>
+  <div class="mt">${reset}</div>`;
+}
+
+function sprintDoneHTML(){
+  const s = sprint;
+  const missed = Object.keys(s.missed).sort((a, b) => s.missed[b] - s.missed[a]).map(id => SKILL[id].name);
+  return `
+  <h2>Time’s up!</h2>
+  <div class="card mt">
+    <p class="score">${s.score}</p>
+    <p class="sub">${s.newBest ? 'New best score!' : `Your best is ${state.best}.`}</p>
+    <div class="statrow"><span>${s.correct} of ${s.total} correct</span><span>Best streak ${s.bestStreak}</span></div>
+    ${missed.length ? `<p class="mt"><strong>Worth another look:</strong> ${missed.map(esc).join(', ')}</p>` : ''}
+  </div>
+  <div class="stack mt">
+    <button class="btn primary big" data-act="sprint"><span class="t">Play again</span></button>
+    <button class="btn big" data-act="practice"><span class="t">Practice</span></button>
+    <button class="btn big" data-act="save"><span class="t">Save my progress</span><span class="d">Your score and skills go in the code.</span></button>
+    <button class="btn big" data-act="home"><span class="t">Back to home</span></button>
+  </div>`;
+}
+
+/* ---------- rendering ---------- */
+function render(opts){
+  opts = opts || {};
+  const fn = {home:homeHTML, quiz:quizHTML, diagdone:diagDoneHTML, progress:progressHTML, save:saveHTML, sprintdone:sprintDoneHTML}[screen];
+  app.innerHTML = fn();
+  if (!opts.keepScroll){ window.scrollTo(0, 0); app.focus({preventScroll:true}); }
+  if (opts.reveal){ const fb = document.getElementById('fb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({block:'nearest', behavior:reduceMotion ? 'auto' : 'smooth'}); }
+}
+
+/* ---------- flow ---------- */
+function loadQ(q){
+  cur = {q, order:shuffle(q.o.map((_, i) => i)), sel:[], hint:false, done:false, res:null};
+  screen = 'quiz'; render();
+}
+function startDiag(){ stopSprint(); mode = 'diag'; focus = null; diagI = 0; diagRes = []; loadQ(DIAG[0]); }
+function nextQ(){
+  if (mode === 'diag'){
+    diagI++;
+    if (diagI >= DIAG.length){ state.diag = true; screen = 'diagdone'; render(); }
+    else loadQ(DIAG[diagI]);
+  } else {
+    loadQ(mode === 'challenge' ? pickChallenge() : pickQuestion(mode === 'practice' ? focus : null));
+  }
+}
+function submit(){
+  const q = cur.q;
+  if (cur.done || !cur.sel.length) return;
+  const correct = grade(q, cur.sel);
+  const res = {correct};
+  if (mode === 'diag'){ applyDiag(q, correct); diagRes.push({sid:q.s, correct}); }
+  else if (mode === 'challenge') Object.assign(res, applyChallenge(q, correct));
+  else {
+    Object.assign(res, applyAnswer(q, correct, cur.hint));
+    if (mode === 'sprint'){
+      sprint.total++;
+      if (correct){ sprint.correct++; sprint.streak++; sprint.bestStreak = Math.max(sprint.bestStreak, sprint.streak); res.pts = 10 + Math.min(sprint.streak, 5) * 2; sprint.score += res.pts; }
+      else { sprint.streak = 0; sprint.missed[q.s] = (sprint.missed[q.s] || 0) + 1; }
+    }
+  }
+  cur.done = true; cur.res = res;
+  render({keepScroll:true, reveal:true});
+}
+
+/* ---------- sprint ---------- */
+function startSprint(){
+  stopSprint(); mode = 'sprint'; focus = null;
+  sprint = {score:0, correct:0, total:0, streak:0, bestStreak:0, endAt:Date.now() + 300000, missed:{}, tid:null, newBest:false};
+  sprint.tid = setInterval(tick, 250);
+  loadQ(pickQuestion(null));
+}
+function tick(){
+  if (!sprint) return;
+  const left = sprint.endAt - Date.now();
+  const el = document.getElementById('timer');
+  if (el) el.textContent = fmt(Math.max(0, left));
+  if (left <= 0) endSprint();
+}
+function stopSprint(){ if (sprint && sprint.tid){ clearInterval(sprint.tid); sprint.tid = null; } }
+function endSprint(){
+  stopSprint();
+  if (sprint.score > state.best){ state.best = sprint.score; sprint.newBest = true; }
+  screen = 'sprintdone'; render();
+}
+
+/* ---------- save and load ---------- */
+function flash(t){ const el = document.getElementById('flash'); if (el) el.textContent = t; }
+async function copyCode(){
+  const ta = document.getElementById('codebox');
+  if (!ta) return;
+  try { await navigator.clipboard.writeText(ta.value); flash('Copied! Paste it somewhere safe.'); }
+  catch (e) {
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, 99999); document.execCommand('copy'); flash('Copied! Paste it somewhere safe.'); }
+    catch (e2) { flash('Press and hold the code, then tap Copy.'); }
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  if (['home', 'progress', 'save', 'start-diag', 'practice', 'sprint', 'challenge'].includes(act)) confirmReset = false;
+  switch (act){
+    case 'home': stopSprint(); msg = ''; screen = 'home'; render(); break;
+    case 'start-diag': msg = ''; startDiag(); break;
+    case 'practice': msg = ''; stopSprint(); mode = 'practice'; focus = el.dataset.skill || null; loadQ(pickQuestion(focus)); break;
+    case 'sprint': msg = ''; startSprint(); break;
+    case 'challenge': msg = ''; stopSprint(); mode = 'challenge'; focus = null; loadQ(pickChallenge()); break;
+    case 'progress': stopSprint(); msg = ''; screen = 'progress'; render(); break;
+    case 'save': stopSprint(); screen = 'save'; render(); break;
+    case 'opt': {
+      if (!cur || cur.done) break;
+      const orig = cur.order[+el.dataset.i];
+      if (cur.q.t === 'multi'){
+        cur.sel = cur.sel.includes(orig) ? cur.sel.filter(x => x !== orig) : cur.sel.concat(orig);
+        render({keepScroll:true});
+      } else { cur.sel = [orig]; submit(); }
+      break;
+    }
+    case 'check': submit(); break;
+    case 'hint': cur.hint = true; render({keepScroll:true}); break;
+    case 'next': nextQ(); break;
+    case 'copy': copyCode(); break;
+    case 'load': {
+      const box = document.getElementById('loadbox');
+      loadText = box ? box.value : '';
+      const r = decodeState(loadText);
+      if (r.error){ msg = r.error; msgKind = 'bad'; }
+      else { state = r.state; resetSess(); loadText = ''; msg = 'Progress loaded. Welcome back!'; msgKind = 'good'; }
+      render({keepScroll:true}); break;
+    }
+    case 'reset1': confirmReset = true; render({keepScroll:true}); break;
+    case 'reset-cancel': confirmReset = false; render({keepScroll:true}); break;
+    case 'reset2': state = freshState(); resetSess(); confirmReset = false; msg = 'Progress cleared.'; msgKind = 'good'; screen = 'home'; render(); break;
+  }
+});
+
+render();
+</script>
+</body>
+</html>

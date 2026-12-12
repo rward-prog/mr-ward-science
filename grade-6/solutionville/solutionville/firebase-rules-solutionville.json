@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "leaderboards": {
+      "SOLUTIONVILLE": {
+        ".read": true,
+        "$id": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['i','s','k','d','a','t']) && newData.child('i').isString() && newData.child('i').val().matches(/^[A-Z]{3}$/) && newData.child('s').isNumber() && newData.child('s').val() > 0 && newData.child('s').val() <= 7.2 && newData.child('k').isNumber() && newData.child('k').val() >= 100400000 && newData.child('d').isNumber() && newData.child('d').val() > 0 && newData.child('d').val() <= 30000000 && newData.child('a').isNumber() && newData.child('a').val() >= 0 && newData.child('a').val() <= 100 && newData.child('t').isNumber()"
+        }
+      }
+    }
+  }
+}

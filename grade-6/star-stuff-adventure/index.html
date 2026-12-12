@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Stuff: The Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --cosmos: #0a0e27;
+  --cosmos-card: #0f1535;
+  --cream: #fdf6e3;
+  --gold: #f4c430;
+  --gold-dim: #c9a020;
+  --nebula-pink: #d946a8;
+  --nebula-cyan: #4ac1e0;
+  --text-muted: #8899bb;
+  --card-border: rgba(244,196,48,0.2);
+  --card-bg: rgba(15,21,53,0.92);
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== BODY & STARFIELD ===== */
+body {
+  background: var(--cosmos);
+  color: var(--cream);
+  font-family: 'Lora', Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Starfield */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 42%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 38% 8%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 52% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 63% 55%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 71% 20%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 82% 70%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 5% 80%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 18% 65%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 75%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 57% 88%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 76% 90%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 93% 82%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 34% 22%, rgba(200,220,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 67% 48%, rgba(200,220,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 12% 95%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 12%, rgba(255,220,150,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 42% 58%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 79% 44%, rgba(255,255,255,0.6) 0%, transparent 100%);
+  animation: twinkle1 4s ease-in-out infinite alternate;
+}
+body::after {
+  background-image:
+    radial-gradient(1px 1px at 15% 28%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 29% 72%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 44% 45%, rgba(200,220,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 18%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 72% 60%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 35%, rgba(255,220,150,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 96% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 8% 48%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 37% 92%, rgba(200,220,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 62%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 78%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 25%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 91% 68%, rgba(255,220,150,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 4% 38%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 5%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 83% 96%, rgba(200,220,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 31% 52%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 69% 38%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 47% 82%, rgba(255,255,255,0.8) 0%, transparent 100%);
+  animation: twinkle2 6s ease-in-out infinite alternate;
+}
+@keyframes twinkle1 {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+@keyframes twinkle2 {
+  0% { opacity: 0.8; }
+  33% { opacity: 0.3; }
+  66% { opacity: 0.9; }
+  100% { opacity: 0.5; }
+}
+
+/* ===== APP CONTAINER ===== */
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+/* ===== FADE TRANSITION ===== */
+.scene {
+  animation: fadeIn 400ms ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== HERO IMAGE ===== */
+.hero-image-wrap {
+  width: 100%;
+  height: 42vh;
+  min-height: 220px;
+  max-height: 400px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.hero-image-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60%;
+  background: linear-gradient(to bottom, transparent, var(--cosmos) 90%);
+}
+
+/* ===== SCENE CARD ===== */
+.scene-card {
+  margin: 0 16px 24px;
+  padding: 28px 32px 36px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+/* ===== SCENE TITLE ===== */
+.scene-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 24px;
+  text-shadow: 0 0 30px rgba(244,196,48,0.4);
+  line-height: 1.2;
+}
+
+/* ===== STORY TEXT ===== */
+.story-text {
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  line-height: 1.8;
+  color: var(--cream);
+  margin-bottom: 16px;
+}
+.story-text strong {
+  color: var(--gold);
+}
+
+/* ===== CHOICES ===== */
+.choices {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.choice-btn {
+  background: transparent;
+  border: 2px solid var(--gold-dim);
+  color: var(--cream);
+  font-family: 'Lora', Georgia, serif;
+  font-size: clamp(0.95rem, 2vw, 1.05rem);
+  padding: 16px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 250ms ease;
+  position: relative;
+  overflow: hidden;
+}
+.choice-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(244,196,48,0.08), transparent);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+.choice-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 20px rgba(244,196,48,0.25), inset 0 0 20px rgba(244,196,48,0.05);
+  transform: translateX(4px);
+}
+.choice-btn:hover::before { opacity: 1; }
+.choice-btn:active { transform: translateX(2px) scale(0.99); }
+.choice-letter {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gold-dim);
+  color: var(--cosmos);
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 28px;
+  margin-right: 12px;
+  flex-shrink: 0;
+  transition: background 250ms ease;
+  vertical-align: middle;
+}
+.choice-btn:hover .choice-letter {
+  background: var(--gold);
+}
+
+/* ===== CONCEPT FOOTER ===== */
+.concept-tag {
+  margin-top: 28px;
+  padding: 10px 16px;
+  background: rgba(74,193,224,0.08);
+  border-left: 3px solid var(--nebula-cyan);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.85rem;
+  color: var(--nebula-cyan);
+  font-style: italic;
+}
+
+/* ===== COUNTER ===== */
+.counter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.counter-bar .badge-count {
+  color: var(--gold);
+}
+.badge-wall-link {
+  background: none;
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.badge-wall-link:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ===== ENDING SCREEN ===== */
+.ending-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--cosmos);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 16px 32px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.btn-primary:hover {
+  background: #ffe066;
+  box-shadow: 0 0 24px rgba(244,196,48,0.5);
+  transform: translateY(-2px);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  padding: 12px 24px;
+  border: 2px solid var(--gold-dim);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.btn-secondary:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 16px rgba(244,196,48,0.2);
+}
+
+.ending-badge-unlocked {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  animation: popIn 500ms cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.ending-badge-unlocked.already-had {
+  animation: none;
+  opacity: 0.6;
+  font-size: 1.8rem;
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.badge-new-label {
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+
+/* ===== SUPERNOVA SHAKE ===== */
+@keyframes shake {
+  0%,100% { transform: translate(0,0) rotate(0deg); }
+  10% { transform: translate(-6px,3px) rotate(-1deg); }
+  20% { transform: translate(8px,-4px) rotate(1.5deg); }
+  30% { transform: translate(-5px,6px) rotate(-0.5deg); }
+  40% { transform: translate(7px,-3px) rotate(1deg); }
+  50% { transform: translate(-8px,2px) rotate(-1.5deg); }
+  60% { transform: translate(5px,5px) rotate(0.5deg); }
+  70% { transform: translate(-7px,-2px) rotate(-1deg); }
+  80% { transform: translate(6px,4px) rotate(1deg); }
+  90% { transform: translate(-4px,-5px) rotate(-0.5deg); }
+}
+.shake { animation: shake 600ms ease-in-out; }
+
+/* ===== BADGE WALL ===== */
+.badge-wall-page {
+  padding: 24px 16px;
+}
+.badge-wall-header {
+  font-family: 'Cinzel', serif;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.badge-wall-header h1 {
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(244,196,48,0.4);
+}
+.badge-wall-header .progress {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin: 8px 0 24px;
+}
+.badge-wall-header .progress span {
+  color: var(--gold);
+  font-weight: 700;
+}
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.badge-card {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--card-bg);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.badge-card.unlocked:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(244,196,48,0.2);
+}
+.badge-card .badge-img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  display: block;
+}
+.badge-card.locked .badge-img {
+  filter: grayscale(100%) brightness(0.3);
+}
+.badge-card .badge-info {
+  padding: 12px;
+}
+.badge-card .badge-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+.badge-card.locked .badge-title {
+  color: var(--text-muted);
+}
+.badge-wall-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 40px;
+}
+.btn-danger {
+  background: none;
+  color: #ff6b6b;
+  border: 1px solid rgba(255,107,107,0.4);
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.btn-danger:hover {
+  background: rgba(255,107,107,0.1);
+  border-color: #ff6b6b;
+}
+
+/* ===== START SCREEN ===== */
+.start-screen {
+  text-align: center;
+  padding: 40px 24px 60px;
+}
+.start-screen .big-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2rem, 7vw, 4rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(244,196,48,0.5), 0 0 80px rgba(244,196,48,0.2);
+  margin-bottom: 8px;
+  line-height: 1.1;
+}
+.start-screen .subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  color: var(--nebula-cyan);
+  font-style: italic;
+  margin-bottom: 40px;
+}
+.start-hero {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 32px;
+  border: 1px solid var(--card-border);
+}
+.start-intro {
+  max-width: 600px;
+  margin: 0 auto 36px;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--cream);
+  background: var(--card-bg);
+  padding: 24px 28px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  text-align: left;
+}
+.start-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+/* ===== QUIZ GATE ===== */
+.quiz-gate { margin-top: 28px; padding: 20px; background: rgba(74,193,224,0.05); border: 1px solid rgba(74,193,224,0.25); border-radius: 10px; }
+.quiz-prompt { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--nebula-cyan); margin-bottom: 4px; letter-spacing: 0.05em; }
+.quiz-question { font-size: 1rem; color: var(--cream); font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  background: transparent; border: 1.5px solid rgba(255,255,255,0.15); color: var(--cream);
+  font-family: 'Lora', serif; font-size: 0.9rem; padding: 10px 16px; border-radius: 6px;
+  cursor: pointer; text-align: left; transition: all 150ms ease;
+}
+.quiz-opt:hover { border-color: var(--nebula-cyan); color: var(--nebula-cyan); }
+.quiz-opt.correct { border-color: #4ade80; color: #4ade80; background: rgba(74,222,128,0.1); pointer-events: none; }
+.quiz-opt.wrong { border-color: #f87171; color: #f87171; background: rgba(248,113,113,0.08); pointer-events: none; }
+.quiz-opt.disabled { pointer-events: none; opacity: 0.4; }
+.quiz-feedback { margin-top: 12px; font-size: 0.85rem; padding: 10px 14px; border-radius: 6px; line-height: 1.5; }
+.quiz-feedback.correct { background: rgba(74,222,128,0.1); color: #4ade80; }
+.quiz-feedback.wrong { background: rgba(248,113,113,0.08); color: #f87171; }
+.choices-locked { margin-top: 24px; text-align: center; font-size: 0.82rem; color: var(--text-muted); font-style: italic; padding: 10px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px; }
+
+/* ===== GRAVITY / FUSION DIAGRAM ===== */
+.gf-diagram { margin-top: 24px; background: rgba(5,8,20,0.7); border: 1px solid rgba(244,196,48,0.15); border-radius: 12px; padding: 18px 12px 14px; text-align: center; }
+.gf-eyebrow { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+.gf-label { font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700; margin-top: 10px; letter-spacing: 0.06em; }
+.gf-label.balanced { color: var(--gold); }
+.gf-label.intense { color: var(--nebula-cyan); }
+.gf-label.tipping { color: var(--nebula-pink); }
+.gf-label.won { color: #f87171; }
+
+/* ===== SIZE COMPARISON ===== */
+.size-compare { margin-top: 20px; background: rgba(5,8,20,0.6); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 16px 12px; }
+.size-compare-title { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); text-align: center; margin-bottom: 14px; }
+.size-compare-row { display: flex; align-items: flex-end; justify-content: center; gap: 28px; margin-bottom: 10px; }
+.size-star { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.size-circle { border-radius: 50%; flex-shrink: 0; }
+.size-name { font-family: 'Cinzel', serif; font-size: 0.62rem; text-align: center; letter-spacing: 0.04em; max-width: 70px; line-height: 1.3; }
+.size-mass { font-size: 0.6rem; color: var(--text-muted); text-align: center; }
+
+/* ===== HYDROGEN FUEL GAUGE ===== */
+.fuel-gauge { display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(5,8,20,0.5);border:1px solid rgba(255,255,255,0.07);border-radius:8px;margin-bottom:16px; }
+.fuel-icon { font-size:1.1rem; flex-shrink:0; }
+.fuel-label { font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap; }
+.fuel-bar-wrap { flex:1;height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden; }
+.fuel-bar-fill { height:100%;border-radius:5px;transition:width 0.4s ease; }
+.fuel-pct { font-family:'Cinzel',serif;font-size:0.72rem;font-weight:700;white-space:nowrap;min-width:36px;text-align:right; }
+
+/* ===== ELEMENT FUSION LADDER ===== */
+.element-ladder { margin-top: 20px; }
+.element-ladder-title { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+.element-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px; margin-bottom: 5px; font-size: 0.82rem; }
+.element-row.done { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); color: #4ade80; }
+.element-row.danger { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35); color: #f87171; font-weight: 700; }
+.element-symbol { font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 700; width: 34px; text-align: center; }
+.element-desc { flex: 1; }
+.element-time { font-size: 0.7rem; color: inherit; opacity: 0.7; text-align: right; white-space: nowrap; }
+
+/* ===== REAL PHOTO STRIP ===== */
+.real-strip {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.real-strip-img {
+  width: 150px;
+  height: 95px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.real-strip-body { flex: 1; min-width: 0; }
+.real-strip-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--nebula-cyan);
+  margin-bottom: 5px;
+}
+.real-strip-caption {
+  font-size: 0.83rem;
+  color: var(--cream);
+  line-height: 1.55;
+  margin-bottom: 8px;
+  font-family: 'Lora', serif;
+}
+.real-strip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--gold);
+  text-decoration: none;
+  font-family: 'Cinzel', serif;
+}
+.real-strip-link:hover { text-decoration: underline; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .scene-card { margin: 0 8px 16px; padding: 20px 16px 28px; }
+  .badge-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .real-strip { flex-direction: column; }
+  .real-strip-img { width: 100%; height: 170px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ===== STORAGE =====
+const STORAGE_KEY = 'starAdventure_badges';
+
+function getBadges() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch { return []; }
+}
+
+function addBadge(id) {
+  const badges = getBadges();
+  if (!badges.includes(id)) {
+    badges.push(id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(badges));
+    return true; // newly unlocked
+  }
+  return false;
+}
+
+function clearBadges() {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+// ===== IMAGE URLS =====
+// All URLs verified via Wikimedia Commons API or direct HEAD request
+const IMG = {
+  // Scene images
+  pillars:         'https://upload.wikimedia.org/wikipedia/commons/6/68/Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg',
+  protostar_small: 'https://upload.wikimedia.org/wikipedia/commons/d/d2/FS_Tau.jpg',
+  sun:             'https://upload.wikimedia.org/wikipedia/commons/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg',
+  telescope:       'https://upload.wikimedia.org/wikipedia/commons/7/72/Amateur_astronomers_and_telescopes.jpg',
+  betelgeuse:      'https://upload.wikimedia.org/wikipedia/commons/5/57/Betelgeuse_captured_by_ALMA.jpg',
+  helix:           'https://upload.wikimedia.org/wikipedia/commons/c/c5/The_Helix_Nebula.jpg',
+  protostar_big:   'https://upload.wikimedia.org/wikipedia/commons/4/44/Grand_Stellar_Nursery_NGC_604_%2832866960148%29.png',
+  blue_giant:      'https://upload.wikimedia.org/wikipedia/commons/d/dd/Rigel_blue_supergiant.jpg',
+  hl_tau:          'https://upload.wikimedia.org/wikipedia/commons/9/9d/HL_Tau_protoplanetary_disk.jpg',
+  eta_carinae:     'https://upload.wikimedia.org/wikipedia/commons/0/0c/Eta_Carinae_%28captured_by_the_Hubble_Space_Telescope%29.jpg',
+  crab_nebula:     'https://upload.wikimedia.org/wikipedia/commons/0/00/Crab_Nebula.jpg',
+  black_hole:      'https://upload.wikimedia.org/wikipedia/commons/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg',
+  binary:          'https://upload.wikimedia.org/wikipedia/commons/2/28/Artist%27s_interpretation_of_a_close_binary_star_system_%28geminiann18004a%29.jpg',
+  milky_way:       'https://upload.wikimedia.org/wikipedia/commons/3/3e/Milky_Way_viewed_from_Cerro_Armazones%2C_Chile_%282019%29.jpg',
+  orion:           'https://upload.wikimedia.org/wikipedia/commons/f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg',
+  // Ending-specific images
+  brown_dwarf:     'https://upload.wikimedia.org/wikipedia/commons/3/3c/Hubble_Brown_Dwarf_Survey_Illustration_%282024-005%29.jpg',
+  solar_flare:     'https://upload.wikimedia.org/wikipedia/commons/7/76/Unleashing_a_solar_flare_ESA517026.png',
+  eclipse:         'https://upload.wikimedia.org/wikipedia/commons/c/c7/Solar_eclipse_1999_4.jpg',
+  telescope_dome:  'https://upload.wikimedia.org/wikipedia/commons/5/57/The_Test-Bed_Telescope_2_dome_at_night_%28eso2107h%29.jpg',
+  eat_earth:       'https://upload.wikimedia.org/wikipedia/commons/5/55/Infographic_of_Star_Engulfing_a_Planet_%28noirlab2311b%29.jpg',
+  white_dwarf_art: 'https://upload.wikimedia.org/wikipedia/commons/c/c9/Sirius_A_and_B_artwork.jpg',
+  rebirth:         'https://upload.wikimedia.org/wikipedia/commons/d/d1/Spitzer_and_Hubble_Create_Colorful_Masterpiece_%282006-01-1834%29.jpg',
+  nova:            'https://upload.wikimedia.org/wikipedia/commons/1/11/GKPersei-MiniSuperNova-20150316.jpg',
+  exoplanet:       'https://upload.wikimedia.org/wikipedia/commons/a/a0/Rocky_Exoplanet_TRAPPIST-1_c_%28Artist_Concept%29.jpg',
+  hot_planet:      'https://upload.wikimedia.org/wikipedia/commons/e/e0/PIA23130-Exoplanet-LHS3844b-ArtistConcept-20190819.jpg',
+  neutron_pulsar:  'https://upload.wikimedia.org/wikipedia/commons/a/af/Crab_Nebula_pulsar_x-ray.jpg',
+  eat_star:        'https://upload.wikimedia.org/wikipedia/commons/6/64/A_black_hole_eating_a_star_again_and_again_ESA24674106.png',
+  ligo_merger:     'https://upload.wikimedia.org/wikipedia/commons/a/ae/Artist_NSIllustration_CREDIT_NSF_LIGO_Sonoma_State_University_A._Simonnet.jpg',
+  v838:            'https://upload.wikimedia.org/wikipedia/commons/c/c2/V838_Monocerotis_%283867%29.jpg',
+  andromeda:       'https://upload.wikimedia.org/wikipedia/commons/9/98/Andromeda_Galaxy_%28with_h-alpha%29.jpg',
+  asteroid_impact: 'https://upload.wikimedia.org/wikipedia/commons/0/03/PIA18469-AsteroidCollision-NearStarNGC2547-ID8-2013.jpg',
+  deep_field:      'https://upload.wikimedia.org/wikipedia/commons/2/2f/Hubble_ultra_deep_field.jpg',
+};
+
+// ===== STORY DATA =====
+const NODES = {
+  START_NEBULA: {
+    title: "A Speck in the Cloud",
+    image: IMG.pillars,
+    concept: "Gravity: the force that pulls everything together",
+    text: [
+      "You are a tiny puff of hydrogen gas floating in a cloud so enormous it makes the entire solar system look like a marble. It's dark out here. It's COLD — we're talking minus 270 degrees Celsius, which is basically <strong>as cold as the universe gets</strong>. Nothing has happened in this neighborhood for about a billion years.",
+      "But something just changed. <strong>Gravity</strong> — the same force that keeps you from flying off your chair right now — is reaching across the cloud and whispering to every atom: <em>come closer</em>. Very, very slowly, you're all drifting together. A tiny clump. Then a bigger clump. If enough gas piles up, something absolutely wild could happen.",
+      "What do you do?"
+    ],
+    choices: [
+      { label: "Pull in a TON of gas — get HUGE", next: "PROTOSTAR_BIG" },
+      { label: "Stay small. Just barely clump.", next: "PROTOSTAR_SMALL" },
+      { label: "Smash into a passing clump and form a pair", next: "BINARY_FORM" }
+    ]
+  },
+
+  PROTOSTAR_SMALL: {
+    title: "The Slow Squeeze",
+    image: IMG.protostar_small,
+    concept: "Gravity vs. Fusion: the squeeze begins",
+    text: [
+      "You're warming up. Slowly. <strong>Gravity</strong> is crushing your gas atoms tighter and tighter. To become a real star, your center has to reach <strong>10 million degrees</strong> so hydrogen atoms can SLAM together and fuse.",
+      "You're at 9 million degrees... almost there... The <strong>gravity vs. fusion</strong> tug-of-war is about to begin."
+    ],
+    choices: [
+      { label: "Just barely scrape the line — fusion IGNITES!", next: "SUN_LIKE" },
+      { label: "Don't quite make it. Still glowing — you're a brown dwarf.", next: "END_BROWN_DWARF" },
+      { label: "Way too small even for a brown dwarf — become a gas giant planet!", next: "GAS_GIANT_FORM" },
+      { label: "Eat one more cloud of gas for the road.", next: "SUN_LIKE" }
+    ]
+  },
+
+  GAS_GIANT_FORM: {
+    title: "Almost a Star... Almost",
+    image: IMG.hl_tau,
+    concept: "Gas Giants: what happens when gravity isn't quite strong enough",
+    text: [
+      "You collapsed... but you're nowhere near hot enough for fusion. Your core reached only a few thousand degrees — not 10 million. You're about 300 times the mass of Earth, made almost entirely of hydrogen and helium. Sound familiar?",
+      "A nearby forming star captures you in its gravity. You settle into a wide orbit, becoming that star's largest companion. You're a <strong>gas giant</strong> — basically Jupiter. You have no fusion. <strong>Gravity</strong> squeezed you into a ball, but <strong>fusion never answered back</strong>.",
+      "Moons form around you. One of them might be habitable. A civilization may one day look up at you and name you after one of their gods."
+    ],
+    choices: [
+      { label: "Orbit peacefully — develop spectacular rings and moons", next: "END_GAS_GIANT" },
+      { label: "One of your moons has a liquid ocean underneath its ice", next: "END_GAS_GIANT" },
+      { label: "A small rocky planet nearby looks... habitable", next: "END_GAS_GIANT" }
+    ]
+  },
+
+  SUN_LIKE: {
+    title: "A Quiet Yellow Star",
+    image: IMG.sun,
+    concept: "Hydrostatic Equilibrium: gravity vs. fusion perfectly balanced",
+    text: [
+      "You did it! You're a star! You glow steady yellow, like our Sun. Inside your core, <strong>gravity pulls in</strong> with insane force. <strong>Fusion pushes out</strong> with equal force. Perfectly balanced. You will burn quietly like this for the next <strong>10 BILLION years</strong>.",
+      "A planet forms in orbit around you. Then another. One of them has water. One has a science teacher."
+    ],
+    choices: [
+      { label: "Be the Sun over a Collegiate field day", next: "FIELD_DAY" },
+      { label: "A teacher named Mr. Ward points his telescope at you", next: "MR_WARD_TELESCOPE" },
+      { label: "Skip ahead — feel yourself starting to swell", next: "RED_GIANT" }
+    ]
+  },
+
+  FIELD_DAY: {
+    title: "Field Day at Collegiate",
+    image: IMG.sun,
+    concept: "Main Sequence: billions of years of steady fusion",
+    text: [
+      "You shine down on Collegiate School in NYC. The 6th graders are playing soccer. Mr. Ward is trying to organize them. One kid is using a magnifying glass on an ant. Another kid yells \"MY EYES\" because he looked right at you.",
+      "Don't look directly at stars, kid.",
+      "You've been doing <strong>gravity vs. fusion</strong> so steadily for so long that every life on this planet depends on you. No pressure."
+    ],
+    choices: [
+      { label: "Crank the heat WAY up", next: "END_TOO_HOT" },
+      { label: "Let the Moon slide in front of you (ECLIPSE!)", next: "END_ECLIPSE" },
+      { label: "Keep glowing peacefully — eventually grow old", next: "RED_GIANT" }
+    ]
+  },
+
+  MR_WARD_TELESCOPE: {
+    title: "The Bearded Observer",
+    image: IMG.telescope,
+    concept: "Stellar Observation: how we learn about stars",
+    text: [
+      "A man with a beard is squinting at you through a backyard telescope. He's sipping coffee at 11pm. His kids are yelling that dinner is cold. He's ignoring them. He keeps muttering, <em>\"Fascinating. Fascinating.\"</em>",
+      "It's Mr. Ward. He's been staring at you for two hours. You appreciate the attention."
+    ],
+    choices: [
+      { label: "Shine extra-bright so he can see your sunspots", next: "END_TELESCOPE_FAN" },
+      { label: "Hide behind a cloud (rude!)", next: "SUN_LIKE" },
+      { label: "Age into a red giant right in front of him", next: "RED_GIANT" }
+    ]
+  },
+
+  RED_GIANT: {
+    title: "The Big Puff-Up",
+    image: IMG.betelgeuse,
+    concept: "Red Giant Phase: new fusion = new energy = giant puff-out",
+    text: [
+      "Your hydrogen fuel is almost gone. <strong>Gravity</strong> squeezes your core smaller and smaller until — surprise — it gets hot enough to start fusing <strong>HELIUM</strong>. New fuel! New fusion!",
+      "But here's the wild part: all that <strong>new fusion energy</strong> has to go somewhere. It pushes outward with so much force that your <em>outer layers puff out to 100 times your original size</em>. Every time a new element starts fusing in your core, your outer layers balloon outward. That's why red giants are so huge.",
+      "You swallow Mercury. Then Venus. Earth is next. This is what happens in the <strong>gravity vs. fusion</strong> war when new fuel enters the fight."
+    ],
+    choices: [
+      { label: "Eat Earth (sorry, Mr. Ward)", next: "END_ATE_EARTH" },
+      { label: "Gently puff your outer layers off into space", next: "PLANETARY_NEBULA" },
+      { label: "Try one last burst of fusion", next: "PLANETARY_NEBULA" }
+    ]
+  },
+
+  PLANETARY_NEBULA: {
+    title: "The Beautiful Goodbye",
+    image: IMG.helix,
+    concept: "Planetary Nebula: low-mass stars die quietly and beautifully",
+    text: [
+      "Your outer layers drift away in glowing rings — pink, blue, green, gold. From a billion miles away, you look like a giant cosmic eye staring into the universe.",
+      "What's left of you is a tiny, white-hot core, about the size of Earth. The <strong>gravity vs. fusion</strong> battle is almost over — and for you, it ends peacefully."
+    ],
+    choices: [
+      { label: "Slowly cool into a white dwarf", next: "END_WHITE_DWARF" },
+      { label: "Your gas joins a new nebula — a new star will be born from you", next: "END_REBIRTH" },
+      { label: "One last FLASH of brightness", next: "END_NOVA_FLASH" }
+    ]
+  },
+
+  PROTOSTAR_BIG: {
+    title: "Crushing Pressure",
+    image: IMG.protostar_big,
+    concept: "Stellar Mass: more mass = more gravity = hotter core",
+    text: [
+      "You ate SO MUCH gas. You're already 20 times the mass of the Sun and you're not even a star yet! Your core is being <strong>CRUSHED</strong>. Gravity is winning.",
+      "Temperature: 15 million degrees. Then 20. Then 30. The atoms can't take it anymore. The <strong>gravity vs. fusion</strong> battle is about to be EPIC."
+    ],
+    choices: [
+      { label: "IGNITE — full hydrogen fusion, GO!", next: "BLUE_GIANT" },
+      { label: "Spin so fast you fling material into a disk", next: "DISK_FORMATION" },
+      { label: "Keep eating gas — go EVEN bigger", next: "SUPERGIANT_BORN" }
+    ]
+  },
+
+  BLUE_GIANT: {
+    title: "The Blue Beast",
+    image: IMG.blue_giant,
+    concept: "High-Mass Stars: live fast, die young",
+    text: [
+      "You're a blazing blue-white monster, 20 times more massive than the Sun. <strong>Fusion ROARS outward. Gravity CRUSHES inward.</strong> They're balanced — for now.",
+      "But you're burning fuel a <strong>MILLION times faster</strong> than the Sun. You'll only live a few million years. Live fast, die young."
+    ],
+    choices: [
+      { label: "Burn brighter, brighter, brighter", next: "SUPERGIANT_AGE" },
+      { label: "A passing planet wanders too close — snack time", next: "END_ATE_PLANET" },
+      { label: "Another star slingshots you across the galaxy", next: "GALAXY_YEET" }
+    ]
+  },
+
+  DISK_FORMATION: {
+    title: "Building a Solar System",
+    image: IMG.hl_tau,
+    concept: "Protoplanetary Disk: how solar systems are born",
+    text: [
+      "As you spin, your leftover gas flattens into a giant disk around you. Lumps form in the disk. The lumps grow. Wait — those are <strong>PLANETS</strong>.",
+      "One of them has water. One has... aliens? They're looking up at you with their alien telescopes."
+    ],
+    choices: [
+      { label: "Warm the alien planet for billions of years", next: "END_ALIEN_LIFE" },
+      { label: "Burn too hot — roast the planet", next: "END_ROAST_PLANET" },
+      { label: "Settle down. Be a normal star.", next: "SUN_LIKE" }
+    ]
+  },
+
+  SUPERGIANT_BORN: {
+    title: "A Galactic Monster",
+    image: IMG.eta_carinae,
+    concept: "Hypergiant Stars: the most extreme gravity vs. fusion battles in the universe",
+    text: [
+      "You're now 30+ solar masses. You're SO big that if you replaced our Sun, you'd swallow Jupiter. <strong>Gravity</strong> inside you is absolutely insane. <strong>Fusion</strong> is fighting back hard — for now.",
+      "But the most massive stars don't live long. In the <strong>gravity vs. fusion</strong> war, gravity always wins in the end."
+    ],
+    choices: [
+      { label: "Fuse hydrogen → helium → carbon → oxygen → silicon", next: "SUPERGIANT_AGE" },
+      { label: "Eat a passing brown dwarf", next: "END_ATE_BROWN_DWARF" },
+      { label: "Pulse and shake violently", next: "SUPERGIANT_AGE" }
+    ]
+  },
+
+  SUPERGIANT_AGE: {
+    title: "Iron Heart",
+    image: IMG.betelgeuse,
+    concept: "Stellar Evolution: heavy stars race through their fuel",
+    text: [
+      "You're fusing heavier and heavier elements. Each new fuel runs out faster. Hydrogen lasted millions of years. Helium lasted thousands. Silicon lasts <strong>ONE DAY</strong>.",
+      "And then your core becomes <strong>IRON</strong>. Bad news: iron can't fuse. <strong>Fusion stops.</strong> Gravity has nothing to push back against. In the great <strong>gravity vs. fusion</strong> war... <strong>gravity wins.</strong> You collapse."
+    ],
+    choices: [
+      { label: "Core collapses in less than ONE SECOND", next: "SUPERNOVA" },
+      { label: "Try to keep fusing iron (impossible)", next: "SUPERNOVA" },
+      { label: "Shed your outer layers in a final panic", next: "SUPERNOVA" }
+    ]
+  },
+
+  SUPERNOVA: {
+    title: "KABOOM",
+    image: IMG.crab_nebula,
+    concept: "Supernova: the most powerful explosion in the universe",
+    text: [
+      "Your iron core collapses in <strong>less than one second</strong>. One second ago you were the size of the Earth. Now your core is the size of a city. The shockwave that bounces back out is so powerful it rips your entire outer shell apart in the most violent explosion the universe knows how to make.",
+      "For <strong>three weeks</strong>, you shine brighter than the entire Milky Way — all 400 billion stars in it. You can be seen from across the universe. Every atom heavier than iron — the gold in jewelry, the silver in coins, the uranium in nuclear reactors — was <strong>forged right now, in this explosion</strong>. You are literally making the periodic table.",
+      "<strong>Fusion pushed back for millions of years. Gravity won in one second. But what gravity left behind is something extraordinary.</strong> What remains of your core?"
+    ],
+    isSupernova: true,
+    choices: [
+      { label: "Squeezed into a city-sized neutron star", next: "END_NEUTRON_STAR" },
+      { label: "Squeezed even smaller — into a BLACK HOLE", next: "BLACK_HOLE" },
+      { label: "Atoms scatter — feed a new nebula", next: "END_REBIRTH" }
+    ]
+  },
+
+  BLACK_HOLE: {
+    title: "The Final Win for Gravity",
+    image: IMG.black_hole,
+    concept: "Black Holes: when gravity wins completely",
+    text: [
+      "<strong>Gravity has won. Completely. Permanently.</strong> You've been squeezed so small that not even light — the fastest thing in the universe — can escape your pull. You are a black hole: a place where space itself has been crumpled up like a piece of paper.",
+      "There is no more <strong>fusion</strong>. There's no fire, no glow, no warmth. There's only <strong>gravity</strong>, patient and endless, swallowing everything that wanders too close. From the outside, you look like a perfectly round shadow with a glowing ring of doomed gas spiraling in around you.",
+      "You are, honestly, kind of terrifying. And kind of awesome. You're very, very hungry. What do you do?"
+    ],
+    choices: [
+      { label: "Eat a passing star (GULP)", next: "END_EAT_STAR" },
+      { label: "Drift through empty space forever, alone", next: "END_LONELY_HOLE" },
+      { label: "Meet another black hole and MERGE", next: "END_BH_MERGER" }
+    ]
+  },
+
+  BINARY_FORM: {
+    title: "Stellar Dance Partner",
+    image: IMG.binary,
+    concept: "Binary Stars: most stars come in pairs!",
+    text: [
+      "CRASH! You smashed into another protostar. Now you're two stars locked in orbit around each other, doing a slow celestial dance through space.",
+      "Your <strong>gravity</strong> tugs on each other. Your <strong>fusion</strong> lights up the night sky from two directions at once."
+    ],
+    choices: [
+      { label: "Steal mass from your partner — get HUGE", next: "BLUE_GIANT" },
+      { label: "Spiral closer and closer until you merge", next: "END_BINARY_MERGE" },
+      { label: "A third star yeets you out of the system", next: "GALAXY_YEET" }
+    ]
+  },
+
+  GALAXY_YEET: {
+    title: "Hypervelocity Star",
+    image: IMG.milky_way,
+    concept: "Hypervelocity Stars: slingshot by black holes at extreme speeds",
+    text: [
+      "A black hole's <strong>gravity</strong> slingshot you at <strong>1,000 KILOMETERS per second</strong>. You are now a hypervelocity star — moving so fast you'll escape your galaxy forever.",
+      "The Milky Way is shrinking behind you. Inside you, <strong>fusion</strong> still burns. But out here? There's nothing but cold, empty space."
+    ],
+    choices: [
+      { label: "Cross intergalactic space — land in a new galaxy", next: "END_NEW_GALAXY" },
+      { label: "Plow straight through a planet at 1000 km/s", next: "END_PANCAKE" },
+      { label: "Drift forever in the empty dark between galaxies", next: "END_WANDERER" }
+    ]
+  }
+};
+
+// ===== ENDINGS DATA =====
+const ENDINGS = {
+  END_BROWN_DWARF: {
+    title: "The Failed Star",
+    emoji: "🟤",
+    image: IMG.brown_dwarf,
+    concept: "Brown Dwarfs: too small to ignite fusion",
+    text: "You almost made it. <strong>Gravity</strong> squeezed you hard — really hard — but your core never quite hit the magic number: <strong>10 million degrees</strong>, the temperature needed for hydrogen atoms to slam together and fuse. The <strong>gravity vs. fusion</strong> battle... never really started. You'll glow dimly with leftover heat for a trillion years like a cosmic night-light. You're called a <strong>brown dwarf</strong> — not quite a star, not quite a planet. You are the universe's participation trophy."
+  },
+  END_TOO_HOT: {
+    title: "Sunburn Champion",
+    emoji: "🥵",
+    image: IMG.solar_flare,
+    concept: "Solar Energy: too much of a good thing",
+    text: "You cranked up the <strong>fusion</strong>, which cranked up the heat, which cranked up everything. Every 6th grader at Collegiate is now the color of a tomato. The soccer field is on fire. Mr. Ward sends a <em>strongly worded email</em> to the principal, three other science teachers, the PTA newsletter, and NASA. The subject line is: <em>'RE: RE: RE: The Sun Problem.'</em> To be fair, you're just doing what you've always done — <strong>gravity</strong> squeezes in, <strong>fusion</strong> pushes out, and sometimes the balance tips a little hot. You have no regrets."
+  },
+  END_ECLIPSE: {
+    title: "Eclipse Maker",
+    emoji: "🌑",
+    image: IMG.eclipse,
+    concept: "Solar Eclipses: the Moon's shadow covers the Sun",
+    text: "The Moon slid in front of you with millimeter-perfect precision — a cosmic coincidence so unlikely that humans have been flipping out about eclipses for thousands of years. Mr. Ward immediately canceled the math test and turned the whole school into an eclipse party. He handed out cardboard glasses, explained that <strong>gravity</strong> had been choreographing this moment across millions of miles for billions of years, and gave a speech so good that three kids actually started crying. You did that. You're welcome."
+  },
+  END_TELESCOPE_FAN: {
+    title: "Mr. Ward's Favorite",
+    emoji: "⭐",
+    image: IMG.telescope_dome,
+    concept: "Stellar Observation: how astronomers study stars",
+    text: "Mr. Ward stayed up until 2am tracking you through his backyard telescope, completely ignoring the fact that his coffee was cold and his kids were calling him. He photographed you, labeled you in a notebook with a tiny sketch, and gave you an official name: <em>Mittens</em> (after his cat, obviously). He shows the photo to every class he teaches from here on out. Somewhere, 93 million miles away, your <strong>fusion</strong> fires — the same ones you've been running for billions of years — produced the exact photon that hit his lens that night. One photon. One astronomer. One very confused cat."
+  },
+  END_ATE_EARTH: {
+    title: "Earth Eater",
+    emoji: "🌍",
+    image: IMG.eat_earth,
+    concept: "Red Giant Phase: when stars expand and consume their planets",
+    text: "When <strong>fusion</strong> started running low on fuel, <strong>gravity</strong> began to win, your core shrank and heated up, and your outer layers puffed outward like a cosmic balloon. Mercury went first. Then Venus. Then — slowly, inevitably, with absolutely no malice — Earth. Mr. Ward's telescope. Mr. Ward's coffee. Mr. Ward himself. All of it, absorbed into your glowing red atmosphere. You feel a little bad about it. But you also feel 100 times bigger than before. In the <strong>gravity vs. fusion</strong> tug-of-war, this is what happens when the rope starts slipping."
+  },
+  END_WHITE_DWARF: {
+    title: "White Dwarf",
+    emoji: "💎",
+    image: IMG.white_dwarf_art,
+    concept: "White Dwarfs: the quiet retirement of low-mass stars",
+    text: "Your outer layers floated away in glowing clouds, and what's left of you — your hot, dense core — is now the size of Earth but heavier than the Sun once was. There's no more <strong>fusion</strong>. <strong>Gravity</strong> won, but gently, like a game that ended in a handshake. You'll cool down over trillions of years, slowly dimming from white to yellow to red to black. Scientists think the universe isn't old enough yet for any white dwarf to have cooled all the way to black. That means every white dwarf out there is still glowing. Including you."
+  },
+  END_REBIRTH: {
+    title: "The Cycle Continues",
+    emoji: "🔄",
+    image: IMG.rebirth,
+    concept: "Stellar Nucleosynthesis: you ARE made of stardust",
+    text: "You don't really end. Your atoms — the carbon, the oxygen, the iron you spent millions of years fusing in your core — scatter outward into the nebula. That carbon might end up in a tree. That oxygen might end up in someone's lungs. That iron is definitely going to end up in someone's blood. Somewhere in this nebula, <strong>gravity</strong> is already pulling your old atoms toward a new clump, and a new star is beginning its own <strong>gravity vs. fusion</strong> story. You were never just a star. You were a factory. And the factory never really closes."
+  },
+  END_NOVA_FLASH: {
+    title: "Nova Flash",
+    emoji: "✨",
+    image: IMG.nova,
+    concept: "Novae: brief but brilliant stellar explosions",
+    text: "Your outer layers — still held loosely by the last whisper of your <strong>gravity</strong> — lit up in one final, brilliant flash. For a few nights, anyone with a clear sky and a telescope could have spotted you brightening suddenly, then fading. Astronomers call this a <em>nova</em>. <strong>Fusion</strong> had one last, spectacular thing to say before it went quiet. Now you're a white dwarf, roughly the size of Earth, slowly cooling in the dark. You went out with a bang. Not THE bang. But a very respectable bang."
+  },
+  END_ALIEN_LIFE: {
+    title: "Alien Sun",
+    emoji: "👽",
+    image: IMG.exoplanet,
+    concept: "Habitable Zones: the right distance for liquid water and life",
+    text: "Your <strong>fusion</strong>, perfectly balanced against your own <strong>gravity</strong>, hummed along at exactly the right temperature for 4 billion years. Long enough for oceans to form on a nearby planet. Long enough for single-celled blobs to become fish to become land creatures to become something with six legs and three eyes that looks up at the sky and wonders. They named you. The name, roughly translated, sounds like <em>\"Glorp.\"</em> You have become the <em>Glorp</em> of an entire civilization's mythology, science, and poetry. You are someone's Sun. That is the best thing a star can be."
+  },
+  END_ROAST_PLANET: {
+    title: "Crispy Planet",
+    emoji: "🔥",
+    image: IMG.hot_planet,
+    concept: "Habitable Zones: too close and you get roasted",
+    text: "You burned just a little too hot. The planet was orbiting right at the edge of your <strong>habitable zone</strong> — the Goldilocks region where liquid water is possible — but your <strong>fusion</strong> output pushed it over the line. The oceans boiled away. The atmosphere escaped into space. The surface is now hot enough to melt lead. Whatever might have been there — bacteria, beetles, beings with opinions about music — never got the chance. The universe is full of almost-Earths. This was one of them. Oops."
+  },
+  END_ATE_PLANET: {
+    title: "Planet Snacker",
+    emoji: "🪐",
+    image: IMG.blue_giant,
+    concept: "Stellar Gravity: even planets aren't safe near massive stars",
+    text: "One of the planets drifted just a tiny bit too close. Your <strong>gravity</strong> stretched it into a long teardrop shape, then pulled the whole thing apart in a shower of rock and metal. The debris spiraled inward and hit your surface in a brief, brilliant flare. To you, it was barely a hiccup. To a scientist at a university somewhere, staring at her data at 3am, it was the most interesting thing that happened all year. She circled the anomaly with a red pen and started writing a paper. Your <strong>fusion</strong> absorbed an entire planet and didn't even blink."
+  },
+  END_ATE_BROWN_DWARF: {
+    title: "Cosmic Cannibal",
+    emoji: "😈",
+    image: IMG.binary,
+    concept: "Mass Transfer: big stars steal from small ones in binary systems",
+    text: "The brown dwarf never really had a chance. It had enough mass to squeeze and heat its core, but never quite enough to ignite fusion — which meant it had no <strong>fusion fire</strong> pushing back against you when your <strong>gravity</strong> reached out and started pulling its gas away. Layer by layer, you stripped it. Its atoms joined your <strong>fusion</strong> fire. You grew heavier, your core grew hotter, and the <strong>gravity vs. fusion</strong> balance inside you shifted to something new and dangerous. Somewhere in the universe, another brown dwarf quietly decided to orbit a little farther away from everything."
+  },
+  END_NEUTRON_STAR: {
+    title: "Neutron Star",
+    emoji: "💫",
+    image: IMG.neutron_pulsar,
+    concept: "Neutron Stars: when supernova gravity crushes beyond white dwarfs",
+    text: "Your core collapsed beyond a white dwarf, beyond anything ordinary, into something almost impossible: a ball <strong>20 kilometers across</strong> — the size of Manhattan — but heavier than the entire Sun ever was. One teaspoon of you would weigh a billion tons. Your old atoms got squeezed so hard that electrons were forced into protons, creating an entirely new type of particle: <strong>neutrons</strong>. That's why they call you a neutron star. You spin up to <strong>700 times per second</strong>, beaming radiation like a lighthouse. <strong>Gravity</strong> won — but it had to fight past the laws of physics to do it."
+  },
+  END_EAT_STAR: {
+    title: "Star Devourer",
+    emoji: "🌌",
+    image: IMG.eat_star,
+    concept: "Tidal Disruption Events: black holes eating whole stars",
+    text: "A whole star wandered too close. Your <strong>gravity</strong> stretched it out — first into a long ribbon, then into a glowing spiral disk called an <em>accretion disk</em> — swirling faster and faster as it fell toward you. The gas heated up to millions of degrees, glowing brighter than an entire galaxy for a few weeks. Astronomers on the far side of the universe spotted the flash. Then everything disappeared inside your event horizon, never to come out. <strong>Gravity</strong> devoured <strong>fusion</strong> itself. You are larger now. Still hungry. Still waiting."
+  },
+  END_LONELY_HOLE: {
+    title: "The Lonely Void",
+    emoji: "🕳️",
+    image: IMG.black_hole,
+    concept: "Black Hole Evaporation: Hawking radiation slowly drains black holes",
+    text: "You drift through empty intergalactic space for trillions of years. No stars to eat. No gas to swallow. Just the deep, cold quiet between galaxies. Even a black hole gets lonely, it turns out. But here's the wild part: you're not permanent. Physicist Stephen Hawking predicted that black holes slowly leak energy through something called <em>Hawking radiation</em> — pairs of particles that pop into existence right at your edge, with one falling in and one escaping. Over an almost unimaginably long time, you evaporate. Not with a bang. Just... less and less, until you're gone. <strong>Gravity</strong> won everything, and then the universe quietly won it back."
+  },
+  END_BH_MERGER: {
+    title: "Black Hole Smash",
+    emoji: "🌀",
+    image: IMG.ligo_merger,
+    concept: "Gravitational Waves: ripples in spacetime from colliding black holes",
+    text: "You found another black hole and did what black holes do: you circled each other, closer and closer, <strong>gravity</strong> pulling you together, until you merged in a fraction of a second. The collision released more energy than a billion suns — but almost none of it was light or heat. Instead, it rippled through the fabric of spacetime itself, stretching and squeezing space like a wave in a pond, traveling at the speed of light across the universe. A billion years later, a machine in Louisiana called LIGO stretched and squeezed by less than the width of a proton. A scientist named Kip Thorne looked at the data and said something like <em>\"Yes.\"</em> You shook the universe, and the universe heard."
+  },
+  END_BINARY_MERGE: {
+    title: "Stellar Smash",
+    emoji: "💥",
+    image: IMG.v838,
+    concept: "Binary Mergers: when two stars become one massive star",
+    text: "You and your partner had been dancing for millions of years — orbiting each other, your <strong>gravities</strong> intertwined, your <strong>fusions</strong> lighting up the same corner of the galaxy. But gravity always pulls things closer, and closer means faster orbits, and faster orbits mean even closer, and eventually there was nowhere left to go but together. The merger flared across the galaxy like a camera flash. Now you're one star, much more massive than either of you were before. Your core runs hotter. Your <strong>fusion</strong> burns fiercer. The <strong>gravity vs. fusion</strong> war inside you is back on — and it is absolutely not messing around this time."
+  },
+  END_NEW_GALAXY: {
+    title: "Galactic Tourist",
+    emoji: "🌠",
+    image: IMG.andromeda,
+    concept: "Intergalactic Space: the vast emptiness between galaxies",
+    text: "You crossed millions of light-years of emptiness — no stars, no planets, no gas clouds, nothing — just your <strong>fusion</strong> burning alone in the dark. Then, slowly, a new galaxy appeared on the horizon. Different stars. Different colors. A whole new neighborhood. You're the first star from the Milky Way to ever arrive here. Somewhere in this galaxy, there are almost certainly planets. There might be life. There might be someone pointing their version of a telescope at the strange new star that just showed up from nowhere. You are the most well-traveled piece of hydrogen in the history of the universe. You started as a cold cloud. You became a <strong>gravity vs. fusion</strong> engine. And you are still going."
+  },
+  END_PANCAKE: {
+    title: "Cosmic Pancake",
+    emoji: "🥞",
+    image: IMG.asteroid_impact,
+    concept: "Kinetic Energy: a star at 1000 km/s hits very, very hard",
+    text: "You were moving at <strong>1,000 kilometers per second</strong>. That's fast enough to cross the entire United States in under five seconds. The planet had zero warning and approximately zero chance. The collision released energy that made your entire life as a star look like a candle. For a very brief moment, you were the most dramatic thing in this corner of the galaxy. Then there was just a glowing cloud of hot gas expanding in all directions. A scientist somewhere flagged the data as 'anomalous.' She wrote a two-word note to herself: <em>'figure out.'</em> She has not yet figured it out."
+  },
+  END_WANDERER: {
+    title: "Lone Wolf",
+    emoji: "🌑",
+    image: IMG.deep_field,
+    concept: "Intergalactic Space: the loneliest place in the universe",
+    text: "You drifted past the last stars of the Milky Way and kept going. The galaxy shrank to a smudge of light behind you. Then it disappeared. Out here, between galaxies, space is so empty that the nearest star is millions of light-years away. Your <strong>fusion</strong> flickers on — a tiny campfire in an enormous, freezing dark. You have forever to think about the journey: the nebula where it started, the moment <strong>gravity</strong> finally sparked <strong>fusion</strong>, every planet that orbited you, every strange twist in the story. In a few billion years, even your fusion will fade. But right now, in this perfect, silent loneliness, you are still burning. Still warm. Still here."
+  },
+  END_GAS_GIANT: {
+    title: "The Almost-Star",
+    emoji: "🪐",
+    image: IMG.hl_tau,
+    concept: "Gas Giants: gravity without fusion",
+    text: "You are a gas giant — a world made of hydrogen and helium, just like a star. You have <strong>gravity</strong>. You have mass. You even generate a little heat from being squeezed. But you have no <strong>fusion</strong>. The <strong>gravity vs. fusion</strong> battle never started — gravity won without even trying. You orbit a nearby star and grow enormous rings. Your moons are spectacular. Scientists will one day study you and wonder if anything lives on your frozen, ocean-covered moons. You are basically Jupiter. You are magnificent. You are not a star. You're okay with this."
+  }
+};
+
+// ===== REAL PHOTO DATA =====
+const REAL_PHOTOS = {
+  START_NEBULA: {
+    image: IMG.pillars,
+    caption: "Pillars of Creation — towering columns of gas and dust in the Eagle Nebula (M16), photographed by the Hubble Space Telescope in 2014. New stars are actively forming inside these pillars right now.",
+    wiki: "https://en.wikipedia.org/wiki/Pillars_of_Creation",
+    wikiLabel: "Pillars of Creation"
+  },
+  PROTOSTAR_SMALL: {
+    image: IMG.protostar_small,
+    caption: "FS Tauri — a real T Tauri protostar system in the Taurus molecular cloud, Hubble Space Telescope. The glowing jets show a star actively being born from a collapsing gas cloud.",
+    wiki: "https://en.wikipedia.org/wiki/T_Tauri_star",
+    wikiLabel: "T Tauri Stars (Young Protostars)"
+  },
+  SUN_LIKE: {
+    image: IMG.sun,
+    caption: "Our Sun — photographed by NASA's Solar Dynamics Observatory in extreme ultraviolet light. This is exactly what you look like as a main-sequence yellow star burning in hydrostatic equilibrium.",
+    wiki: "https://en.wikipedia.org/wiki/Sun",
+    wikiLabel: "The Sun"
+  },
+  FIELD_DAY: {
+    image: IMG.sun,
+    caption: "Our Sun, photographed by NASA's Solar Dynamics Observatory. It has maintained a perfect gravity vs. fusion balance for 4.6 billion years and has about 5 billion years left.",
+    wiki: "https://en.wikipedia.org/wiki/Sun",
+    wikiLabel: "The Sun"
+  },
+  MR_WARD_TELESCOPE: {
+    image: IMG.telescope,
+    caption: "Amateur astronomers observing the night sky. Millions of people worldwide study stars from their own backyards and regularly contribute to real scientific discoveries.",
+    wiki: "https://en.wikipedia.org/wiki/Amateur_astronomy",
+    wikiLabel: "Amateur Astronomy"
+  },
+  RED_GIANT: {
+    image: IMG.betelgeuse,
+    caption: "Betelgeuse — a real red supergiant in Orion, imaged by ALMA. It is so large that if placed where our Sun is, its surface would extend past Jupiter's orbit.",
+    wiki: "https://en.wikipedia.org/wiki/Betelgeuse",
+    wikiLabel: "Betelgeuse"
+  },
+  PLANETARY_NEBULA: {
+    image: IMG.helix,
+    caption: "Helix Nebula (NGC 7293) — the closest planetary nebula to Earth, about 650 light-years away. It is the beautiful remains of a Sun-like star that ran out of fuel.",
+    wiki: "https://en.wikipedia.org/wiki/Helix_Nebula",
+    wikiLabel: "Helix Nebula"
+  },
+  PROTOSTAR_BIG: {
+    image: IMG.protostar_big,
+    caption: "NGC 604 — a giant stellar nursery in the Triangulum Galaxy, imaged by Hubble. This region is simultaneously forming hundreds of massive, high-energy stars.",
+    wiki: "https://en.wikipedia.org/wiki/NGC_604",
+    wikiLabel: "NGC 604 Stellar Nursery"
+  },
+  BLUE_GIANT: {
+    image: IMG.blue_giant,
+    caption: "Rigel — a real blue supergiant about 860 light-years from Earth. It is ~21 times more massive than our Sun and 120,000 times more luminous, burning its fuel at a furious rate.",
+    wiki: "https://en.wikipedia.org/wiki/Rigel",
+    wikiLabel: "Rigel (Blue Supergiant)"
+  },
+  DISK_FORMATION: {
+    image: IMG.hl_tau,
+    caption: "HL Tauri — a real protoplanetary disk only 450 light-years away, photographed by ALMA in 2014. The dark rings are gaps already cleared by forming planets.",
+    wiki: "https://en.wikipedia.org/wiki/HL_Tauri",
+    wikiLabel: "HL Tauri Protoplanetary Disk"
+  },
+  SUPERGIANT_BORN: {
+    image: IMG.eta_carinae,
+    caption: "Eta Carinae — one of the most massive and luminous known stars, 7,500 light-years away, imaged by Hubble. It may explode as a supernova at any time on a cosmic timescale.",
+    wiki: "https://en.wikipedia.org/wiki/Eta_Carinae",
+    wikiLabel: "Eta Carinae"
+  },
+  SUPERGIANT_AGE: {
+    image: IMG.betelgeuse,
+    caption: "Betelgeuse imaged by ALMA — a red supergiant that has already burned through its hydrogen and helium. Scientists think it could go supernova within the next 100,000 years.",
+    wiki: "https://en.wikipedia.org/wiki/Betelgeuse",
+    wikiLabel: "Betelgeuse"
+  },
+  SUPERNOVA: {
+    image: IMG.crab_nebula,
+    caption: "Crab Nebula (M1) — the expanding remains of a supernova explosion witnessed by astronomers on Earth in 1054 AD. It was bright enough to see in daylight for 23 days.",
+    wiki: "https://en.wikipedia.org/wiki/Crab_Nebula",
+    wikiLabel: "Crab Nebula (Supernova Remnant)"
+  },
+  BLACK_HOLE: {
+    image: IMG.black_hole,
+    caption: "M87* — the first black hole ever directly photographed, captured by the Event Horizon Telescope collaboration in 2019. It is 6.5 billion times the mass of the Sun.",
+    wiki: "https://en.wikipedia.org/wiki/Messier_87#Supermassive_black_hole",
+    wikiLabel: "M87* Black Hole"
+  },
+  BINARY_FORM: {
+    image: IMG.binary,
+    caption: "Artist's rendering of a close binary star system. Roughly half of all stars in the Milky Way are in binary or multi-star systems — our lone Sun is actually unusual.",
+    wiki: "https://en.wikipedia.org/wiki/Binary_star",
+    wikiLabel: "Binary Stars"
+  },
+  GALAXY_YEET: {
+    image: IMG.milky_way,
+    caption: "The Milky Way photographed from Cerro Armazones, Chile. Real hypervelocity stars have been detected escaping our galaxy at speeds exceeding 700 km per second.",
+    wiki: "https://en.wikipedia.org/wiki/Hypervelocity_star",
+    wikiLabel: "Hypervelocity Stars"
+  },
+  GAS_GIANT_FORM: {
+    image: IMG.hl_tau,
+    caption: "HL Tauri protoplanetary disk — planets form in the rings of gas around new stars. Gas giants like Jupiter form when enough gas clumps together but not enough to ignite fusion.",
+    wiki: "https://en.wikipedia.org/wiki/Gas_giant",
+    wikiLabel: "Gas Giants"
+  },
+  END_GAS_GIANT: {
+    image: IMG.hl_tau,
+    caption: "Protoplanetary disk where gas giants form. Jupiter contains more mass than all other planets in our Solar System combined — yet it never became a star.",
+    wiki: "https://en.wikipedia.org/wiki/Jupiter",
+    wikiLabel: "Jupiter (Gas Giant)"
+  },
+  END_BROWN_DWARF: {
+    image: IMG.brown_dwarf,
+    caption: "Brown dwarf — Hubble Space Telescope illustration, 2024. Brown dwarfs are objects too massive to be planets but too small to ignite the hydrogen fusion that makes a true star.",
+    wiki: "https://en.wikipedia.org/wiki/Brown_dwarf",
+    wikiLabel: "Brown Dwarfs"
+  },
+  END_TOO_HOT: {
+    image: IMG.solar_flare,
+    caption: "A solar flare erupting from our Sun — ESA Solar Orbiter image. Solar flares are violent bursts of magnetic energy that release billions of tons of plasma into space.",
+    wiki: "https://en.wikipedia.org/wiki/Solar_flare",
+    wikiLabel: "Solar Flares"
+  },
+  END_ECLIPSE: {
+    image: IMG.eclipse,
+    caption: "Total solar eclipse of August 11, 1999, photographed over France. The Sun's outer atmosphere (corona) is only visible when the Moon perfectly blocks the solar disk.",
+    wiki: "https://en.wikipedia.org/wiki/Solar_eclipse_of_August_11,_1999",
+    wikiLabel: "Total Solar Eclipses"
+  },
+  END_TELESCOPE_FAN: {
+    image: IMG.telescope_dome,
+    caption: "The ESO Test-Bed Telescope 2 dome at night — one of many professional observatories scanning the sky. Every star being watched right now is a gravity vs. fusion story in progress.",
+    wiki: "https://en.wikipedia.org/wiki/European_Southern_Observatory",
+    wikiLabel: "European Southern Observatory"
+  },
+  END_ATE_EARTH: {
+    image: IMG.eat_earth,
+    caption: "Artist's concept of a star engulfing a planet — based on a real event (ZTF SLRN-2020) observed by astronomers in 2023. It is the first time scientists actually witnessed this happen.",
+    wiki: "https://en.wikipedia.org/wiki/Red_giant",
+    wikiLabel: "Red Giant Stars"
+  },
+  END_WHITE_DWARF: {
+    image: IMG.white_dwarf_art,
+    caption: "Sirius A (bright) and its white dwarf companion Sirius B (tiny dot at lower left) — Hubble Space Telescope. Sirius B is Earth-sized but about as massive as the Sun.",
+    wiki: "https://en.wikipedia.org/wiki/White_dwarf",
+    wikiLabel: "White Dwarfs"
+  },
+  END_REBIRTH: {
+    image: IMG.rebirth,
+    caption: "A star-forming nebula combining Hubble and Spitzer data. Gas clouds like this are seeded with carbon, oxygen, and iron forged inside ancient dead stars — the raw material for everything.",
+    wiki: "https://en.wikipedia.org/wiki/Stellar_nucleosynthesis",
+    wikiLabel: "Stellar Nucleosynthesis"
+  },
+  END_NOVA_FLASH: {
+    image: IMG.nova,
+    caption: "GK Persei — a real nova remnant imaged by Hubble and Chandra in 2015. GK Persei briefly flared to naked-eye visibility in 1901. Its expanding shell is still growing today.",
+    wiki: "https://en.wikipedia.org/wiki/GK_Persei",
+    wikiLabel: "GK Persei (Nova)"
+  },
+  END_ALIEN_LIFE: {
+    image: IMG.exoplanet,
+    caption: "Artist's concept of TRAPPIST-1c — a rocky exoplanet 40 light-years from Earth orbiting an ultra-cool red dwarf. The James Webb Space Telescope studied its atmosphere in 2022.",
+    wiki: "https://en.wikipedia.org/wiki/TRAPPIST-1c",
+    wikiLabel: "TRAPPIST-1c (Exoplanet)"
+  },
+  END_ROAST_PLANET: {
+    image: IMG.hot_planet,
+    caption: "LHS 3844 b — a real exoplanet too close and too hot for life, observed by Spitzer Space Telescope. Its dayside surface temperature exceeds 770°C. No oceans here.",
+    wiki: "https://en.wikipedia.org/wiki/LHS_3844_b",
+    wikiLabel: "LHS 3844 b (Hot Exoplanet)"
+  },
+  END_ATE_PLANET: {
+    image: IMG.blue_giant,
+    caption: "Rigel — a blue supergiant with such intense radiation and gravity that any orbiting material within a certain radius would be vaporized. Tidal disruption events are real and observed.",
+    wiki: "https://en.wikipedia.org/wiki/Tidal_disruption_event",
+    wikiLabel: "Tidal Disruption Events"
+  },
+  END_ATE_BROWN_DWARF: {
+    image: IMG.binary,
+    caption: "Artist's rendering of mass transfer in a close binary system. When two stars orbit close enough, the stronger star's gravity literally pulls gas off its companion's surface.",
+    wiki: "https://en.wikipedia.org/wiki/Mass_transfer_(astronomy)",
+    wikiLabel: "Mass Transfer in Binary Stars"
+  },
+  END_NEUTRON_STAR: {
+    image: IMG.neutron_pulsar,
+    caption: "Crab Pulsar — the neutron star at the core of the Crab Nebula, imaged in X-rays by Chandra. It is the crushed remnant of the 1054 AD supernova and spins 30 times per second.",
+    wiki: "https://en.wikipedia.org/wiki/Crab_Pulsar",
+    wikiLabel: "Crab Pulsar (Neutron Star)"
+  },
+  END_EAT_STAR: {
+    image: IMG.eat_star,
+    caption: "ESA illustration of a black hole repeatedly disrupting a star. Tidal disruption events (TDEs) are detected as sudden bright X-ray flares — astronomers observe several per year.",
+    wiki: "https://en.wikipedia.org/wiki/Tidal_disruption_event",
+    wikiLabel: "Tidal Disruption Events"
+  },
+  END_LONELY_HOLE: {
+    image: IMG.black_hole,
+    caption: "M87* — photographed by the Event Horizon Telescope in 2019. This black hole sits at the center of a galaxy 53 million light-years away, entirely alone at the heart of its empire.",
+    wiki: "https://en.wikipedia.org/wiki/Messier_87",
+    wikiLabel: "Messier 87 Black Hole"
+  },
+  END_BH_MERGER: {
+    image: IMG.ligo_merger,
+    caption: "Artist's illustration of two merging black holes — the scenario that produced gravitational wave event GW150914, detected by LIGO on September 14, 2015. It confirmed Einstein's 1916 prediction.",
+    wiki: "https://en.wikipedia.org/wiki/GW150914",
+    wikiLabel: "GW150914 (First Gravitational Wave Detected)"
+  },
+  END_BINARY_MERGE: {
+    image: IMG.v838,
+    caption: "V838 Monocerotis — a stellar merger photographed by Hubble over several years. The expanding rings are a light echo — light from the explosion reflecting off surrounding dust clouds.",
+    wiki: "https://en.wikipedia.org/wiki/V838_Monocerotis",
+    wikiLabel: "V838 Monocerotis (Stellar Merger)"
+  },
+  END_NEW_GALAXY: {
+    image: IMG.andromeda,
+    caption: "Andromeda Galaxy (M31) — our nearest large galactic neighbor, 2.5 million light-years away. It contains roughly 1 trillion stars and is faintly visible to the naked eye.",
+    wiki: "https://en.wikipedia.org/wiki/Andromeda_Galaxy",
+    wikiLabel: "Andromeda Galaxy"
+  },
+  END_PANCAKE: {
+    image: IMG.asteroid_impact,
+    caption: "NASA/JPL artist's concept of an asteroid collision near star NGC 2547-ID8. High-speed impacts in space create glowing clouds of debris that telescopes can detect years later.",
+    wiki: "https://en.wikipedia.org/wiki/Hypervelocity_star",
+    wikiLabel: "Hypervelocity Stars"
+  },
+  END_WANDERER: {
+    image: IMG.deep_field,
+    caption: "Hubble Ultra Deep Field — nearly 10,000 galaxies captured in a single image. Each smudge is an entire galaxy. The vast empty spaces between them are where wandering stars drift forever.",
+    wiki: "https://en.wikipedia.org/wiki/Hubble_Ultra-Deep_Field",
+    wikiLabel: "Hubble Ultra Deep Field"
+  }
+};
+
+// ===== HYDROGEN FUEL LEVELS =====
+const H_FUEL = {
+  START_NEBULA:    { pct: 100, label: 'All hydrogen, no fusion yet' },
+  PROTOSTAR_SMALL: { pct: 100, label: 'Full tank — fusion not started' },
+  GAS_GIANT_FORM:  { pct: 100, label: 'Full tank — but no fusion ever' },
+  SUN_LIKE:        { pct:  90, label: 'Just ignited — nearly full' },
+  FIELD_DAY:       { pct:  65, label: 'Mid-life — burning steadily' },
+  MR_WARD_TELESCOPE:{ pct: 58, label: 'Getting there — still plenty left' },
+  RED_GIANT:       { pct:   8, label: 'Nearly empty — gravity winning' },
+  PLANETARY_NEBULA:{ pct:   0, label: 'Hydrogen gone — outer layers leaving' },
+  PROTOSTAR_BIG:   { pct: 100, label: 'Full tank — about to ignite BIG' },
+  BLUE_GIANT:      { pct:  72, label: 'Burning a million times faster than the Sun' },
+  DISK_FORMATION:  { pct:  88, label: 'Newly ignited — mostly full' },
+  SUPERGIANT_BORN: { pct:  60, label: 'Burning furiously' },
+  SUPERGIANT_AGE:  { pct:   0, label: 'Hydrogen GONE — now fusing iron. Uh oh.' },
+  SUPERNOVA:       { pct:   0, label: 'No fuel — gravity wins in 1 second' },
+  BLACK_HOLE:      { pct:   0, label: 'No fusion. No fuel. Only gravity.' },
+  BINARY_FORM:     { pct: 100, label: 'Both stars full — just getting started' },
+  GALAXY_YEET:     { pct:  55, label: 'Fusion still burning as you fly away' },
+};
+
+// ===== QUIZ DATA =====
+const QUIZZES = {
+  START_NEBULA: {
+    q: "What force is slowly pulling your gas atoms together right now?",
+    options: ["Heat from a nearby star", "Gravity", "Fusion energy", "Magnetic fields"],
+    correct: 1, hint: "It's the same force that keeps you in your seat!"
+  },
+  PROTOSTAR_SMALL: {
+    q: "How hot must your core get before hydrogen fusion can ignite?",
+    options: ["1 million degrees", "5 million degrees", "10 million degrees", "1 billion degrees"],
+    correct: 2, hint: "Look for the bolded temperature in the text above!"
+  },
+  SUN_LIKE: {
+    q: "Inside your core right now, which two forces are perfectly balanced?",
+    options: ["Heat and magnetism", "Gravity pulling in and fusion pushing out", "Pressure and vacuum", "Light and electricity"],
+    correct: 1, hint: "This is THE most important concept in the whole story!"
+  },
+  FIELD_DAY: {
+    q: "How long will you burn quietly if you stay in perfect balance?",
+    options: ["100 million years", "1 billion years", "10 billion years", "1 trillion years"],
+    correct: 2, hint: "Check the bold number in the text!"
+  },
+  MR_WARD_TELESCOPE: {
+    q: "How far does your fusion light travel before hitting Mr. Ward's lens?",
+    options: ["1 million miles", "10 million miles", "93 million miles", "930 million miles"],
+    correct: 2, hint: "The number is in the real photo caption below!"
+  },
+  RED_GIANT: {
+    q: "When hydrogen fuel runs out and fusion drops, what happens to your CORE?",
+    options: ["It expands and cools", "It shrinks and gets even hotter", "It stops moving", "It turns into iron"],
+    correct: 1, hint: "Gravity is squeezing harder now with less fusion fighting back — what does squeezing do?"
+  },
+  PLANETARY_NEBULA: {
+    q: "After your outer layers drift away, what are you left with?",
+    options: ["Nothing — you're gone", "A black hole", "A tiny white-hot core about the size of Earth", "A giant red cloud"],
+    correct: 2, hint: "The text tells you exactly what remains!"
+  },
+  PROTOSTAR_BIG: {
+    q: "You've eaten a LOT of gas. How many times more massive than the Sun are you already?",
+    options: ["2 times", "5 times", "10 times", "20 times"],
+    correct: 3, hint: "Look for the number in the text above!"
+  },
+  BLUE_GIANT: {
+    q: "How much faster are you burning fuel compared to our Sun?",
+    options: ["10 times faster", "1,000 times faster", "1 million times faster", "1 billion times faster"],
+    correct: 2, hint: "Look for the bold comparison in the text!"
+  },
+  DISK_FORMATION: {
+    q: "The dark rings in your protoplanetary disk are caused by what?",
+    options: ["Shadows from passing comets", "Areas where gas cooled", "Gaps where planets are already forming", "Magnetic field lines"],
+    correct: 2, hint: "What could clear a gap in a spinning disk of gas and dust?"
+  },
+  SUPERGIANT_BORN: {
+    q: "If you replaced our Sun right now, how far out would you extend?",
+    options: ["To Mercury", "To Earth", "To Mars", "Past Jupiter"],
+    correct: 3, hint: "Check the real photo description of Betelgeuse!"
+  },
+  SUPERGIANT_AGE: {
+    q: "Why does fusion STOP when your core becomes iron?",
+    options: ["Iron is too cold", "Iron absorbs energy instead of releasing it — it's a dead end", "Iron is too light", "You run out of gravity"],
+    correct: 1, hint: "Every other element releases energy when fused. Iron is different — what does it do instead?"
+  },
+  SUPERNOVA: {
+    q: "How long do you outshine the entire Milky Way after you explode?",
+    options: ["One hour", "One day", "Three weeks", "Three years"],
+    correct: 2, hint: "Look for the bold time period in the text!"
+  },
+  BLACK_HOLE: {
+    q: "What happened to all the fusion energy that once burned inside you?",
+    options: ["It's still burning deep inside", "There is no more fusion — gravity has completely won", "It became heat", "It escaped as light"],
+    correct: 1, hint: "Read the very first sentence of this scene."
+  },
+  BINARY_FORM: {
+    q: "How common are binary star systems in the Milky Way?",
+    options: ["Very rare — about 1 in 20 stars", "About 1 in 5 stars", "About half of all stars", "Almost all stars"],
+    correct: 2, hint: "Check the real photo caption at the bottom!"
+  },
+  GALAXY_YEET: {
+    q: "How fast are you traveling as a hypervelocity star?",
+    options: ["100 km/s", "1,000 km/s", "10,000 km/s", "The speed of light"],
+    correct: 1, hint: "Look for the bold speed in the text above!"
+  },
+  GAS_GIANT_FORM: {
+    q: "Why can't you become a star even though you're made of hydrogen?",
+    options: ["You're the wrong color", "You don't have enough mass to heat your core to 10 million degrees", "You have too much iron", "You're spinning too fast"],
+    correct: 1, hint: "What temperature does the core need to reach before fusion can start?"
+  }
+};
+
+// ===== GRAVITY / FUSION STATE DATA =====
+const GRAVITY_STATES = {
+  SUN_LIKE:       { state: 'balanced',       label: 'PERFECTLY BALANCED',                   gIn: 5, fOut: 5 },
+  BLUE_GIANT:     { state: 'intense',        label: 'BALANCED — BUT BURNING A MILLION× FASTER', gIn: 8, fOut: 8 },
+  SUPERGIANT_AGE: { state: 'tipping',        label: 'GRAVITY IS WINNING...',                gIn: 9, fOut: 4 },
+  BLACK_HOLE:     { state: 'won',            label: 'GRAVITY HAS WON — COMPLETELY',         gIn: 10, fOut: 0 },
+  END_WHITE_DWARF:{ state: 'balanced',       label: 'GRAVITY WON — GENTLY',                 gIn: 4, fOut: 0 },
+  END_NEUTRON_STAR:{ state: 'won',           label: 'GRAVITY CRUSHED EVERYTHING',            gIn: 10, fOut: 0 },
+};
+
+// ===== MASS PATH TRACKER =====
+// Remembers which mass path the player chose so we can show a banner
+const MASS_LABELS = {
+  PROTOSTAR_SMALL:  { emoji: '🟡', label: 'Low-Mass Star', desc: 'You chose to stay small — like our Sun or smaller.' },
+  PROTOSTAR_BIG:    { emoji: '🔵', label: 'High-Mass Star', desc: 'You chose to grow massive — 20× the Sun or more.' },
+  BINARY_FORM:      { emoji: '⚡', label: 'Binary Star System', desc: 'You collided and formed a pair of stars.' },
+  SUN_LIKE:         { emoji: '🟡', label: 'Low-Mass Star', desc: 'You stayed small — living billions of years in balance.' },
+  BLUE_GIANT:       { emoji: '🔵', label: 'High-Mass Star', desc: 'You are massive — burning fast, living short.' },
+  SUPERGIANT_BORN:  { emoji: '🔴', label: 'Super High-Mass Star', desc: 'You are enormous — 30+ solar masses. Supernova incoming.' },
+  SUPERGIANT_AGE:   { emoji: '🔴', label: 'Super High-Mass Star', desc: 'You are enormous — 30+ solar masses. Supernova incoming.' },
+  DISK_FORMATION:   { emoji: '🔵', label: 'High-Mass Star', desc: 'You are massive and spinning fast.' },
+  RED_GIANT:        { emoji: '🟡', label: 'Low-Mass Star', desc: 'You lived long and are now aging gracefully.' },
+  PLANETARY_NEBULA: { emoji: '🟡', label: 'Low-Mass Star', desc: 'Low-mass stars die beautifully — no explosion needed.' },
+  FIELD_DAY:        { emoji: '🟡', label: 'Low-Mass Star', desc: 'You are steady, warm, and stable — just like our Sun.' },
+  MR_WARD_TELESCOPE:{ emoji: '🟡', label: 'Low-Mass Star', desc: 'A quiet, long-lived yellow star.' },
+  SUPERNOVA:        { emoji: '🔴', label: 'High-Mass Star → SUPERNOVA', desc: 'Only massive stars explode as supernovas.' },
+  BLACK_HOLE:       { emoji: '⚫', label: 'Black Hole', desc: 'Only the most massive stars end this way.' },
+  GALAXY_YEET:      { emoji: '⚡', label: 'Hypervelocity Star', desc: 'Ejected from a binary or black hole slingshot.' },
+  GAS_GIANT_FORM:   { emoji: '🪐', label: 'Gas Giant Planet', desc: 'Too small for fusion — you became a planet instead.' },
+};
+
+// ===== STATE =====
+let currentNodeId = null;
+let currentView = 'start'; // 'start' | 'node' | 'ending' | 'badges'
+window._quizPassed = {};
+
+// ===== STAR LIFETIME TIMELINES =====
+const TIMELINES = {
+  END_BROWN_DWARF:   { total: 'Trillions of years',  color: '#8b5e3c', steps: [{ label: 'Collapsing nebula', dur: '~1 million years' }, { label: 'Glowing faintly (forever)', dur: 'Trillions of years' }], note: 'Never ignited — no fusion ever happened.' },
+  END_TOO_HOT:       { total: '~10 billion years',   color: '#ffe066', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence (fusion!)', dur: '~10 billion years' }], note: 'A Sun-like star — steady for 10 billion years.' },
+  END_ECLIPSE:       { total: '~10 billion years',   color: '#ffe066', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence (fusion!)', dur: '~10 billion years' }], note: 'A perfectly ordinary Sun-like star.' },
+  END_TELESCOPE_FAN: { total: '~10 billion years',   color: '#ffe066', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence (fusion!)', dur: '~10 billion years' }], note: 'Still burning steadily. Mr. Ward is still watching.' },
+  END_ATE_EARTH:     { total: '~11 billion years',   color: '#ff8c44', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence', dur: '~10 billion years' }, { label: 'Red giant (expanding!)', dur: '~1 billion years' }], note: 'Low-mass stars expand gently before dying.' },
+  END_WHITE_DWARF:   { total: '~11 billion years + cooling', color: '#ddeeff', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence', dur: '~10 billion years' }, { label: 'Red giant', dur: '~1 billion years' }, { label: 'Planetary nebula → White dwarf', dur: 'Then trillions cooling' }], note: 'The quietest, longest-lived stellar fate.' },
+  END_REBIRTH:       { total: '~11 billion years',   color: '#4ac1e0', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence', dur: '~10 billion years' }, { label: 'Red giant / Supernova', dur: '~1 billion years' }, { label: 'Atoms scattered → new stars', dur: 'Eternal cycle' }], note: 'Your atoms will outlive you by billions of years.' },
+  END_NOVA_FLASH:    { total: '~11 billion years',   color: '#ffe066', steps: [{ label: 'Main sequence', dur: '~10 billion years' }, { label: 'Red giant', dur: '~1 billion years' }, { label: 'Nova flash!', dur: 'Days' }, { label: 'White dwarf cooling', dur: 'Trillions of years' }], note: 'One last burst, then eternal quiet.' },
+  END_ALIEN_LIFE:    { total: '~10 billion years',   color: '#4ade80', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence (life evolves!)', dur: '~10 billion years' }], note: 'You gave an alien civilization 4 billion years to evolve.' },
+  END_ROAST_PLANET:  { total: '~10 billion years',   color: '#f87171', steps: [{ label: 'Protostar', dur: '~50 million years' }, { label: 'Main sequence (too hot for life)', dur: '~10 billion years' }], note: 'The planet had no chance from day one.' },
+  END_ATE_PLANET:    { total: 'Millions of years',   color: '#8eceff', steps: [{ label: 'Protostar', dur: '~1 million years' }, { label: 'Blue giant main sequence', dur: 'A few million years' }], note: 'High-mass stars burn so fast they only live a few million years.' },
+  END_ATE_BROWN_DWARF:{ total: 'Millions of years',  color: '#8eceff', steps: [{ label: 'Protostar', dur: '~1 million years' }, { label: 'Giant eating a neighbor', dur: 'A few million years' }], note: 'Your enlarged mass just shortened your remaining lifespan.' },
+  END_NEUTRON_STAR:  { total: '~10 million years',   color: '#d946a8', steps: [{ label: 'Protostar', dur: '~100,000 years' }, { label: 'Blue giant main sequence', dur: '~10 million years' }, { label: 'Red supergiant', dur: '~100,000 years' }, { label: 'SUPERNOVA → Neutron star', dur: '<1 second collapse' }], note: 'High-mass stars live fast and die violently.' },
+  END_EAT_STAR:      { total: 'Billions of years (as a black hole)', color: '#888', steps: [{ label: 'Massive star life', dur: '~10 million years' }, { label: 'SUPERNOVA', dur: '< 1 second' }, { label: 'Black hole (eating stars)', dur: 'Billions of years' }], note: 'Black holes outlive everything. Even the galaxy.' },
+  END_LONELY_HOLE:   { total: 'Longer than the universe\'s current age', color: '#555', steps: [{ label: 'Massive star life', dur: '~10 million years' }, { label: 'SUPERNOVA → Black hole', dur: '< 1 second' }, { label: 'Drifting alone', dur: 'Trillions of years' }, { label: 'Evaporating via Hawking radiation', dur: '10⁶⁷ years' }], note: 'The last black holes will outlive the stars by unimaginable timescales.' },
+  END_BH_MERGER:     { total: 'Billions of years', color: '#aaaaff', steps: [{ label: 'Both stars: massive star lives', dur: 'Millions of years each' }, { label: 'Both explode → two black holes', dur: 'Microseconds each' }, { label: 'Spiraling together', dur: 'Billions of years' }, { label: 'MERGER → gravitational waves!', dur: 'Fraction of a second' }], note: 'The merger that made LIGO shake was a billion years in the making.' },
+  END_BINARY_MERGE:  { total: 'Millions of years',  color: '#ff8c66', steps: [{ label: 'Two protostars form', dur: '~1 million years' }, { label: 'Binary orbit slowly tightening', dur: 'Millions of years' }, { label: 'MERGER → supergiant!', dur: 'Seconds' }], note: 'The new merged star will likely end in a supernova.' },
+  END_NEW_GALAXY:    { total: 'Billions of years',  color: '#4ac1e0', steps: [{ label: 'Star life (any path)', dur: 'Millions–billions of years' }, { label: 'Slingshot across intergalactic space', dur: 'Millions of years of travel' }, { label: 'Arrive in new galaxy', dur: 'Still burning!' }], note: 'Your journey across intergalactic space alone took millions of years.' },
+  END_PANCAKE:       { total: 'Milliseconds (at the end)', color: '#f87171', steps: [{ label: 'Star life', dur: 'Millions–billions of years' }, { label: 'Hypervelocity flight', dur: 'Millions of years' }, { label: 'Planet collision at 1000 km/s', dur: 'Milliseconds' }], note: 'A long life ended in an instant.' },
+  END_WANDERER:      { total: 'Effectively forever', color: '#4a5568', steps: [{ label: 'Star life', dur: 'Millions–billions of years' }, { label: 'Hypervelocity flight into intergalactic void', dur: 'Billions of years' }, { label: 'Fusion fades', dur: 'Eventually...' }, { label: 'Cold dark remnant drifting', dur: 'Forever' }], note: 'The most isolated fate in the universe.' },
+  END_GAS_GIANT:     { total: 'Billions of years (orbiting a star)', color: '#8eceff', steps: [{ label: 'Gas cloud collapses — too small for fusion', dur: '~1 million years' }, { label: 'Captured by nearby star', dur: 'Immediate' }, { label: 'Gas giant orbit — no fusion ever', dur: 'Billions of years' }], note: 'Gas giants can outlast many stars. Jupiter will still be here long after our Sun becomes a red giant.' },
+};
+
+function renderTimeline(card, endingId) {
+  const tl = TIMELINES[endingId];
+  if (!tl) return;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'margin-top:24px;padding:18px 16px;background:rgba(5,8,20,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:10px;';
+  const eyebrow = document.createElement('div');
+  eyebrow.style.cssText = 'font-family:Cinzel,serif;font-size:0.65rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;';
+  eyebrow.textContent = '⏱ Your Star\'s Life Timeline';
+  wrap.appendChild(eyebrow);
+
+  const totalLine = document.createElement('div');
+  totalLine.style.cssText = `font-family:Cinzel,serif;font-size:0.9rem;font-weight:700;color:${tl.color};margin-bottom:14px;`;
+  totalLine.textContent = `Total lifespan: ${tl.total}`;
+  wrap.appendChild(totalLine);
+
+  tl.steps.forEach((step, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:6px;';
+    const dot = document.createElement('div');
+    dot.style.cssText = `width:10px;height:10px;border-radius:50%;background:${tl.color};flex-shrink:0;opacity:${0.4 + (i / tl.steps.length) * 0.6};`;
+    const line = i < tl.steps.length - 1 ? `<div style="width:2px;height:18px;background:${tl.color};opacity:0.25;margin-left:4px;margin-bottom:2px;"></div>` : '';
+    const stepWrap = document.createElement('div');
+    stepWrap.style.cssText = 'flex:1;';
+    stepWrap.innerHTML = `<span style="font-size:0.82rem;color:var(--cream);">${step.label}</span><br><span style="font-size:0.72rem;color:var(--text-muted);">${step.dur}</span>`;
+    row.appendChild(dot);
+    row.appendChild(stepWrap);
+    wrap.appendChild(row);
+  });
+
+  if (tl.note) {
+    const note = document.createElement('p');
+    note.style.cssText = 'font-size:0.75rem;color:var(--text-muted);font-style:italic;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);line-height:1.5;';
+    note.textContent = tl.note;
+    wrap.appendChild(note);
+  }
+  card.appendChild(wrap);
+}
+
+// ===== IMAGE PRELOADER =====
+function preloadAllImages() {
+  Object.values(IMG).forEach(url => { const i = new Image(); i.src = url; });
+}
+
+// ===== HYDROGEN FUEL GAUGE RENDERER =====
+function renderFuelGauge(card, nodeId) {
+  const fuel = H_FUEL[nodeId];
+  if (!fuel) return;
+  const pct = fuel.pct;
+  const color = pct > 60 ? '#4ade80' : pct > 25 ? '#f4c430' : pct > 5 ? '#f97316' : '#f87171';
+  const gauge = document.createElement('div');
+  gauge.className = 'fuel-gauge';
+  gauge.innerHTML = `
+    <span class="fuel-icon">⛽</span>
+    <span class="fuel-label">H Fuel</span>
+    <div class="fuel-bar-wrap"><div class="fuel-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+    <span class="fuel-pct" style="color:${color}">${pct}%</span>
+  `;
+  const sub = document.createElement('div');
+  sub.style.cssText = 'font-size:0.7rem;color:var(--text-muted);font-style:italic;margin-top:3px;padding:0 2px;';
+  sub.textContent = fuel.label;
+  // Insert before story text (at top of card, after title)
+  card.appendChild(gauge);
+}
+
+// ===== MASS BANNER RENDERER =====
+function renderMassBanner(container, nodeId) {
+  const data = MASS_LABELS[nodeId];
+  if (!data) return;
+  const banner = document.createElement('div');
+  banner.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 16px;background:rgba(244,196,48,0.07);border-bottom:2px solid rgba(244,196,48,0.2);font-size:0.78rem;color:var(--text-muted);';
+  banner.innerHTML = `<span style="font-size:1.1rem">${data.emoji}</span><span><strong style="color:var(--gold);font-family:Cinzel,serif">${data.label}</strong> &mdash; ${data.desc}</span>`;
+  container.appendChild(banner);
+}
+
+// ===== GRAVITY / FUSION DIAGRAM RENDERER =====
+function renderGravityDiagram(card, nodeId) {
+  const gs = GRAVITY_STATES[nodeId];
+  if (!gs) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'gf-diagram';
+  const eyebrow = document.createElement('div');
+  eyebrow.className = 'gf-eyebrow';
+  eyebrow.textContent = '⚖️ The Gravity vs. Fusion Balance Right Now';
+  wrap.appendChild(eyebrow);
+
+  const gLen = gs.gIn * 14;
+  const fLen = gs.fOut * 14;
+  const gColor = '#d946a8';
+  const fColor = '#f4c430';
+  const size = 60;
+
+  const svg = `<svg width="280" height="140" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="starGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${gs.fOut === 0 ? '#333' : '#ffe066'}" stop-opacity="1"/>
+        <stop offset="100%" stop-color="${gs.fOut === 0 ? '#111' : '#f4a430'}" stop-opacity="0.7"/>
+      </radialGradient>
+    </defs>
+    <!-- GRAVITY arrows (pointing IN from left/right) -->
+    ${gLen > 0 ? `<line x1="${140 - size/2 - gLen}" y1="70" x2="${140 - size/2 - 4}" y2="70" stroke="${gColor}" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="${140-size/2-4},70 ${140-size/2-14},64 ${140-size/2-14},76" fill="${gColor}"/>
+    <line x1="${140 + size/2 + gLen}" y1="70" x2="${140 + size/2 + 4}" y2="70" stroke="${gColor}" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="${140+size/2+4},70 ${140+size/2+14},64 ${140+size/2+14},76" fill="${gColor}"/>
+    <text x="${140 - size/2 - gLen/2 - 10}" y="62" fill="${gColor}" font-size="9" font-family="sans-serif" text-anchor="middle">GRAVITY</text>
+    <text x="${140 + size/2 + gLen/2 + 10}" y="62" fill="${gColor}" font-size="9" font-family="sans-serif" text-anchor="middle">GRAVITY</text>` : ''}
+    <!-- FUSION arrows (pointing OUT) -->
+    ${fLen > 0 ? `<line x1="${140 - size/2 - 2}" y1="70" x2="${140 - size/2 - fLen - 2}" y2="70" stroke="${fColor}" stroke-width="3" stroke-linecap="round" stroke-dasharray="5,3"/>
+    <polygon points="${140-size/2-fLen-2},70 ${140-size/2-fLen+8},64 ${140-size/2-fLen+8},76" fill="${fColor}"/>
+    <line x1="${140 + size/2 + 2}" y1="70" x2="${140 + size/2 + fLen + 2}" y2="70" stroke="${fColor}" stroke-width="3" stroke-linecap="round" stroke-dasharray="5,3"/>
+    <polygon points="${140+size/2+fLen+2},70 ${140+size/2+fLen-8},64 ${140+size/2+fLen-8},76" fill="${fColor}"/>
+    <text x="${140 - size/2 - fLen/2 - 10}" y="84" fill="${fColor}" font-size="9" font-family="sans-serif" text-anchor="middle">FUSION</text>
+    <text x="${140 + size/2 + fLen/2 + 10}" y="84" fill="${fColor}" font-size="9" font-family="sans-serif" text-anchor="middle">FUSION</text>` : ''}
+    <!-- Star circle -->
+    <circle cx="140" cy="70" r="${size/2}" fill="url(#starGrad)" stroke="${gs.fOut === 0 ? '#333' : '#ffe066'}" stroke-width="1.5"/>
+    <text x="140" y="74" fill="${gs.fOut === 0 ? '#666' : '#0a0e27'}" font-size="9" font-family="sans-serif" text-anchor="middle" font-weight="bold">${gs.fOut === 0 ? 'BLACK' : 'YOU'}</text>
+  </svg>`;
+  wrap.innerHTML += svg;
+
+  const label = document.createElement('div');
+  label.className = `gf-label ${gs.state}`;
+  label.textContent = gs.label;
+  wrap.appendChild(label);
+  card.appendChild(wrap);
+}
+
+// ===== SIZE COMPARISON RENDERER (START_NEBULA only) =====
+function renderSizeComparison(card) {
+  const wrap = document.createElement('div');
+  wrap.className = 'size-compare';
+  const title = document.createElement('div');
+  title.className = 'size-compare-title';
+  title.textContent = '🔭 What you could become — compared to our Sun';
+  wrap.appendChild(title);
+
+  const row = document.createElement('div');
+  row.className = 'size-compare-row';
+
+  const stars = [
+    { r: 14, color: '#8b5e3c', glow: '#8b5e3c', name: 'Brown Dwarf', mass: '< 0.08 Suns', desc: 'Choice B (if you fall short)' },
+    { r: 28, color: '#ffe066', glow: '#f4a430', name: 'Sun-like Star', mass: '~ 1 Sun', desc: 'Choice B (if you just make it)' },
+    { r: 52, color: '#8eceff', glow: '#4ac1e0', name: 'Blue Supergiant', mass: '20+ Suns', desc: 'Choice A' },
+    { r: 80, color: '#ff8c66', glow: '#d946a8', name: 'Hypergiant', mass: '100+ Suns', desc: 'Choice A (extreme)' },
+  ];
+
+  stars.forEach(s => {
+    const starDiv = document.createElement('div');
+    starDiv.className = 'size-star';
+    const circle = document.createElement('div');
+    circle.className = 'size-circle';
+    const diam = s.r * 2;
+    circle.style.cssText = `width:${diam}px;height:${diam}px;background:radial-gradient(circle at 35% 35%, white, ${s.color});box-shadow:0 0 ${s.r*0.6}px ${s.glow};`;
+    starDiv.appendChild(circle);
+    const name = document.createElement('div');
+    name.className = 'size-name';
+    name.style.color = s.color;
+    name.textContent = s.name;
+    starDiv.appendChild(name);
+    const mass = document.createElement('div');
+    mass.className = 'size-mass';
+    mass.textContent = s.mass;
+    starDiv.appendChild(mass);
+    row.appendChild(starDiv);
+  });
+
+  wrap.appendChild(row);
+  const caption = document.createElement('p');
+  caption.style.cssText = 'font-size:0.72rem;color:var(--text-muted);text-align:center;margin-top:8px;font-style:italic;';
+  caption.textContent = 'All drawn to scale relative to each other. The Sun is the second from left.';
+  wrap.appendChild(caption);
+  card.appendChild(wrap);
+}
+
+// ===== ELEMENT FUSION LADDER (SUPERGIANT_AGE only) =====
+function renderElementLadder(card) {
+  const wrap = document.createElement('div');
+  wrap.className = 'element-ladder';
+  const title = document.createElement('div');
+  title.className = 'element-ladder-title';
+  title.textContent = '⚛️ Your Fusion History — Elements You\'ve Already Made';
+  wrap.appendChild(title);
+
+  const rows = [
+    { symbol: 'H', name: 'Hydrogen → Helium', time: 'Millions of years', done: true },
+    { symbol: 'He', name: 'Helium → Carbon', time: 'Thousands of years', done: true },
+    { symbol: 'C', name: 'Carbon → Oxygen', time: 'Hundreds of years', done: true },
+    { symbol: 'O', name: 'Oxygen → Silicon', time: 'Months', done: true },
+    { symbol: 'Si', name: 'Silicon → Iron', time: 'One day', done: true },
+    { symbol: 'Fe', name: 'IRON — cannot fuse! Gravity WINS.', time: '< 1 second', done: false },
+  ];
+
+  rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = `element-row ${r.done ? 'done' : 'danger'}`;
+    row.innerHTML = `<span class="element-symbol">${r.symbol}</span><span class="element-desc">${r.done ? '✓ ' : '✗ '}${r.name}</span><span class="element-time">${r.time}</span>`;
+    wrap.appendChild(row);
+  });
+
+  const note = document.createElement('p');
+  note.style.cssText = 'font-size:0.75rem;color:var(--text-muted);margin-top:10px;font-style:italic;padding:0 4px;line-height:1.5;';
+  note.innerHTML = 'Each stage releases <em>less</em> energy and burns out <em>faster</em>. Iron is the end of the road — fusing iron <strong>absorbs</strong> energy instead of releasing it. The moment your core goes iron, fusion stops and gravity collapses you in under a second.';
+  wrap.appendChild(note);
+  card.appendChild(wrap);
+}
+
+// ===== QUIZ GATE RENDERER =====
+function renderQuizGate(card, nodeId, onPass) {
+  const quiz = QUIZZES[nodeId];
+  if (!quiz) { onPass(); return; }
+  if (window._quizPassed[nodeId]) { onPass(); return; }
+
+  // Locked choices placeholder
+  const locked = document.createElement('div');
+  locked.className = 'choices-locked';
+  locked.textContent = '🔒 Answer the question below to unlock your choices';
+  card.appendChild(locked);
+
+  const gate = document.createElement('div');
+  gate.className = 'quiz-gate';
+  const prompt = document.createElement('div');
+  prompt.className = 'quiz-prompt';
+  prompt.textContent = '❓ Quick check — read carefully before you choose:';
+  gate.appendChild(prompt);
+  const q = document.createElement('div');
+  q.className = 'quiz-question';
+  q.textContent = quiz.q;
+  gate.appendChild(q);
+
+  const opts = document.createElement('div');
+  opts.className = 'quiz-options';
+
+  quiz.options.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = text;
+    btn.addEventListener('click', () => {
+      // Disable all options
+      opts.querySelectorAll('.quiz-opt').forEach(b => b.classList.add('disabled'));
+      const feedback = document.createElement('div');
+      if (i === quiz.correct) {
+        btn.classList.add('correct');
+        feedback.className = 'quiz-feedback correct';
+        feedback.textContent = '✓ Correct! Choices unlocked.';
+        gate.appendChild(feedback);
+        window._quizPassed[nodeId] = true;
+        setTimeout(() => {
+          locked.remove();
+          gate.remove();
+          onPass();
+        }, 900);
+      } else {
+        btn.classList.add('wrong');
+        feedback.className = 'quiz-feedback wrong';
+        feedback.innerHTML = `✗ Not quite. <em>Hint: ${quiz.hint}</em> — re-read and try again!`;
+        gate.appendChild(feedback);
+        setTimeout(() => {
+          opts.querySelectorAll('.quiz-opt').forEach(b => { b.classList.remove('disabled','wrong','correct'); });
+          feedback.remove();
+        }, 2200);
+      }
+    });
+    opts.appendChild(btn);
+  });
+
+  gate.appendChild(opts);
+  card.appendChild(gate);
+}
+
+// ===== REAL PHOTO STRIP RENDERER =====
+function renderRealStrip(card, id) {
+  const data = REAL_PHOTOS[id];
+  if (!data) return;
+  const strip = document.createElement('div');
+  strip.className = 'real-strip';
+  const img = document.createElement('img');
+  img.src = data.image;
+  img.alt = data.wikiLabel;
+  img.className = 'real-strip-img';
+  img.loading = 'lazy';
+  img.onerror = function() { this.style.display = 'none'; };
+  strip.appendChild(img);
+  const body = document.createElement('div');
+  body.className = 'real-strip-body';
+  const eyebrow = document.createElement('div');
+  eyebrow.className = 'real-strip-eyebrow';
+  eyebrow.textContent = '📷 Real Photo';
+  body.appendChild(eyebrow);
+  const caption = document.createElement('p');
+  caption.className = 'real-strip-caption';
+  caption.textContent = data.caption;
+  body.appendChild(caption);
+  const link = document.createElement('a');
+  link.className = 'real-strip-link';
+  link.href = data.wiki;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.innerHTML = `→ Wikipedia: ${data.wikiLabel}`;
+  body.appendChild(link);
+  strip.appendChild(body);
+  card.appendChild(strip);
+}
+
+// ===== RENDER ENGINE =====
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  if (currentView === 'start') {
+    renderStart(app);
+  } else if (currentView === 'node') {
+    renderNode(app, currentNodeId);
+  } else if (currentView === 'ending') {
+    renderEnding(app, currentNodeId);
+  } else if (currentView === 'badges') {
+    renderBadgeWall(app);
+  }
+}
+
+function badgeCountHTML() {
+  const count = getBadges().length;
+  const total = Object.keys(ENDINGS).length;
+  return `<span class="badge-count">${count}</span> / ${total} Endings Found`;
+}
+
+function renderCounterBar(container) {
+  const bar = document.createElement('div');
+  bar.className = 'counter-bar';
+  bar.innerHTML = `<span>${badgeCountHTML()}</span>`;
+  const wallBtn = document.createElement('button');
+  wallBtn.className = 'badge-wall-link';
+  wallBtn.textContent = '🏆 Badge Wall';
+  wallBtn.addEventListener('click', () => { currentView = 'badges'; render(); });
+  bar.appendChild(wallBtn);
+  container.appendChild(bar);
+}
+
+function renderStart(container) {
+  const div = document.createElement('div');
+  div.className = 'scene start-screen';
+
+  const img = document.createElement('img');
+  img.src = IMG.pillars;
+  img.alt = 'Pillars of Creation nebula';
+  img.className = 'start-hero';
+  img.loading = 'lazy';
+  div.appendChild(img);
+
+  const title = document.createElement('h1');
+  title.className = 'big-title';
+  title.textContent = 'Star Stuff';
+  div.appendChild(title);
+
+  const sub = document.createElement('p');
+  sub.className = 'subtitle';
+  sub.textContent = 'The Adventure';
+  div.appendChild(sub);
+
+  const intro = document.createElement('div');
+  intro.className = 'start-intro';
+  intro.innerHTML = `
+    <p>You are a tiny wisp of hydrogen gas. You are about to become a star.</p>
+    <br>
+    <p>Every star is a tug-of-war between <strong>gravity pulling inward</strong> and <strong>fusion pushing outward</strong>. The choices you make will decide your fate — will you live quietly for billions of years, or blaze bright and explode in a supernova?</p>
+    <br>
+    <p style="color:var(--gold); font-style:italic;">There are 20 different endings to discover. How many can you find?</p>
+  `;
+  div.appendChild(intro);
+
+  const buttons = document.createElement('div');
+  buttons.className = 'start-buttons';
+
+  const startBtn = document.createElement('button');
+  startBtn.className = 'btn-primary';
+  startBtn.textContent = '🚀 Begin the Adventure';
+  startBtn.style.width = '100%';
+  startBtn.addEventListener('click', () => {
+    currentNodeId = 'START_NEBULA';
+    currentView = 'node';
+    render();
+  });
+  buttons.appendChild(startBtn);
+
+  const wallBtn = document.createElement('button');
+  wallBtn.className = 'btn-secondary';
+  wallBtn.style.width = '100%';
+  wallBtn.innerHTML = `🏆 Badge Wall (${getBadges().length} / ${Object.keys(ENDINGS).length})`;
+  wallBtn.addEventListener('click', () => { currentView = 'badges'; render(); });
+  buttons.appendChild(wallBtn);
+
+  div.appendChild(buttons);
+  container.appendChild(div);
+}
+
+function buildChoices(card, node) {
+  const choicesDiv = document.createElement('div');
+  choicesDiv.className = 'choices';
+  const letters = ['A', 'B', 'C', 'D'];
+  node.choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${letters[i]}</span>${choice.label}`;
+    btn.addEventListener('click', () => {
+      const dest = choice.next;
+      if (NODES[dest]) {
+        currentNodeId = dest;
+        currentView = 'node';
+        if (dest === 'SUPERNOVA') {
+          render();
+          setTimeout(() => {
+            const el = document.getElementById('supernova-card');
+            if (el) el.classList.add('shake');
+          }, 50);
+        } else {
+          render();
+        }
+      } else if (ENDINGS[dest]) {
+        const wasNew = addBadge(dest);
+        currentNodeId = dest;
+        currentView = 'ending';
+        window._justUnlocked = wasNew;
+        render();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    choicesDiv.appendChild(btn);
+  });
+  card.appendChild(choicesDiv);
+}
+
+function renderNode(container, nodeId) {
+  const node = NODES[nodeId];
+  if (!node) { currentNodeId = 'START_NEBULA'; render(); return; }
+
+  renderCounterBar(container);
+
+  const scene = document.createElement('div');
+  scene.className = 'scene';
+
+  // Mass path banner (shown on all nodes after the opening choice)
+  if (nodeId !== 'START_NEBULA') renderMassBanner(scene, nodeId);
+
+  // Hero image
+  const heroWrap = document.createElement('div');
+  heroWrap.className = 'hero-image-wrap';
+  const heroImg = document.createElement('img');
+  heroImg.src = node.image;
+  heroImg.alt = node.title;
+  heroImg.loading = 'lazy';
+  heroImg.onerror = function() { this.src = IMG.pillars; };
+  heroWrap.appendChild(heroImg);
+  scene.appendChild(heroWrap);
+
+  // Card
+  const card = document.createElement('div');
+  card.className = 'scene-card';
+  if (node.isSupernova) card.id = 'supernova-card';
+
+  const titleEl = document.createElement('h2');
+  titleEl.className = 'scene-title';
+  titleEl.textContent = node.title;
+  card.appendChild(titleEl);
+
+  // Hydrogen fuel gauge
+  renderFuelGauge(card, nodeId);
+
+  node.text.forEach(para => {
+    const p = document.createElement('p');
+    p.className = 'story-text';
+    p.innerHTML = para;
+    card.appendChild(p);
+  });
+
+  // Special inserts after text, before choices
+  if (nodeId === 'START_NEBULA') renderSizeComparison(card);
+  if (nodeId === 'SUPERGIANT_AGE') renderElementLadder(card);
+  renderGravityDiagram(card, nodeId);
+
+  // Comprehension quiz gate — choices only appear after correct answer
+  renderQuizGate(card, nodeId, () => buildChoices(card, node));
+
+  // Concept tag
+  if (node.concept) {
+    const ct = document.createElement('div');
+    ct.className = 'concept-tag';
+    ct.innerHTML = `🔬 <strong>Concept:</strong> ${node.concept}`;
+    card.appendChild(ct);
+  }
+
+  // Real photo strip
+  renderRealStrip(card, nodeId);
+
+  scene.appendChild(card);
+  container.appendChild(scene);
+}
+
+function renderEnding(container, endingId) {
+  const ending = ENDINGS[endingId];
+  if (!ending) { currentView = 'start'; render(); return; }
+
+  renderCounterBar(container);
+
+  const scene = document.createElement('div');
+  scene.className = 'scene';
+
+  // Hero image
+  const heroWrap = document.createElement('div');
+  heroWrap.className = 'hero-image-wrap';
+  const heroImg = document.createElement('img');
+  heroImg.src = ending.image;
+  heroImg.alt = ending.title;
+  heroImg.loading = 'lazy';
+  heroImg.onerror = function() { this.src = IMG.pillars; };
+  heroWrap.appendChild(heroImg);
+  scene.appendChild(heroWrap);
+
+  const card = document.createElement('div');
+  card.className = 'scene-card';
+
+  // Badge animation
+  const badgeDiv = document.createElement('div');
+  badgeDiv.className = window._justUnlocked ? 'ending-badge-unlocked' : 'ending-badge-unlocked already-had';
+  badgeDiv.textContent = ending.emoji;
+  card.appendChild(badgeDiv);
+
+  if (window._justUnlocked) {
+    const newLabel = document.createElement('div');
+    newLabel.className = 'badge-new-label';
+    newLabel.textContent = '✦ ENDING UNLOCKED ✦';
+    card.appendChild(newLabel);
+  }
+
+  const titleEl = document.createElement('h2');
+  titleEl.className = 'scene-title';
+  titleEl.textContent = ending.title;
+  card.appendChild(titleEl);
+
+  const p = document.createElement('p');
+  p.className = 'story-text';
+  p.innerHTML = ending.text;
+  card.appendChild(p);
+
+  if (ending.concept) {
+    const ct = document.createElement('div');
+    ct.className = 'concept-tag';
+    ct.innerHTML = `🔬 <strong>Concept:</strong> ${ending.concept}`;
+    card.appendChild(ct);
+  }
+
+  // Timeline
+  renderTimeline(card, endingId);
+
+  // Real photo strip
+  renderRealStrip(card, endingId);
+
+  const actions = document.createElement('div');
+  actions.className = 'ending-actions';
+
+  const restartBtn = document.createElement('button');
+  restartBtn.className = 'btn-primary';
+  restartBtn.textContent = '🚀 Restart Adventure';
+  restartBtn.addEventListener('click', () => {
+    currentNodeId = 'START_NEBULA';
+    currentView = 'node';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  actions.appendChild(restartBtn);
+
+  const wallBtn = document.createElement('button');
+  wallBtn.className = 'btn-secondary';
+  wallBtn.innerHTML = `🏆 View Badges (${getBadges().length} / ${Object.keys(ENDINGS).length})`;
+  wallBtn.addEventListener('click', () => { currentView = 'badges'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  actions.appendChild(wallBtn);
+
+  card.appendChild(actions);
+  scene.appendChild(card);
+  container.appendChild(scene);
+}
+
+function renderBadgeWall(container) {
+  const badges = getBadges();
+  const total = Object.keys(ENDINGS).length;
+  const allEndingIds = Object.keys(ENDINGS);
+
+  const page = document.createElement('div');
+  page.className = 'scene badge-wall-page';
+
+  const header = document.createElement('div');
+  header.className = 'badge-wall-header';
+  header.innerHTML = `
+    <h1>Badge Wall</h1>
+    <p class="progress"><span>${badges.length}</span> / ${total} Endings Found</p>
+  `;
+  page.appendChild(header);
+
+  const grid = document.createElement('div');
+  grid.className = 'badge-grid';
+
+  allEndingIds.forEach(id => {
+    const ending = ENDINGS[id];
+    const unlocked = badges.includes(id);
+    const card = document.createElement('div');
+    card.className = `badge-card ${unlocked ? 'unlocked' : 'locked'}`;
+
+    const img = document.createElement('img');
+    img.src = ending.image;
+    img.alt = unlocked ? ending.title : '???';
+    img.className = 'badge-img';
+    img.loading = 'lazy';
+    img.onerror = function() { this.src = IMG.pillars; };
+    card.appendChild(img);
+
+    const info = document.createElement('div');
+    info.className = 'badge-info';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'badge-title';
+    titleEl.textContent = unlocked ? `${ending.emoji} ${ending.title}` : '???';
+    info.appendChild(titleEl);
+    card.appendChild(info);
+
+    if (unlocked) {
+      card.addEventListener('click', () => {
+        window._justUnlocked = false;
+        currentNodeId = id;
+        currentView = 'ending';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      card.style.cursor = 'pointer';
+    }
+
+    grid.appendChild(card);
+  });
+
+  page.appendChild(grid);
+
+  const wallActions = document.createElement('div');
+  wallActions.className = 'badge-wall-actions';
+
+  const adventureBtn = document.createElement('button');
+  adventureBtn.className = 'btn-primary';
+  adventureBtn.textContent = '🚀 Restart Adventure';
+  adventureBtn.addEventListener('click', () => {
+    currentNodeId = 'START_NEBULA';
+    currentView = 'node';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  wallActions.appendChild(adventureBtn);
+
+  const homeBtn = document.createElement('button');
+  homeBtn.className = 'btn-secondary';
+  homeBtn.textContent = '🏠 Home Screen';
+  homeBtn.addEventListener('click', () => { currentView = 'start'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  wallActions.appendChild(homeBtn);
+
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'btn-danger';
+  clearBtn.textContent = 'Clear all badges';
+  clearBtn.addEventListener('click', () => {
+    if (confirm('Clear all your badges and start fresh? This cannot be undone.')) {
+      clearBadges();
+      render();
+    }
+  });
+  wallActions.appendChild(clearBtn);
+
+  page.appendChild(wallActions);
+  container.appendChild(page);
+}
+
+// ===== INITIAL RENDER =====
+preloadAllImages();
+render();
+</script>
+</body>
+</html>

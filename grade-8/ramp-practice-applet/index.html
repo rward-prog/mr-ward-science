@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murphy's Food Mission</title>
+<script src="https://murphy-photos.vercel.app/murphy.js"></script>
+<style>
+:root{--navy:#0B2E6B;--blue:#0B5FD8;--mag:#E6007E;--amb:#F5A300;--grn:#12875F;--red:#c62828;--bg:#f1f5fb;--ink:#14213d;--line:#d5deee}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:23px;margin:0}
+header span{opacity:.85;font-size:14px}
+header a{margin-left:auto;color:#fff;font-weight:700;font-size:14px}
+.layout{max-width:1260px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(11,46,107,.13);padding:12px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--navy);text-transform:uppercase;letter-spacing:.6px}
+.scene{position:relative;padding:0;overflow:hidden}
+canvas{display:block;width:100%;height:auto;background:#dff0ff}
+.bubble{background:#fff;border-bottom:2px solid var(--line);padding:8px 14px;font-size:15px;line-height:1.3;min-height:56px}
+.bubble b{color:var(--mag)}
+.bubble i{display:block;font-size:12px;color:#55607a;margin-top:2px}
+.murphy{position:absolute;pointer-events:none}
+.murphy img{width:100%;height:100%;object-fit:contain;display:block}
+.murphy .emoji{display:none;font-size:34px;text-align:center;line-height:1}
+.murphy.noimg img{display:none}
+.murphy.noimg .emoji{display:block}
+.step{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin-bottom:6px}
+.step .num{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.step.off{opacity:.45}
+.ctl{margin:6px 0 12px}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:2px}
+.ctl label span{color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+input[type=range]:disabled{opacity:.4}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+button.main{flex:1 1 100%;font:inherit;font-size:19px;font-weight:800;padding:11px;border:0;border-radius:12px;background:var(--mag);color:#fff;cursor:pointer;box-shadow:0 3px 0 #a0005a}
+button.main:disabled{background:#b9c3d8;box-shadow:none;cursor:default}
+button.alt{background:var(--navy);box-shadow:0 3px 0 #061a3d}
+button.sec{flex:1;font:inherit;font-weight:700;padding:9px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.sec:disabled{opacity:.4;cursor:default}
+.rd{border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+.rd .t{font-size:12px;font-weight:700;color:#5b6784;text-transform:uppercase;letter-spacing:.5px}
+.rd .v{font-size:26px;font-weight:800;color:var(--navy)}
+.rd .v small{font-size:14px;font-weight:700;color:#5b6784}
+.bar{height:10px;background:#e6ecf7;border-radius:5px;position:relative;overflow:visible}
+.bar i{display:block;height:100%;width:0;background:var(--grn);border-radius:5px}
+.bar .lim{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red)}
+.note{font-size:12px;color:#5b6784;line-height:1.35;margin-top:3px}
+.eqs{font-size:16px;line-height:2.1}
+.eq{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:14px;line-height:1.25;margin:0 3px}
+.fr span:first-child{border-bottom:2px solid var(--ink);padding:0 3px}
+.eq .n{color:var(--blue)}
+.banner{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.4;margin-bottom:10px}
+.banner.info{background:#eaf1fd;border:2px solid var(--blue)}
+.banner.good{background:#e2f6ee;border:2px solid var(--grn)}
+.banner.bad{background:#fdeaea;border:2px solid var(--red)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:8px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--navy);color:#fff;font-size:14px}
+td.k{text-align:left;font-weight:700}
+td.w{font-weight:800;color:var(--grn)}
+td.x{color:var(--red);font-weight:700}
+.go{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:12px;background:var(--grn);color:#fff;font-weight:800;text-decoration:none;font-size:17px}
+#after{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Murphy's Food Mission</h1>
+  <span>Get Murphy up to the goal. Can Mr. Ward do it?</span>
+  <a href="https://murphys-work-game.vercel.app">Skip the intro →</a>
+</header>
+
+<div class="layout">
+  <div>
+    <div class="card scene">
+      <div class="bubble" id="bubble"></div>
+      <canvas id="cv" width="840" height="340"></canvas>
+      <div class="murphy" id="murphy"><img id="mimg" data-murphy="hopeful" data-cutout alt="Murphy in the cart"><div class="emoji">🐕</div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px" id="after">
+      <div class="banner good" id="winBanner"></div>
+      <h2>Lift vs. ramp</h2>
+      <table>
+        <thead><tr><th></th><th>Straight lift</th><th>Your ramp</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Force F</td><td class="x" id="cF1"></td><td id="cF2"></td></tr>
+          <tr><td class="k">Distance d</td><td id="cD1"></td><td id="cD2"></td></tr>
+          <tr><td class="k">Work W = F × d</td><td class="w" id="cW1"></td><td class="w" id="cW2"></td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="font-size:14px;margin-top:8px">The straight lift could not happen, because 500 N is more than Mr. Ward's 300 N limit. Those numbers are what it <i>would</i> take.</div>
+      <a class="go" href="https://murphys-work-game.vercel.app">Now explore it yourself →</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="step" id="st1"><div class="num">1</div>Try lifting Murphy straight up</div>
+      <div class="btns" style="margin:0 0 12px"><button class="main alt" id="liftBtn">💪 Lift!</button></div>
+      <div class="step off" id="st2"><div class="num">2</div>Build a ramp that ends at the goal</div>
+      <div class="ctl"><label for="len">Ramp length d <span id="lenV">4.0 m</span></label>
+        <input type="range" id="len" min="2.5" max="10" step="0.1" value="4" disabled>
+        <div class="note" id="angNote">Angle: 30°. The top of the ramp is always 2.0 m high.</div></div>
+      <div class="btns">
+        <button class="main" id="pullBtn" disabled>▶ Pull up the ramp!</button>
+        <button class="sec" id="newBtn" disabled>New goal</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Force check</h2>
+      <div class="rd"><div class="t">Force needed</div><div class="v"><span id="rF">0</span> <small>N</small></div>
+        <div class="bar"><i id="bF"></i><div class="lim" style="left:60%"></div></div>
+        <div class="note">Red line = Mr. Ward's limit, 300 N</div></div>
+      <div class="rd"><div class="t">Distance pulled</div><div class="v"><span id="rD">0</span> <small>m</small></div></div>
+      <div class="rd" style="border-color:var(--grn)"><div class="t">Work done</div><div class="v"><span id="rW">0</span> <small>J</small></div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>The math</h2>
+      <div class="eqs" id="eqs"></div>
+      <div class="note" id="eqNote">Murphy + cart = 50 kg. A straight lift is just a ramp where d = h.</div>
+      <div class="note" style="margin-top:6px"><b>Note:</b> we round gravity to <b>10 N/kg</b> (the real value is about 9.8) so the math stays clean. The Moving Day game does the same.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var G=10,H=2.0,M=50,LIMIT=300,S=58,CW=840,CHT=340,GY=300,XE=650,PT=GY-H*S,CART_H=28;
+var params=new URLSearchParams(location.search),FAST=params.has('fast');
+var $=function(id){return document.getElementById(id);};
+var cv=$('cv'),ctx=cv.getContext('2d');
+var GOALS=[{k:'bowl',name:'food bowl'},{k:'house',name:'doghouse roof'},{k:'jar',name:'treat jar'}];
+var st={stage:'lift',goal:GOALS[0],len:4,t:0,t0:0,lift:0,strain:0,s:0,wins:0,liftTried:false,ward:'',mood:null,cap:'',msg:'',last:0,mw:null};
+st.goal=GOALS[Math.floor(Math.random()*GOALS.length)];
+
+function f0(x){return x.toFixed(0);} function f1(x){return x.toFixed(1);} function f2(x){return x.toFixed(2);}
+function frac(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+function plan(){var d=(st.stage==='lift'||st.stage==='liftfail')?H:st.len;var F=M*G*H/d;return {d:d,F:F,W:F*d,th:Math.asin(H/d)};}
+
+/* ---------- Murphy photos ---------- */
+function pickStr(){for(var i=0;i<arguments.length;i++){if(typeof arguments[i]==='string'&&arguments[i])return arguments[i];}return null;}
+function photoFor(mood){
+  var out={src:null,cap:''};
+  try{if(window.Murphy&&typeof window.Murphy.random==='function'){
+    var p=window.Murphy.random(mood);
+    if(typeof p==='string'){out.src=p;}
+    else if(p&&typeof p==='object'){out.src=pickStr(p.cutout,p.cutoutUrl,p.url,p.src,p.image);out.cap=p.caption||'';}
+  }}catch(e){}
+  return out;
+}
+function setMood(mood,force){
+  if(st.mood===mood&&!force)return;
+  st.mood=mood;
+  var img=$('mimg'),ph=photoFor(mood);
+  $('murphy').classList.remove('noimg');
+  img.setAttribute('data-murphy',mood);img.setAttribute('data-cutout','');
+  if(ph.src){img.src=ph.src;}
+  else if(window.Murphy){var fns=['apply','scan','init','refresh'];for(var i=0;i<fns.length;i++){if(typeof window.Murphy[fns[i]]==='function'){try{window.Murphy[fns[i]]();}catch(e){}break;}}}
+  st.cap=ph.cap;renderBubble();
+}
+$('mimg').addEventListener('error',function(){$('murphy').classList.add('noimg');});
+function say(t){st.msg=t;renderBubble();}
+function renderBubble(){$('bubble').innerHTML='<b>Murphy:</b> '+st.msg+(st.cap?'<i>'+String(st.cap).replace(/</g,'&lt;')+'</i>':'');}
+
+/* ---------- Mr. Ward (strength guy) ---------- */
+var face=new Image(),faceOK=false;
+face.onload=function(){faceOK=true;};face.onerror=function(){faceOK=false;};
+face.src='data:image/jpeg;base64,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';
+function strongman(x,feet,strain,hand){
+  var sh=strain?Math.sin(performance.now()/35)*2.2:0;x+=sh;
+  var skin='#e0a97c',navy='#0B2E6B';
+  ctx.save();
+  /* legs */
+  ctx.fillStyle='#2b2f3a';ctx.fillRect(x-20,feet-34,16,34);ctx.fillRect(x+4,feet-34,16,34);
+  ctx.fillStyle='#111';ctx.fillRect(x-24,feet-6,22,6);ctx.fillRect(x+2,feet-6,22,6);
+  ctx.fillStyle=skin;ctx.fillRect(x-19,feet-52,14,20);ctx.fillRect(x+5,feet-52,14,20);
+  /* singlet torso */
+  ctx.fillStyle=navy;ctx.beginPath();ctx.moveTo(x-34,feet-100);ctx.lineTo(x+34,feet-100);ctx.lineTo(x+20,feet-44);ctx.lineTo(x-20,feet-44);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 10px Trebuchet MS, sans-serif';ctx.textAlign='center';ctx.fillText('WARD',x,feet-68);
+  /* arms to rope hand */
+  ctx.lineCap='round';ctx.strokeStyle=skin;ctx.lineWidth=14;
+  [[-34,-96],[34,-96]].forEach(function(o){
+    var sx=x+o[0],sy=feet+o[1],mx=(sx+hand.x)/2,my=(sy+hand.y)/2+8;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(mx,my);ctx.lineTo(hand.x,hand.y);ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(mx,my-5,11,0,Math.PI*2);ctx.fill();
+  });
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(x-34,feet-98,13,0,Math.PI*2);ctx.arc(x+34,feet-98,13,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(x-8,feet-112,16,14);
+  /* head */
+  var hx=x,hy=feet-134,r=28;
+  ctx.save();ctx.beginPath();ctx.arc(hx,hy,r,0,Math.PI*2);ctx.clip();
+  if(faceOK){ctx.drawImage(face,hx-r,hy-r,2*r,2*r);}
+  else{
+    ctx.fillStyle=skin;ctx.fillRect(hx-r,hy-r,2*r,2*r);
+    ctx.fillStyle='#3a2a1a';ctx.fillRect(hx-r,hy-r,2*r,9);
+    ctx.fillStyle='#222';ctx.beginPath();ctx.arc(hx-8,hy-3,2.5,0,Math.PI*2);ctx.arc(hx+8,hy-3,2.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();
+    if(strain){ctx.moveTo(hx-9,hy+9);ctx.lineTo(hx+9,hy+9);}else{ctx.arc(hx,hy+4,9,0.15*Math.PI,0.85*Math.PI);}
+    ctx.stroke();
+  }
+  if(strain){ctx.fillStyle='rgba(220,40,40,.28)';ctx.fillRect(hx-r,hy-r,2*r,2*r);}
+  ctx.restore();
+  ctx.strokeStyle=navy;ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,hy,r,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- goals ---------- */
+function drawGoal(g,x,y,bounce){
+  y-=bounce;ctx.save();
+  if(g.k==='bowl'){
+    ctx.fillStyle='#E6007E';ctx.beginPath();ctx.moveTo(x-24,y-22);ctx.lineTo(x+24,y-22);ctx.lineTo(x+17,y);ctx.lineTo(x-17,y);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#8a4b12';ctx.beginPath();ctx.ellipse(x,y-24,22,8,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#b5651d';for(var i=-2;i<=2;i++){ctx.beginPath();ctx.arc(x+i*8,y-28-(i%2?2:0),5,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='#fff';ctx.font='bold 10px Trebuchet MS, sans-serif';ctx.textAlign='center';ctx.fillText('FOOD',x,y-8);
+  }else if(g.k==='house'){
+    ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(x-34,y-34);ctx.lineTo(x,y-62);ctx.lineTo(x+34,y-34);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#d9a066';ctx.fillRect(x-28,y-34,56,34);
+    ctx.fillStyle='#3b2a1a';ctx.beginPath();ctx.arc(x,y-12,11,Math.PI,0);ctx.lineTo(x+11,y);ctx.lineTo(x-11,y);ctx.closePath();ctx.fill();
+  }else{
+    ctx.fillStyle='rgba(200,230,255,.85)';ctx.strokeStyle='#0B2E6B';ctx.lineWidth=2;ctx.fillRect(x-17,y-44,34,44);ctx.strokeRect(x-17,y-44,34,44);
+    ctx.fillStyle='#E6007E';ctx.fillRect(x-20,y-52,40,9);
+    ctx.fillStyle='#b5651d';ctx.fillRect(x-10,y-32,20,5);ctx.beginPath();ctx.arc(x-10,y-32,4,0,Math.PI*2);ctx.arc(x+10,y-32,4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- Mr. Ward's lines (several versions of each) ---------- */
+var WL={
+  start:[
+    function(){return 'Let me try to lift Murphy straight up!';},
+    function(){return 'Easy. I am a powerlifter. Watch me lift Murphy!';},
+    function(){return 'Stand back. I am going to lift him straight up to the goal!';},
+    function(){return 'Murphy in a cart? No problem. Time to lift!';}],
+  strain:[
+    function(){return 'NNNNGH!!';},
+    function(){return 'HNNNNG!!';},
+    function(){return 'UNNNGH... HEAVY!';},
+    function(){return 'GRRRAAAH!!';}],
+  fail:[
+    function(){return 'I CAN\'T lift this! Murphy and his cart weigh '+f0(M*G)+' N (50 × 10), but I can only pull 300 N.';},
+    function(){return 'Not happening. Lifting him straight up takes '+f0(M*G)+' N (50 × 10). My max is 300 N.';},
+    function(){return 'Too heavy! Weight = mg = 50 × 10 = '+f0(M*G)+' N. That is way over my 300 N limit.';},
+    function(){return 'I can\'t do it! A straight lift needs the full '+f0(M*G)+' N, and I only have 300 N.';}],
+  over:[
+    function(p){return 'Still '+f1(p.F)+' N. That is over my 300 N limit. Make the ramp longer!';},
+    function(p){return f1(p.F)+' N? Too much for me. My limit is 300 N. Try a longer ramp!';},
+    function(p){return 'Ouch, '+f1(p.F)+' N is more than I can pull. Stretch that ramp out!';},
+    function(p){return 'No way, '+f1(p.F)+' N is over 300 N. A gentler ramp needs less force.';}],
+  under:[
+    function(p){return 'Only '+f1(p.F)+' N. That is under my 300 N limit. I can do this!';},
+    function(p){return f1(p.F)+' N? Easy! That is less than my 300 N limit.';},
+    function(p){return 'That ramp only needs '+f1(p.F)+' N. I can handle that. Let\'s go!';},
+    function(p){return 'Under 300 N! '+f1(p.F)+' N is no problem for a powerlifter.';}],
+  pull:[
+    function(p){return 'Pulling with '+f1(p.F)+' N... heave!';},
+    function(p){return 'Here we go! '+f1(p.F)+' N of pull!';},
+    function(p){return 'Hup! Hup! Pulling '+f1(p.F)+' N!';},
+    function(p){return 'Easy does it... '+f1(p.F)+' N...';}],
+  win:[
+    function(p){return 'Made it! The ramp cut my force from '+f0(M*G)+' N to '+f1(p.F)+' N, but I had to pull '+f1(p.d)+' m. Same work!';},
+    function(p){return 'Murphy is up! Less force ('+f1(p.F)+' N instead of '+f0(M*G)+' N), longer pull ('+f1(p.d)+' m). The work is still '+f0(p.W)+' J!';},
+    function(p){return 'Success! I pulled with '+f1(p.F)+' N for '+f1(p.d)+' m. That is '+f0(p.W)+' J, the same work a straight lift would take.';},
+    function(p){return 'Whew! The force went down, the distance went up, and the work stayed '+f0(p.W)+' J.';}],
+  newGoal:[
+    function(){return 'New goal! Pick a ramp length and let\'s see if I can pull it.';},
+    function(){return 'Next mission! How long should the ramp be this time?';},
+    function(){return 'Round two! Find a ramp that keeps me under 300 N.';},
+    function(){return 'New goal, same 2.0 m. What ramp will you build?';}]
+};
+var lastW={};
+function pickW(key,p){
+  var arr=WL[key],i=Math.floor(Math.random()*arr.length);
+  if(arr.length>1&&i===lastW[key])i=(i+1+Math.floor(Math.random()*(arr.length-1)))%arr.length;
+  lastW[key]=i;return arr[i](p);
+}
+
+/* ---------- Mr. Ward speech bubble ---------- */
+function wardBubble(text){
+  if(!text)return;
+  ctx.save();
+  ctx.font='bold 14px Trebuchet MS, sans-serif';ctx.textAlign='left';
+  var maxW=236,words=text.split(' '),lines=[],cur='';
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;});
+  lines.push(cur);
+  var lh=18,bw=0;lines.forEach(function(l){bw=Math.max(bw,ctx.measureText(l).width);});
+  bw+=24;var bh=lines.length*lh+16;
+  var right=XE+8,x=right-bw,y=14;
+  ctx.fillStyle='#fff';ctx.strokeStyle='#0B2E6B';ctx.lineWidth=3;
+  ctx.beginPath();
+  var r=12;
+  ctx.moveTo(x+r,y);ctx.lineTo(x+bw-r,y);ctx.quadraticCurveTo(x+bw,y,x+bw,y+r);
+  ctx.lineTo(x+bw,y+bh/2-10);ctx.lineTo(x+bw+22,y+bh/2+8);ctx.lineTo(x+bw,y+bh/2+14);
+  ctx.lineTo(x+bw,y+bh-r);ctx.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh);
+  ctx.lineTo(x+r,y+bh);ctx.quadraticCurveTo(x,y+bh,x,y+bh-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#14213d';
+  lines.forEach(function(l,i){ctx.fillText(l,x+12,y+8+lh*(i+1)-4);});
+  ctx.restore();
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+  var p=plan(),th=p.th;
+  ctx.clearRect(0,0,CW,CHT);
+  var g=ctx.createLinearGradient(0,0,0,CHT);g.addColorStop(0,'#bfe0ff');g.addColorStop(1,'#eef7ff');ctx.fillStyle=g;ctx.fillRect(0,0,CW,CHT);
+  var rampOn=(st.stage==='ramp'||st.stage==='pull'||st.stage==='win');
+  var run=Math.sqrt(p.d*p.d-H*H),footX=XE-run*S;
+  /* platform + ground */
+  ctx.fillStyle='#b98b54';ctx.fillRect(XE,PT,CW-XE,GY-PT);ctx.fillStyle='#8f6733';ctx.fillRect(XE,PT,CW-XE,8);
+  ctx.fillStyle='#8a6a3a';ctx.fillRect(0,GY,CW,CHT-GY);ctx.fillStyle='#12875F';ctx.fillRect(0,GY,CW,5);
+  /* height marker */
+  var xr=XE-8-(rampOn?0:0);
+  ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#0B2E6B';ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(24,PT);ctx.lineTo(XE,PT);ctx.moveTo(24,GY);ctx.lineTo(XE-60,GY);ctx.stroke();ctx.restore();
+  ctx.strokeStyle='#E6007E';ctx.fillStyle='#E6007E';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(30,GY);ctx.lineTo(30,PT);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(30,PT);ctx.lineTo(25,PT+9);ctx.lineTo(35,PT+9);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(30,GY);ctx.lineTo(25,GY-9);ctx.lineTo(35,GY-9);ctx.closePath();ctx.fill();
+  ctx.save();ctx.translate(22,(PT+GY)/2);ctx.rotate(-Math.PI/2);ctx.font='bold 14px Trebuchet MS, sans-serif';ctx.textAlign='center';ctx.fillText('h = 2.0 m',0,0);ctx.restore();
+  /* goal + sign */
+  var bounce=(st.stage==='win')?Math.abs(Math.sin(st.t*6))*6*Math.max(0,1-st.t/1.5):0;
+  drawGoal(st.goal,XE+158,PT,bounce);
+  ctx.fillStyle='#fff';ctx.strokeStyle='#0B2E6B';ctx.lineWidth=2;ctx.fillRect(XE+40,PT+22,110,34);ctx.strokeRect(XE+40,PT+22,110,34);
+  ctx.fillStyle='#c62828';ctx.font='bold 12px Trebuchet MS, sans-serif';ctx.textAlign='center';ctx.fillText('MR. WARD MAX PULL',XE+95,PT+37);ctx.font='bold 14px Trebuchet MS, sans-serif';ctx.fillText('300 N',XE+95,PT+52);
+  /* ramp */
+  var cx,cy,rot=0,ropeEnd;
+  if(rampOn){
+    ctx.fillStyle='#dcc99c';ctx.beginPath();ctx.moveTo(footX,GY);ctx.lineTo(XE,PT);ctx.lineTo(XE,GY);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#12875F';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(footX,GY);ctx.lineTo(XE,PT);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 15px Trebuchet MS, sans-serif';ctx.textAlign='left';
+    if(st.len>=5)ctx.fillText(f0(th*180/Math.PI)+'°',footX+46,GY+22);
+    /* d dimension */
+    ctx.save();ctx.translate(footX,GY);ctx.rotate(-th);ctx.strokeStyle='#0B2E6B';ctx.fillStyle='#0B2E6B';ctx.lineWidth=2;
+    var L=p.d*S;ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(L,-62);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(9,-67);ctx.lineTo(9,-57);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(L,-62);ctx.lineTo(L-9,-67);ctx.lineTo(L-9,-57);ctx.closePath();ctx.fill();
+    ctx.font='bold 14px Trebuchet MS, sans-serif';ctx.textAlign='center';ctx.fillText('d = '+f1(p.d)+' m',L/2,-70);ctx.restore();
+    var s=st.stage==='ramp'?0:Math.min(st.s,p.d);
+    cx=footX+Math.cos(th)*s*S;cy=GY-Math.sin(th)*s*S;rot=th;
+  }else{
+    cx=XE-48;cy=GY-st.lift;rot=0;
+  }
+  /* cart */
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-rot);
+  ctx.fillStyle='#E6007E';ctx.fillRect(-32,-28,64,18);ctx.fillStyle='#a0005a';ctx.fillRect(-32,-12,64,3);
+  ctx.fillStyle='#14213d';[-20,20].forEach(function(dx){ctx.beginPath();ctx.arc(dx,-9,6,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='#fff';[-20,20].forEach(function(dx){ctx.beginPath();ctx.arc(dx,-9,2,0,Math.PI*2);ctx.fill();});
+  ctx.restore();
+  /* rope + Mr. Ward */
+  var hand={x:XE+34,y:PT-62};
+  var attach={x:cx+Math.cos(rot)*32+Math.sin(rot)*19*-1*-1,y:cy-Math.sin(rot)*32-Math.cos(rot)*19};
+  attach={x:cx+Math.cos(rot)*32-Math.sin(rot)*19,y:cy-Math.sin(rot)*32-Math.cos(rot)*19};
+  ctx.strokeStyle='#6b5a3a';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hand.x,hand.y);
+  if(!rampOn){ctx.lineTo(XE+2,PT-10);}
+  ctx.lineTo(attach.x,attach.y);ctx.stroke();
+  strongman(XE+52,PT,st.strain>0,hand);
+  wardBubble(st.ward);
+  /* Murphy overlay */
+  var k=cv.clientWidth/CW,ax=cx+Math.sin(rot)*-CART_H,ay=cy-Math.cos(rot)*CART_H;
+  var size=60*k,w=$('murphy');
+  w.style.width=size+'px';w.style.height=size+'px';
+  w.style.left=(cv.offsetLeft+ax*k-size/2)+'px';w.style.top=(cv.offsetTop+ay*k-size)+'px';
+  w.style.transformOrigin=(size/2)+'px '+size+'px';
+  w.style.transform='rotate('+(-rot*180/Math.PI*0.5)+'deg)';
+}
+
+/* ---------- readouts ---------- */
+function update(){
+  var p=plan();
+  $('rF').textContent=f1(p.F);$('rD').textContent=f2(p.d);
+  var w=p.W;
+  if(st.stage==='pull'){w=p.F*Math.min(st.s,p.d);}
+  $('rW').textContent=f0(w);
+  $('bF').style.width=Math.min(100,p.F/500*100)+'%';
+  $('bF').style.background=p.F>LIMIT?'#c62828':'#12875F';
+  $('lenV').textContent=f1(st.len)+' m';
+  $('angNote').textContent='Angle: '+f0(Math.asin(H/st.len)*180/Math.PI)+'°. The top of the ramp is always 2.0 m high.';
+  var fn=st.stage==='lift'||st.stage==='liftfail';
+  var h='<div class="eq">F = mg × '+frac('h','d')+' = <span class="n">('+M+' × 10) × '+frac('2.0',f2(p.d))+'</span> = <b>'+f1(p.F)+' N</b></div>';
+  h+='<div class="eq">W = F × d = <span class="n">'+f1(p.F)+' N × '+f2(p.d)+' m</span> = <b>'+f0(p.W)+' J</b></div>';
+  $('eqs').innerHTML=h;
+  $('liftBtn').disabled=(st.stage!=='lift');
+  $('liftBtn').textContent=st.liftTried?'💪 Lift (tried)':'💪 Lift!';
+  $('len').disabled=!st.liftTried||st.stage==='pull';
+  var canPull=(st.stage==='ramp'||st.stage==='win')&&p.F<=LIMIT+1e-9;
+  $('pullBtn').disabled=!canPull;
+  $('pullBtn').textContent=st.stage==='pull'?'Pulling...':(!st.liftTried?'▶ Pull up the ramp!':(p.F>LIMIT&&(st.stage==='ramp'||st.stage==='win')?'Too much force!':'▶ Pull up the ramp!'));
+  $('newBtn').disabled=!(st.stage==='win');
+  $('st1').classList.toggle('off',st.liftTried);$('st2').classList.toggle('off',!st.liftTried);
+}
+
+/* ---------- actions ---------- */
+function lift(){
+  if(st.stage!=='lift')return;
+  st.stage='liftfail';st.t=0;st.liftTried=true;update();
+  st.ward=pickW('strain');say('Here goes... 500 N needed. Mr. Ward can only pull 300 N!');setMood('worried',true);
+}
+function onSlide(){
+  st.len=+$('len').value;
+  if(st.stage==='win'){st.stage='ramp';st.s=0;$('winBanner').parentNode.style.display='none';}
+  var p=plan();
+  if(p.F>LIMIT){say('A ramp '+f1(st.len)+' m long still needs '+f1(p.F)+' N. Over 300 N. Make it longer!');st.ward=pickW('over',p);}
+  else{say('A ramp '+f1(st.len)+' m long needs '+f1(p.F)+' N. Mr. Ward can do that. Pull!');st.ward=pickW('under',p);}
+  update();
+}
+function pull(){
+  var p=plan();
+  if(!(st.stage==='ramp'||st.stage==='win')||p.F>LIMIT)return;
+  st.stage='pull';st.s=0;st.t=0;st.ward=pickW('pull',p);
+  say('Hold on to your bowl... here we go!');setMood('excited',true);update();
+}
+function win(){
+  var p=plan();
+  st.stage='win';st.s=p.d;st.t=0;st.wins++;
+  st.ward=pickW('win',p);
+  $('after').style.display='block';$('after').firstElementChild.style.display='block';
+  $('cF1').textContent=f1(M*G)+' N (too much!)';$('cD1').textContent='2.0 m';$('cW1').textContent=f0(M*G*H)+' J';
+  $('cF2').textContent=f1(p.F)+' N';$('cD2').textContent=f1(p.d)+' m';$('cW2').textContent=f0(p.W)+' J';
+  $('winBanner').innerHTML='<b>Murphy made it to the '+st.goal.name+'!</b> The ramp cut the force from '+f0(M*G)+' N to <b>'+f1(p.F)+' N</b>, but Mr. Ward had to pull '+f1(p.d)+' m instead of 2.0 m. The work? <b>'+f0(p.W)+' J either way.</b>';
+  say('Made it! Less force, longer pull, same work: '+f0(p.W)+' J.');setMood('proud',true);update();
+  setTimeout(function(){document.getElementById('after').scrollIntoView&&0;},0);
+}
+function newGoal(){
+  var others=GOALS.filter(function(g){return g!==st.goal;});
+  st.goal=others[Math.floor(Math.random()*others.length)];
+  st.stage='ramp';st.s=0;$('after').style.display='none';st.ward=pickW('newGoal');
+  say('New mission: the '+st.goal.name+'! Same 2.0 m. Pick a ramp.');setMood('hopeful',true);update();
+}
+$('liftBtn').addEventListener('click',lift);
+$('len').addEventListener('input',onSlide);
+$('pullBtn').addEventListener('click',pull);
+$('newBtn').addEventListener('click',newGoal);
+window.addEventListener('resize',draw);
+
+function frame(ts){
+  var dt=Math.min(0.1,(ts-(st.last||ts))/1000);st.last=ts;
+  var sp=FAST?20:1;
+  if(st.stage==='liftfail'){
+    st.t+=dt*sp;
+    var t=st.t;
+    if(t<0.9){st.lift=22*Math.min(1,t/0.9);st.strain=1;}
+    else if(t<1.4){st.lift=22*Math.max(0,1-(t-0.9)/0.5);st.strain=1;}
+    else if(t<2.2){st.lift=0;st.strain=0;}
+    else{
+      st.lift=0;st.stage='ramp';st.ward=pickW('fail');
+      say('Too heavy! A straight lift is d = 2.0 m, so F = 500 N. Now build a ramp with the slider.');
+      setMood('judgy',true);update();
+    }
+  }else if(st.stage==='pull'){
+    var p=plan();st.s+=2.5*dt*(FAST?16:1);st.strain=0;
+    if(st.s>=p.d){win();}
+    update();
+  }else if(st.stage==='win'){st.t+=dt;}
+  draw();requestAnimationFrame(frame);
+}
+
+say('Mission: get Murphy to the '+st.goal.name+', 2.0 m up! Try lifting him first.');
+st.ward=pickW('start');
+update();
+window.addEventListener('load',function(){setMood('hopeful',true);});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

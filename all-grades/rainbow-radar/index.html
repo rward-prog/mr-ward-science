@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murphy's Rainbow Radar: live rainbow chances across the US</title>
+<meta name="description" content="A live heat map of where a rainbow is most likely across the lower 48 states, based on sun angle, rain, and cloud cover. Scrub forward two days.">
+<meta name="theme-color" content="#070a14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Murphy's Rainbow Radar">
+<meta property="og:description" content="Where in the US could you see a rainbow? A live heat map with a two-day forecast slider.">
+<meta property="og:image" content="https://rainbow.robmward.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#search-q">Skip to search</a>
+
+<header class="top">
+  <div class="brand">
+    <h1>Murphy's Rainbow Radar</h1>
+    <div class="stripe" aria-hidden="true"></div>
+    <p class="tagline">Where in the lower 48 could you spot a rainbow? Updated hourly, with a forecast slider for the next two days.</p>
+  </div>
+  <form id="search" role="search" autocomplete="off">
+    <label class="sr" for="search-q">City or ZIP code</label>
+    <input id="search-q" type="search" placeholder="City or ZIP code" inputmode="search" enterkeyhint="search" maxlength="60">
+    <button type="submit">Find</button>
+  </form>
+</header>
+<p id="search-msg" class="search-msg" role="status" aria-live="polite"></p>
+
+<main class="layout">
+  <section class="mapcol" aria-label="Rainbow chance map">
+    <div class="mapwrap" id="mapwrap" role="img" aria-label="Map of the lower 48 states colored by rainbow chance. Tap anywhere to see the details, or use the search box.">
+      <canvas id="c-base"></canvas>
+      <canvas id="c-night"></canvas>
+      <canvas id="c-glow"></canvas>
+      <canvas id="c-heat"></canvas>
+      <div id="pins"></div>
+      <div id="map-status" class="map-status" role="status">Checking the sky&hellip;</div>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span>0%</span>
+      <div class="legend-bar"></div>
+      <span>100%</span>
+    </div>
+    <p class="legend-note">Chance a rainbow is visible somewhere nearby.</p>
+    <ul class="chips" aria-label="Map key">
+      <li><i class="chip chip-day"></i>Day, no rainbow</li>
+      <li><i class="chip chip-night"></i>Night</li>
+      <li><i class="chip chip-line"></i>Sunrise or sunset line</li>
+    </ul>
+
+    <div class="timebar">
+      <button id="play" class="btn" type="button" aria-label="Play forecast animation">Play</button>
+      <input id="slider" type="range" min="0" max="48" step="1" value="0" aria-label="Forecast hour" aria-valuetext="Now">
+      <button id="now" class="btn ghost" type="button">Now</button>
+    </div>
+    <p id="time-label" class="time-label" aria-live="polite">&nbsp;</p>
+  </section>
+
+  <aside class="side">
+    <section class="card murphy-card" aria-live="polite">
+      <div id="murphy" class="murphy"></div>
+      <div>
+        <p id="murphy-caption" class="murphy-caption">Murphy is checking the sky&hellip;</p>
+        <p id="murphy-for" class="small"></p>
+      </div>
+    </section>
+
+    <section class="card" id="hotspot" aria-live="polite">
+      <h2>Best odds right now</h2>
+      <p id="hotspot-body" class="small">Loading&hellip;</p>
+    </section>
+
+    <section class="card" id="spot" aria-live="polite">
+      <h2 id="spot-title">Check a spot</h2>
+      <div id="spot-body">
+        <p class="small">Tap the map or search a city or ZIP code to see what's driving the odds there.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<article class="explain" id="explain">
+  <h2>How rainbows form</h2>
+  <p class="lede">A rainbow is sunlight sorted into colors by millions of raindrops. What you see is a different set of drops from every spot you stand, so no two people see exactly the same rainbow.</p>
+
+  <div class="explain-grid">
+    <div>
+      <ol class="steps">
+        <li><strong>Sunlight enters a raindrop and bends.</strong> This bending is called <dfn>refraction</dfn>: light changes direction when it moves between materials, here from air into water, because it travels slower in water. Water slows violet light a little more than red, so each color bends by a slightly different amount. That color splitting is <dfn>dispersion</dfn>.</li>
+        <li><strong>It bounces off the back of the drop.</strong> Part of the light reflects off the inside back surface, like a tiny curved mirror.</li>
+        <li><strong>It bends again on the way out.</strong> The colors fan out a bit more and head back toward the side the sun is on, which is where you are standing when the sun is behind you.</li>
+      </ol>
+      <p>Drops send light out in many directions, but it piles up near one angle. Red concentrates at about 42° and violet at about 41°, measured from the <dfn>antisolar point</dfn>, the spot in the sky exactly opposite the sun (your head's shadow points at it). A drop at 42° sends you red, and a drop slightly lower sends you violet. Millions of drops, each giving you one color, add up to the full bow.</p>
+    </div>
+    <figure class="diagram">
+      <div id="drop-diagram"></div>
+      <figcaption>Light path through one raindrop, calculated with Snell's law. The real color spread is about 1.5°, so it is drawn four times wider here.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Where to look, and why the sun's height matters</h3>
+  <div class="explain-grid">
+    <div>
+      <p>The bow is centered on the antisolar point, which sits as far below the horizon as the sun is above it. The higher the sun, the lower the rainbow. Once the sun climbs past 42°, the whole bow drops below the horizon, which is why rainbows cluster in the morning and late afternoon.</p>
+      <p>The faint outer arc at about 51° is the <dfn>secondary bow</dfn>. Its light bounces twice inside each drop, which flips the color order. Big drops of 1 to 2 millimeters, typical of summer showers, make bright, richly colored bows. Tiny fog droplets make wide, pale "fogbows."</p>
+      <label class="slider-label" for="sky-slider">Sun height above the horizon</label>
+      <input id="sky-slider" type="range" min="0" max="60" step="1" value="20">
+      <p id="sky-readout" class="readout" aria-live="polite"></p>
+    </div>
+    <figure class="diagram">
+      <div id="sky-diagram"></div>
+      <figcaption>Your view of the sky with the sun behind you.</figcaption>
+    </figure>
+  </div>
+
+  <h3>How this map estimates the odds</h3>
+  <p>For every point on the map and every hour, three ingredients are scored from 0 to 100% and multiplied together. If any one is zero, there is no rainbow.</p>
+  <ul class="ingredients">
+    <li><strong>Sun height.</strong> Best when the sun is below about 15° and fading to zero at 42°. Below the horizon, it is zero.</li>
+    <li><strong>Rain nearby.</strong> Light to moderate showers score best. A dry sky scores zero, and a heavy downpour scores lower because it blocks the sunlight too.</li>
+    <li><strong>A gap in the clouds.</strong> The sun has to reach the raindrops. Partly cloudy is ideal, and a solid overcast scores zero.</li>
+  </ul>
+  <p>The weather comes from a forecast model sampled at about 300 points roughly 100 miles apart, and the odds fill in the space between them. A forecast model can't see individual showers, hills, or buildings, so treat each number as the chance of a rainbow somewhere near that spot, not a promise for your exact street.</p>
+
+  <h3>Try it yourself</h3>
+  <p>Stand with the sun behind you and spray a fine mist from a garden hose. You should see a small bow in the spray. Next time you see a real rainbow, try polarized sunglasses and tilt your head: the light in a rainbow is strongly polarized, so it will brighten and fade as you turn.</p>
+  <details class="challenge">
+    <summary>Challenge: why is a midday rainbow in July so rare in a city like Chicago or Denver?</summary>
+    <p>At 41° north, the July noon sun is about 72° high. The bow peaks 42° minus the sun's height, which puts it about 30° below the horizon, hidden by the ground. In late December the noon sun is only about 26° high, so a rainbow could arc up to 16° above the horizon at midday.</p>
+  </details>
+</article>
+
+<footer class="foot">
+  <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Map covers the lower 48 states. Odds are estimates from a forecast model, not a guarantee. City and ZIP searches are looked up by Open-Meteo and Zippopotam.us. This site doesn't use cookies or tracking. Made with help from Murphy.</p>
+</footer>
+
+<script src="data/outline.js"></script>
+<script src="murphy.js"></script>
+<script src="explainer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

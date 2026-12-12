@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solutionville: Mayor Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://murphy-photos.vercel.app/murphy.js"></script>
+<style>
+:root{
+  --ink:#1b2430; --panel:#c9ccd1; --panel-hi:#f2f3f5; --panel-lo:#8a8f98; --title:#1f4e8c; --title2:#2f78c4;
+  --paper:#fbf6e6; --good:#2e9d4f; --warn:#e0a21b; --bad:#d23f3a; --water:#4f8fd0;
+  --pix:'Silkscreen','Courier New',monospace; --body:'Trebuchet MS',Verdana,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#12202e;color:var(--ink);font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{overflow:hidden}
+button{font-family:var(--body);cursor:pointer}
+.bevel{background:var(--panel);border:2px solid;border-color:var(--panel-hi) var(--panel-lo) var(--panel-lo) var(--panel-hi);box-shadow:0 0 0 1px #4a4f58}
+.inset{background:#e9ebee;border:2px solid;border-color:var(--panel-lo) var(--panel-hi) var(--panel-hi) var(--panel-lo)}
+.titlebar{background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;font-family:var(--pix);font-size:12px;padding:3px 8px;letter-spacing:.5px}
+#app{display:grid;grid-template-columns:150px minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;gap:6px;padding:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+#top{grid-column:1/4;display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+#brand{display:flex;align-items:center;gap:8px;padding:4px 10px;font-family:var(--pix);font-size:15px;color:#fff;background:linear-gradient(90deg,var(--title),var(--title2));border:2px solid;border-color:#8bb7ee #10335f #10335f #8bb7ee}
+#brand small{font-size:10px;opacity:.85;display:block}
+.meter{flex:1 1 150px;min-width:140px;padding:3px 8px}
+.meter .lab{font-family:var(--pix);font-size:10px;display:flex;justify-content:space-between;gap:6px}
+.meter .bar{height:12px;margin-top:3px;position:relative;overflow:hidden}
+.meter .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--good);transition:width .35s}
+.meter .bar b{position:absolute;top:0;bottom:0;width:2px;background:#000;opacity:.7}
+.meter .sub{font-size:11px;margin-top:1px;color:#33404f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{font-family:var(--pix);font-size:11px;padding:4px 10px;background:var(--panel);border:2px solid;border-color:var(--panel-hi) var(--panel-lo) var(--panel-lo) var(--panel-hi);color:var(--ink);min-height:38px}
+.tbtn:active,.tbtn.on{border-color:var(--panel-lo) var(--panel-hi) var(--panel-hi) var(--panel-lo);background:#b4b8bf}
+.tbtn[disabled]{opacity:.45;cursor:not-allowed}
+#tools{grid-row:2;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px;padding:4px;overflow:auto}
+#tools .sep{grid-column:1/-1;font-family:var(--pix);font-size:9px;line-height:12px;text-align:center;margin:3px 0 0;color:#2a3340}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 2px 9px;font-size:10px;line-height:13px;background:var(--panel);border:2px solid;border-color:var(--panel-hi) var(--panel-lo) var(--panel-lo) var(--panel-hi);min-height:66px;flex:0 0 auto;color:var(--ink);overflow:visible}
+.tool canvas{width:26px;height:26px;image-rendering:pixelated;flex:none}
+.tool .nm{font-weight:bold;line-height:13px}
+.tool .cs{font-family:var(--pix);font-size:9px;line-height:13px;color:#344;white-space:nowrap}
+.tool.on{border-color:var(--panel-lo) var(--panel-hi) var(--panel-hi) var(--panel-lo);background:#fff3b0;outline:2px solid #e0a21b}
+.tool[disabled]{opacity:.45}
+.tool.layer{background:#d3e3f5}
+#mClock{flex:1.2 1 190px}
+.speeds{display:flex;gap:3px;margin-top:3px}
+.sp{flex:1;font-size:11px;min-height:26px;padding:0 4px;background:var(--panel);border:2px solid;border-color:var(--panel-hi) var(--panel-lo) var(--panel-lo) var(--panel-hi);color:var(--ink);cursor:pointer}
+.sp.on{border-color:var(--panel-lo) var(--panel-hi) var(--panel-hi) var(--panel-lo);background:#fff3b0;font-weight:bold}
+.sl{margin-bottom:10px}.sl label{display:flex;justify-content:space-between;font-size:13px;font-weight:bold}.sl input[type=range]{width:100%;min-height:34px;accent-color:#2f78c4}.sl small{display:block;font-size:11px;color:#445;line-height:1.2}
+#layers{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#layers .lt{font-family:var(--pix);font-size:9px;line-height:12px;background:rgba(15,25,38,.86);color:#fff;padding:2px 6px;border-radius:2px}
+#layers .lb{display:flex;gap:5px}
+#layers .tool{width:64px;min-height:62px;padding:3px 2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#layers .tool canvas{width:24px;height:24px}
+.meter.bad{background:#efb9b3;border-color:#ffd9d4 #8e2a22 #8e2a22 #ffd9d4;animation:svpulse 1.8s ease-in-out infinite}
+.meter.warn{background:#f3dca0}
+.meter.good{background:#bfe3c6}
+@keyframes svpulse{50%{box-shadow:0 0 0 3px rgba(210,63,58,.55)}}
+@media (prefers-reduced-motion:reduce){.meter.bad{animation:none}}
+.tool.layer.on{background:#fff3b0}
+#tut{position:fixed;inset:0;z-index:80;display:none}
+#tutBlock{position:absolute;inset:0}
+#tutHole{position:absolute;border:3px solid #ffd83a;border-radius:5px;box-shadow:0 0 0 9999px rgba(5,12,20,.78);pointer-events:none;transition:all .25s}
+#tutCard{position:absolute;max-width:360px;width:calc(100% - 24px)}
+#tutCard .stepno{font-size:12px;color:#445;margin-bottom:4px}
+#tutCard .btns .tbtn{min-height:42px}
+#tutCard .skip{background:transparent;border:none;text-decoration:underline;color:#33455c;font-size:12px;min-height:42px}
+#stage{grid-row:2;grid-column:2;display:flex;flex-direction:column;min-height:0;min-width:0}
+#mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0d1822;border:3px solid #000;position:relative;overflow:hidden}
+#cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;max-width:100%;max-height:100%;aspect-ratio:31/23;width:100%;height:auto;background:#000}
+#hint{position:absolute;left:8px;bottom:8px;max-width:70%;background:rgba(15,25,38,.86);color:#fff;font-size:13px;padding:6px 9px;border-radius:3px;pointer-events:none;border:1px solid #6b7d94}
+#confirmbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:none;gap:8px;background:rgba(15,25,38,.92);padding:8px;border:2px solid #fff;border-radius:4px}
+#confirmbar .tbtn{min-width:96px;min-height:44px;font-size:13px}
+#legend{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.93);border:2px solid #222;padding:5px 7px;font-size:11px;display:none;max-width:190px}
+#legend b{font-family:var(--pix);font-size:10px;display:block;margin-bottom:3px}
+#legend .row{display:flex;align-items:center;gap:5px;margin:1px 0}
+#legend .sw{width:20px;height:12px;border:1px solid #222;flex:none}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff7cf;border:2px solid #7a5b00;padding:6px 12px;font-size:13px;font-weight:bold;display:none;max-width:80%;text-align:center;z-index:5}
+#side{grid-row:2;grid-column:3;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#tabs{display:flex;gap:2px;padding:3px 3px 0}
+#tabs .tbtn{flex:1;padding:3px 2px;font-size:10px;min-height:32px}
+#panes{flex:1;min-height:0;overflow:auto;padding:6px;-webkit-overflow-scrolling:touch}
+.pane{display:none}.pane.on{display:block}
+.plant{display:flex;gap:6px;align-items:center;padding:5px;margin-bottom:5px;background:#fff;border:1px solid #888;font-size:12px}
+.plant canvas{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.plant .info{flex:1;min-width:0}
+.plant .nm{font-weight:bold;display:flex;justify-content:space-between;gap:4px}
+.pbar{height:10px;background:#d6d9de;border:1px solid #666;position:relative;margin-top:3px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--good)}
+.pbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#000;text-decoration:none}
+.plant .nums{font-size:11px;color:#334;margin-top:2px}
+.plant button{font-size:11px;padding:2px 6px}
+.mood{display:grid;grid-template-columns:34px 1fr;gap:6px;align-items:center;margin-bottom:7px}
+.mood canvas{width:34px;height:34px;image-rendering:pixelated;border:1px solid #666;background:#fff}
+.mood .nm{font-size:12px;font-weight:bold;display:flex;justify-content:space-between}
+.mood .say{font-size:12px;font-style:italic;color:#3a4654;line-height:1.2;margin-top:2px}
+.mbar{height:9px;background:#d6d9de;border:1px solid #666;position:relative}
+.mbar i{position:absolute;left:0;top:0;bottom:0}
+.stat{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dotted #99a}
+.stat b{font-family:var(--pix);font-size:11px}
+.gaz{background:var(--paper);border:2px solid #3b3326;padding:8px;margin-bottom:8px;font-family:Georgia,serif}
+.gaz h4{margin:0 0 4px;font-family:Georgia,serif;font-size:15px;line-height:1.15}
+.gaz .by{font-size:11px;color:#5c503c;margin-bottom:4px}
+.gaz img,.gaz canvas.fb{width:100%;max-height:150px;object-fit:cover;border:1px solid #3b3326;display:block;margin-bottom:4px;image-rendering:auto}
+.gaz canvas.fb{height:110px;image-rendering:pixelated;object-fit:contain;background:#dfeaf5}
+.gaz small{display:block;color:#5c503c;font-style:italic}
+.old{font-family:Georgia,serif;font-size:12px;padding:4px 0;border-bottom:1px solid #cfc6ae}
+#bottom{grid-column:1/4;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#bottom .tbtn{min-height:44px;font-size:12px}
+#runBtn{background:#f4d35e;font-size:14px;padding:6px 18px}
+#runBtn[disabled]{background:#cfcfcf}
+.spacer{flex:1}
+#note{font-size:12px;color:#c8d6e8;padding:0 4px}
+.modal{position:fixed;inset:0;background:rgba(5,12,20,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal.on{display:flex}
+.modal.light{background:rgba(5,12,20,.22);align-items:flex-start;padding-top:56px}
+.card{max-width:760px;width:100%;max-height:92vh;overflow:auto;background:var(--panel);border:3px solid;border-color:#fff #5a5f68 #5a5f68 #fff;box-shadow:0 8px 40px #000a}
+.card .body{padding:14px 16px;font-size:14px;line-height:1.4}
+.card h2{font-family:var(--pix);font-size:17px;margin:2px 0 8px}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.card .btns .tbtn{min-height:44px;font-size:12px}
+.mph{width:100%;max-width:210px;border:3px solid #fff;box-shadow:0 0 0 1px #333;background:#fff}
+.mph.sm{max-width:120px}
+.cap{font-size:11px;font-style:italic;color:#445;margin-top:2px}
+table.lb{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.lb td,table.lb th{padding:4px 6px;border-bottom:1px solid #ccd;text-align:left}
+table.lb th{font-family:var(--pix);font-size:10px;background:#dfe3ea}
+table.lb tr.me td{background:#fff2a8;font-weight:bold}
+.mrow{display:grid;grid-template-columns:34px 1fr 74px 74px 64px;gap:4px;font-size:12px;align-items:center;padding:2px 0}
+.mbars{background:#fff;border:1px solid #777;padding:8px}
+#yearChart{width:100%;height:210px;background:#fff;border:1px solid #777;display:block}
+input.ini{font-family:var(--pix);font-size:26px;width:120px;text-align:center;text-transform:uppercase;letter-spacing:6px;padding:4px;border:2px solid #333}
+textarea.code{width:100%;height:80px;font-family:monospace;font-size:12px;user-select:text;-webkit-user-select:text}
+.badge{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid #555;padding:3px 8px;margin:3px;font-size:12px;font-weight:bold}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.kids{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;background:#fff;border:1px solid #666;padding:1px 7px;font-size:12px;margin:1px}
+.warn{color:var(--bad);font-weight:bold}
+#planOut img{width:100%;border:2px solid #222;background:#fff}
+#printzone{display:none}
+@media print{
+  body>*:not(#printzone){display:none!important}
+  #printzone{display:block!important}
+  #printzone img{width:100%}
+  @page{margin:.4in}
+}
+@media (max-width:1000px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;height:auto;min-height:100dvh}
+  body{overflow:auto}
+  #top,#bottom{grid-column:1}
+  #stage{grid-column:1;grid-row:2}
+  #tools{grid-row:3;grid-column:1;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center}
+  #tools .sep{display:none}
+  .tool{min-width:64px;flex:1 1 64px}
+  #side{grid-row:4;grid-column:1;height:520px}
+  #mapwrap{min-height:260px}
+}
+@media (prefers-reduced-motion:reduce){ .meter .bar i{transition:none} }
+:focus-visible{outline:3px solid #ffbf00;outline-offset:1px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="brand"><div>Solutionville<small>Power Up</small></div></div>
+    <div class="meter bevel" id="mClock"><div class="lab"><span id="clkLab">YEAR 1 • JAN</span><span id="clkYr">1 of 20</span></div><div class="bar inset"><i id="bMonth" style="background:#2f78c4;transition:none"></i></div><div class="speeds" id="speeds"><button class="sp" data-speed="0" title="Pause (space)">&#10074;&#10074;</button><button class="sp on" data-speed="1" title="Normal speed">&#9654;</button><button class="sp" data-speed="2" title="2 times speed">&#9654;&#9654;</button><button class="sp" data-speed="4" title="4 times speed">&#9654;&#9654;&#9654;</button></div></div>
+    <div class="meter bevel" id="mFund"><div class="lab"><span>TOWN FUND</span><span id="vFund">$12.00M</span></div><div class="bar inset"><i id="bFund"></i></div><div class="sub" id="sFund">Taxes bring money in</div></div>
+    <div class="meter bevel" id="mCoal"><div class="lab"><span>COAL (LAST 12 MO)</span><span id="vCoal">100%</span></div><div class="bar inset"><i id="bCoal"></i><b id="tCoal" style="left:5%"></b></div><div class="sub" id="sCoal">Goal: 5% or less, full year</div></div>
+    <div class="meter bevel" id="mAnger"><div class="lab"><span>PUBLIC ANGER</span><span id="vAnger">0%</span></div><div class="bar inset"><i id="bAnger"></i></div><div class="sub" id="sAnger">Hit 100% and you are fired</div></div>
+    <button class="tbtn" id="helpBtn">Tutorial</button>
+  </div>
+
+  <div id="tools" class="bevel" aria-label="Tools">
+    <button class="tool" data-tool="geo" title="Geothermal plant: 1 sq mi"><canvas width="32" height="32"></canvas><span class="nm">Geothermal</span><span class="cs">$10M</span></button>
+    <button class="tool" data-tool="wind" title="Wind turbine: 0.25 sq mi"><canvas width="32" height="32"></canvas><span class="nm">Wind</span><span class="cs">$3M</span></button>
+    <button class="tool" data-tool="road" title="Build a road to the nearest street ($0.25M per tile)"><canvas width="32" height="32"></canvas><span class="nm">Road</span><span class="cs">$0.25M/tile</span></button>
+    <button class="tool" data-tool="hydro" title="Hydroelectric dam: 0.25 mi of river"><canvas width="32" height="32"></canvas><span class="nm">Dam</span><span class="cs">$2M</span></button>
+    <div class="sep">TOOLS</div>
+    <button class="tool" data-tool="inspect" title="Read the ground at a spot"><canvas width="32" height="32"></canvas><span class="nm">Inspect</span><span class="cs">free</span></button>
+    <button class="tool" data-tool="demo" title="Tear down a plant (50% refund)"><canvas width="32" height="32"></canvas><span class="nm">Demolish</span><span class="cs">50% back</span></button>
+    <button class="tool" data-tool="undo" title="Undo the last build"><canvas width="32" height="32"></canvas><span class="nm">Undo</span><span class="cs">free</span></button>
+      </div>
+
+  <div id="stage">
+    <div id="mapwrap" class="bevel">
+      <canvas id="cv" width="992" height="736" aria-label="Map of Solutionville"></canvas>
+      <div id="hint"></div>
+      <div id="legend"></div>
+      <div id="toast"></div>
+      <div id="layers"><div class="lt">MAP LAYERS (off until you tap)</div><div class="lb"><button class="tool layer" data-filter="sun" title="Turn the sunlight map layer on or off"><canvas width="32" height="32"></canvas><span class="nm">Sun map</span><span class="cs">layer</span></button><button class="tool layer" data-filter="wind" title="Turn the wind map layer on or off"><canvas width="32" height="32"></canvas><span class="nm">Wind map</span><span class="cs">layer</span></button><button class="tool layer" data-filter="geo" title="Turn the geothermal map layer on or off"><canvas width="32" height="32"></canvas><span class="nm">Geo map</span><span class="cs">layer</span></button></div></div>
+      <div id="confirmbar"><button class="tbtn" id="okBuild">Build</button><button class="tbtn" id="noBuild">Cancel</button></div>
+    </div>
+  </div>
+
+  <div id="side" class="bevel">
+    <div class="titlebar">Planner's Report</div>
+    <div id="tabs"><button class="tbtn on" data-tab="plants">Plants</button><button class="tbtn" data-tab="money">Money</button><button class="tbtn" data-tab="town">Town</button><button class="tbtn" data-tab="gaz">Gazette</button></div>
+    <div id="panes" class="inset">
+      <div class="pane on" id="p-plants"></div>
+      <div class="pane" id="p-money"></div>
+      <div class="pane" id="p-town"></div>
+      <div class="pane" id="p-gaz"></div>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <button class="tbtn" id="hintBtn">Ask Murphy (3)</button>
+    <button class="tbtn" id="saveBtn">Save code</button>
+    <button class="tbtn" id="planBtn">Plan card / Print</button>
+    <button class="tbtn" id="lbBtn">Leaderboard</button>
+    <button class="tbtn" id="teachBtn" style="display:none">Teacher view</button>
+    <span class="spacer"></span>
+    <span id="note"></span>
+  </div>
+</div>
+
+<!-- Intro -->
+<div class="modal on" id="m-intro"><div class="card"><div class="titlebar">Town Hall: Solutionville</div><div class="body">
+  <div class="row"><div style="flex:1 1 380px">
+    <h2>Run Solutionville.</h2>
+    <p>You are the new <b>mayor</b>. The town burns coal. Time keeps moving, and you can pause it. Your job: get coal down to <b>5% or less</b> of the town’s power for a full year, within <b>20 years</b>.</p>
+    <ul>
+      <li>Set <b>property tax</b> and <b>beach fees</b> to bring in money. Too high and people get angry.</li>
+      <li>Build <b>geothermal, wind and a dam</b>. They take months to build and each needs a <b>road</b>.</li>
+      <li>Families ask for <b>rooftop solar</b>. You choose which to approve and how big a rebate to offer.</li>
+      <li>Big plants upset the <b>neighbors</b> nearby, and farms, the beach and the plover birds all have fans.</li>
+    </ul>
+    <p>Each group’s anger levels off, but <b>they add up</b>. If total anger hits 100%, you’re fired.</p>
+  </div><div style="flex:0 0 260px;text-align:center" id="introMurphy"></div></div>
+  <div class="btns"><button class="tbtn" id="startBtn" style="background:#f4d35e;font-size:14px">Start planning</button><button class="tbtn" id="loadBtn">Load a save code</button><button class="tbtn" id="introLb">Leaderboard</button><a class="tbtn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">Switch mode</a></div>
+</div></div></div>
+
+<!-- Generic -->
+<div class="modal" id="m-gen"><div class="card"><div class="titlebar" id="gTitle"></div><div class="body" id="gBody"></div></div></div>
+
+<div id="tut"><div id="tutBlock"></div><div id="tutHole"></div><div id="tutCard" class="card"><div class="titlebar" id="tutTitle"></div><div class="body" id="tutBody"></div></div></div>
+<div id="printzone"></div>
+<script>
+/* ===== Solutionville: Mayor Mode =====  game logic */
+'use strict';
+const D = {"C":31,"R":23,"T":["DDDDDDgggggggggggggggggggbbbooo","DDDDDDgggggggggggggggggggbbbooo","DDDDDDgghghggghggghghhgggbbbooo","DDDDDDghhhgghgghhhggghhggbbbooo","DDDDDDggggghhggggggggggggbbbooo","DDDDDDgggggghggggggggggggbbbooo","ffffffffffffgggggggggWWWgbbbooo","ffffffffffffhggggggggWWWgbbbooo","fffffffffffghggggggggWWWgbbbooo","ffffffffffffhggggLLLgggggbbbooo","gfffffgffffgggggLLLLLggggPPPooo","ffffffffffffhgggLLLLLggggPPPooo","ffffffffffffhggggggggggggPPPooo","ffffffffffffgggggggggggggPPPooo","ffffffffffffhggggggggggggPPPooo","ffffffffffffgggggggggggggPPPooo","ffffffffffffgggggggggggggPPPooo","gggggggggggghghhhghhgggggPPPooo","gggggggggggggggggggggggggbbbooo","gggggggggggggggggggggggggbbbooo","rrrrrrrrrrrrrrrrrrrrrrrrrrrrooo","rrrrrrrrrrrrrrrrrrrrrrrrrrrrooo","ggggggggggggggggggggggggggggooo"],"farmtype":{"0,6":"orchard","1,6":"orchard","2,6":"orchard","3,6":"orchard","4,6":"orchard","5,6":"orchard","6,6":"orchard","7,6":"cream","8,6":"cream","9,6":"cream","10,6":"cream","11,6":"cream","0,7":"orchard","1,7":"orchard","2,7":"orchard","3,7":"orchard","4,7":"orchard","5,7":"orchard","6,7":"orchard","7,7":"cream","8,7":"cream","9,7":"cream","10,7":"cream","11,7":"cream","0,8":"orchard","1,8":"orchard","2,8":"orchard","3,8":"orchard","4,8":"orchard","5,8":"orchard","6,8":"orchard","7,8":"cream","8,8":"cream","9,8":"cream","10,8":"cream","0,9":"orchard","1,9":"orchard","2,9":"orchard","3,9":"orchard","4,9":"orchard","5,9":"orchard","6,9":"orchard","7,9":"veg","8,9":"veg","9,9":"veg","10,9":"veg","11,9":"veg","1,10":"orchard","2,10":"orchard","3,10":"orchard","4,10":"orchard","5,10":"orchard","7,10":"veg","8,10":"veg","9,10":"veg","10,10":"veg","0,11":"cream","1,11":"cream","2,11":"cream","3,11":"cream","4,11":"cream","5,11":"cream","6,11":"cream","7,11":"orchard","8,11":"orchard","9,11":"orchard","10,11":"orchard","11,11":"orchard","0,12":"cream","1,12":"cream","2,12":"cream","3,12":"cream","4,12":"cream","5,12":"cream","6,12":"cream","7,12":"orchard","8,12":"orchard","9,12":"orchard","10,12":"orchard","11,12":"orchard","0,13":"cream","1,13":"cream","2,13":"cream","3,13":"cream","4,13":"cream","5,13":"cream","6,13":"cream","7,13":"pivot","8,13":"pivot","9,13":"pivot","10,13":"pivot","11,13":"cream","0,14":"veg","1,14":"veg","2,14":"veg","3,14":"veg","4,14":"veg","5,14":"veg","6,14":"veg","7,14":"pivot","8,14":"pivot","9,14":"pivot","10,14":"pivot","11,14":"pivot","0,15":"veg","1,15":"veg","2,15":"veg","3,15":"veg","4,15":"veg","5,15":"veg","6,15":"veg","7,15":"pivot","8,15":"pivot","9,15":"pivot","10,15":"pivot","11,15":"pivot","0,16":"veg","1,16":"veg","2,16":"veg","3,16":"veg","4,16":"veg","5,16":"veg","6,16":"veg","7,16":"pivot","8,16":"pivot","9,16":"pivot","10,16":"pivot","11,16":"cream"},"spawn":[[15,20],[16,20],[15,21],[16,21]],"WV":[[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.08,4.83,4.08,4.0,4.0,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.38,4.75,5.42,5.2,4.3,4.3,4.0,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.08,5.12,6.1,6.4,5.95,5.2,5.2,4.53,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.38,5.2,6.4,6.92,6.85,6.1,5.2,5.12,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.15,4.53,4.83,4.83,4.6,4.6,4.75,5.05,4.9,4.08,4.0,4.0,4.0,4.6,5.2,6.4,7.6,7.83,7.75,6.1,5.2,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.15,4.75,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,4.6,4.0,4.0,4.0,4.9,5.2,6.7,7.6,8.35,8.58,7.3,5.35,4.0,4.0],[4.0,4.0,4.0,4.0,4.08,4.67,5.2,5.65,6.25,6.33,6.1,6.1,6.25,5.65,5.2,5.2,5.2,4.3,4.0,4.0,4.08,5.12,5.2,6.7,7.6,8.65,8.8,7.53,5.5,4.0,4.0],[4.0,4.08,4.45,4.83,5.12,5.65,6.25,6.92,7.3,7.22,7.3,7.0,6.4,6.1,5.2,4.9,4.38,4.0,4.0,4.3,5.12,5.2,5.2,6.03,7.45,8.65,9.18,7.53,5.58,4.0,4.0],[4.0,4.6,5.2,5.5,6.1,6.7,7.38,7.83,7.9,8.05,7.6,7.22,6.18,5.42,4.67,4.0,4.0,4.0,4.0,4.6,5.2,5.2,5.2,5.65,6.78,8.65,9.7,7.3,5.65,4.53,4.0],[4.0,5.12,5.65,6.55,7.22,7.83,8.5,8.8,8.8,8.12,7.08,5.8,5.2,5.12,4.08,4.0,4.0,4.0,4.0,4.15,5.2,5.2,5.2,5.2,6.48,8.2,9.7,7.3,5.5,5.12,4.0],[4.08,5.2,6.48,7.6,8.35,8.8,8.8,8.58,7.75,6.48,5.35,5.2,5.2,4.45,4.0,4.0,4.0,4.0,4.0,4.0,4.9,5.2,5.2,5.2,5.88,7.97,9.4,7.3,5.5,5.2,4.0],[4.6,5.5,7.08,8.2,8.8,8.8,8.65,7.52,6.25,5.28,5.2,5.2,5.05,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.67,5.2,5.2,5.2,5.5,7.67,9.18,7.3,5.35,5.05,4.0],[4.6,5.5,7.3,8.5,8.8,8.8,7.97,6.85,5.5,5.2,5.2,5.05,4.22,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.22,4.6,4.9,5.05,5.5,7.15,8.28,6.92,5.2,4.67,4.0],[4.6,5.65,7.3,8.73,8.8,8.28,7.52,6.33,5.2,5.2,4.67,4.08,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.22,4.3,4.3,4.0,4.22,5.5,6.78,7.6,6.55,5.2,4.45,4.0],[4.45,5.65,7.45,8.12,7.9,7.6,7.0,5.8,4.67,4.08,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.67,5.5,6.78,5.65,4.6,4.08,5.5,6.55,7.6,5.95,4.6,4.08,4.0],[4.3,5.8,7.52,7.6,7.6,7.08,6.18,5.2,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.3,5.28,6.92,7.6,5.58,4.9,4.3,5.5,6.48,7.15,5.28,4.3,4.0,4.0],[4.08,5.65,6.7,7.08,6.62,6.1,5.28,4.75,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.38,5.2,6.17,7.52,7.15,5.35,4.6,4.83,5.5,6.4,5.73,5.2,4.45,4.0,4.0],[4.0,5.2,5.95,6.1,5.65,5.2,5.2,4.3,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.08,5.42,6.25,6.78,6.4,5.5,4.9,4.15,4.83,5.2,5.95,5.28,5.2,4.83,4.0,4.0],[4.0,5.05,5.2,5.2,5.2,5.2,4.83,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.53,5.35,5.5,5.28,4.3,4.0,4.0,4.0,4.0,4.08,4.98,5.2,5.2,5.2,4.22,4.0],[4.0,4.6,5.2,5.2,4.83,4.45,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.98,5.05,4.6,4.08,4.0,4.0,4.0,4.0,4.0,4.0,4.38,5.2,5.2,5.2,4.3,4.0],[4.0,4.0,4.22,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.08,5.2,4.75,4.08,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.08,4.53,4.0,4.0,4.0,4.0],[4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0]],"WF":[[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.358,0.608,0.358,0.333,0.333,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.458,0.567,0.775,0.725,0.433,0.433,0.333,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.358,0.708,0.933,1.0,0.9,0.733,0.733,0.508,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.458,0.733,1.0,1.0,1.0,0.9,0.733,0.708,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.383,0.508,0.608,0.608,0.533,0.533,0.583,0.683,0.633,0.358,0.333,0.333,0.333,0.533,0.733,1.0,1.0,1.0,1.0,0.883,0.733,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.383,0.583,0.733,0.733,0.733,0.733,0.733,0.733,0.733,0.733,0.733,0.533,0.333,0.333,0.333,0.633,0.733,1.0,1.0,1.0,1.0,1.0,0.767,0.333,0.333],[0.333,0.333,0.333,0.333,0.358,0.558,0.733,0.833,0.967,0.983,0.933,0.933,0.967,0.833,0.733,0.733,0.733,0.433,0.333,0.333,0.358,0.708,0.733,1.0,1.0,1.0,1.0,1.0,0.775,0.333,0.333],[0.333,0.358,0.483,0.608,0.708,0.833,0.967,1.0,1.0,1.0,1.0,1.0,1.0,0.933,0.733,0.633,0.458,0.333,0.333,0.433,0.708,0.733,0.733,0.917,1.0,1.0,1.0,1.0,0.792,0.333,0.333],[0.333,0.533,0.733,0.8,0.933,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.95,0.783,0.558,0.333,0.333,0.333,0.333,0.533,0.733,0.733,0.733,0.833,1.0,1.0,1.0,1.0,0.833,0.508,0.333],[0.333,0.708,0.833,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.867,0.733,0.708,0.358,0.333,0.333,0.333,0.333,0.383,0.733,0.733,0.733,0.733,0.95,1.0,1.0,1.0,0.8,0.708,0.333],[0.358,0.733,0.983,1.0,1.0,1.0,1.0,1.0,1.0,0.95,0.767,0.733,0.733,0.483,0.333,0.333,0.333,0.333,0.333,0.333,0.633,0.733,0.733,0.733,0.833,1.0,1.0,1.0,0.8,0.733,0.333],[0.533,0.8,1.0,1.0,1.0,1.0,1.0,1.0,0.95,0.75,0.733,0.733,0.683,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.558,0.733,0.733,0.733,0.8,1.0,1.0,1.0,0.767,0.683,0.333],[0.533,0.8,1.0,1.0,1.0,1.0,1.0,1.0,0.8,0.733,0.733,0.683,0.408,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.408,0.533,0.633,0.683,0.8,1.0,1.0,1.0,0.733,0.558,0.333],[0.533,0.833,1.0,1.0,1.0,1.0,1.0,0.967,0.733,0.733,0.558,0.358,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.408,0.433,0.433,0.333,0.408,0.8,1.0,1.0,0.983,0.733,0.483,0.333],[0.483,0.833,1.0,1.0,1.0,1.0,1.0,0.867,0.558,0.358,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.558,0.783,0.967,0.833,0.533,0.358,0.8,1.0,1.0,0.9,0.533,0.358,0.333],[0.433,0.867,1.0,1.0,1.0,1.0,0.95,0.725,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.433,0.75,0.983,1.0,0.817,0.633,0.433,0.8,1.0,0.967,0.75,0.433,0.333,0.333],[0.358,0.833,1.0,1.0,1.0,0.933,0.75,0.583,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.458,0.725,0.9,1.0,1.0,0.767,0.533,0.608,0.8,1.0,0.85,0.733,0.483,0.333,0.333],[0.333,0.733,0.9,0.933,0.833,0.733,0.733,0.433,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.358,0.783,0.967,1.0,0.933,0.8,0.633,0.383,0.608,0.725,0.9,0.75,0.733,0.608,0.333,0.333],[0.333,0.683,0.733,0.733,0.733,0.733,0.608,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.508,0.767,0.8,0.733,0.433,0.333,0.333,0.333,0.333,0.358,0.658,0.733,0.733,0.733,0.408,0.333],[0.333,0.533,0.733,0.733,0.608,0.483,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.658,0.683,0.533,0.358,0.333,0.333,0.333,0.333,0.333,0.333,0.458,0.733,0.733,0.733,0.433,0.333],[0.333,0.333,0.408,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.358,0.733,0.583,0.358,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.358,0.508,0.333,0.333,0.333,0.333],[0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333,0.333]],"GF":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1,0.05,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.125,0.375,0.4,0.4,0.2,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.25,0.325,0.4,0.4,0.4,0.375,0.1,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.15,0.25,0.35,0.375,0.25,0.2,0.2,0.025,0.0,0.0,0.075,0.25,0.4,0.4,0.4,0.4,0.275,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.2,0.263,0.3,0.325,0.344,0.4,0.4,0.4,0.4,0.4,0.175,0.0,0.2,0.225,0.2,0.2,0.15,0.075,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.075,0.381,0.119,0.1,0.1,0.1,0.288,0.4,0.4,0.375,0.275,0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.275,0.269,0.1,0.1,0.1,0.1,0.1,0.306,0.375,0.075,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.35,0.156,0.1,0.1,0.1,0.1,0.138,0.3,0.075,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.344,0.1,0.1,0.1,0.269,0.381,0.3,0.125,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.325,0.1,0.1,0.194,0.275,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.363,0.175,0.231,0.356,0.05,0.0,0.0,0.0,0.25,0.062,0.0,0.375,0.5,0.375,0.188,0.0,0.0,0.125,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.375,0.4,0.35,0.15,0.0,0.0,0.0,0.688,1.0,1.0,1.0,1.0,1.0,1.0,0.938,0.75,0.812,1.0,0.562,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.438,0.938,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.75,0.5,0.125,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.938,1.0,1.0,1.0,1.0,1.0,1.0,0.25,0.312,0.688,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.438,0.812,1.0,1.0,0.688,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.062,0.25,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.025,0.275,0.3,0.05,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.025,0.325,0.4,0.4,0.2,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.025,0.1,0.15,0.225,0.375,0.4,0.4,0.4,0.2,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.125,0.375,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.3,0.075,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.4,0.4,0.4,0.4,0.4,0.4,0.325,0.3,0.3,0.3,0.225,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.1,0.1,0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],"GL":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,2,2,2,0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0],[0,0,0,2,2,2,2,2,2,2,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,2,1,1,1,1,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,2,1,1,1,1,1,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,1,1,1,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,1,1,1,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,2,2,2,0,0,0,0,4,4,4,4,4,4,4,4,5,4,4,4,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,5,5,5,5,6,6,4,4,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,4,5,5,4,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"sun":[1.0,1.0,1.0,1.0,1.0,1.0,0.95,0.9,0.85,0.78,0.72,0.66,0.6,0.52,0.45,0.45,0.4,0.33,0.28,0.22,0.15,0.12,0.1],"windShapes":[{"l":1,"r":[[[25.88,20.28],[25.82,19.56],[25.63,19.33],[25.23,18.46],[24.78,18.11],[22.99,17.46],[22.74,16.9],[22.91,16.59],[23.48,16.5],[23.67,16.17],[23.83,15.61],[23.91,14.0],[23.75,13.05],[23.26,12.69],[21.37,12.56],[20.65,12.32],[20.41,11.64],[20.26,10.43],[19.76,9.05],[19.57,8.84],[19.41,8.21],[19.5,7.66],[20.12,7.21],[20.73,7.03],[20.86,6.88],[21.18,5.98],[21.5,4.26],[21.87,2.81],[22.22,2.01],[22.53,1.52],[23.78,1.54],[24.26,1.25],[25.46,0.17],[26.08,0.19],[26.16,0.41],[26.08,0.81],[25.87,0.97],[25.84,1.15],[25.98,1.58],[26.21,1.67],[26.97,1.67],[27.94,1.87],[28.08,2.14],[28.27,2.21],[28.76,2.8],[28.94,3.52],[28.96,4.27],[28.82,7.64],[28.92,7.91],[29.16,8.16],[29.26,8.44],[29.65,8.76],[30.1,9.6],[29.94,11.3],[29.55,12.58],[29.32,13.81],[29.15,14.17],[28.92,14.37],[28.48,14.4],[28.33,14.72],[28.27,16.37],[28.76,17.66],[28.88,17.9],[29.08,18.08],[29.27,18.52],[29.19,19.71],[29.14,19.87],[28.95,19.99],[28.23,20.15],[27.59,20.46],[27.22,20.91],[27.1,20.97],[27.0,21.16],[26.8,21.23],[26.57,21.49],[26.29,21.63],[26.05,21.56],[25.93,21.41],[25.89,20.74]]]},{"l":2,"r":[[[27.56,14.59],[28.03,13.29],[28.49,6.94],[28.42,6.31],[28.27,5.78],[28.09,5.34],[27.19,3.91],[26.93,3.77],[26.49,3.28],[26.02,3.03],[25.74,2.54],[25.12,1.81],[24.92,1.68],[23.69,1.67],[23.28,2.31],[23.0,3.07],[22.89,5.92],[23.15,7.34],[24.12,9.46],[24.42,9.92],[24.66,10.74],[24.79,12.61],[24.72,17.01],[25.04,17.45],[25.35,17.63],[25.84,17.56],[26.38,16.82],[26.8,15.71],[27.56,14.59]]]},{"l":3,"r":[[[27.79,9.92],[27.71,7.38],[27.86,5.65],[27.83,5.46],[27.58,4.99],[27.17,4.63],[27.02,4.24],[26.24,3.78],[25.4,3.62],[24.84,3.41],[24.28,3.5],[24.13,3.68],[23.99,4.07],[23.8,6.03],[23.86,6.88],[24.24,7.68],[24.73,8.35],[24.86,8.71],[24.81,10.15],[24.92,11.43],[25.86,13.76],[25.85,15.07],[26.02,15.94],[26.44,15.93],[26.7,15.65],[26.95,15.22],[27.11,13.75],[27.6,12.11],[27.78,10.62],[27.79,9.92]]]},{"l":4,"r":[[[27.05,11.68],[26.98,8.86],[27.0,8.16],[27.2,7.43],[27.11,6.28],[26.56,4.85],[26.33,4.66],[25.85,4.53],[25.76,4.57],[25.48,5.05],[25.09,6.58],[25.07,6.98],[25.19,8.0],[25.49,8.94],[25.74,10.98],[26.62,13.11],[26.77,13.06],[26.83,12.93],[26.98,12.29],[26.99,11.84]]]},{"l":5,"r":[[[25.81,8.7],[26.12,9.93],[26.32,12.0],[26.53,11.84],[26.62,11.43],[26.8,8.56],[26.77,7.93],[26.7,7.71],[26.55,7.58],[26.18,7.74],[25.93,7.98],[25.81,8.7]]]},{"l":1,"r":[[[16.93,19.78],[17.48,19.58],[19.51,18.27],[20.21,17.97],[20.52,18.03],[21.12,17.96],[21.71,17.62],[22.12,17.25],[22.51,16.12],[22.83,15.58],[22.74,15.06],[22.31,14.15],[22.18,14.02],[21.96,13.88],[21.4,13.76],[19.5,13.8],[19.1,13.96],[18.27,14.68],[17.89,15.22],[17.73,15.67],[16.08,17.1],[15.9,17.65],[15.67,18.01],[15.64,18.3],[15.09,19.71],[15.3,19.95],[15.49,19.99],[16.26,19.95],[16.72,19.75]]]},{"l":2,"r":[[[18.42,18.26],[20.67,17.14],[21.01,16.77],[21.32,15.97],[21.31,15.31],[21.48,14.68],[21.16,14.06],[20.56,14.08],[19.62,14.64],[19.23,15.04],[18.72,16.1],[18.52,16.37],[17.95,16.82],[16.53,17.72],[16.49,18.1],[16.65,18.3],[18.0,18.37],[18.42,18.26]]]},{"l":3,"r":[[[19.48,17.33],[20.73,16.49],[20.9,16.23],[20.99,15.69],[20.91,15.24],[20.94,14.82],[20.66,14.42],[20.29,14.45],[19.78,14.86],[19.59,15.14],[19.31,16.06],[18.24,17.03],[18.26,17.29],[18.39,17.41],[19.07,17.35],[19.21,17.41],[19.48,17.33]]]},{"l":1,"r":[[[7.95,5.12],[7.03,5.67],[6.0,6.08],[5.52,6.45],[4.45,7.07],[1.92,7.81],[1.67,8.02],[1.5,8.67],[1.2,9.09],[1.07,9.47],[1.0,10.53],[0.63,10.96],[0.58,11.24],[0.5,13.83],[0.9,16.39],[1.02,18.18],[1.33,19.3],[1.59,19.8],[1.9,20.06],[2.57,20.21],[4.22,19.81],[5.46,19.42],[6.62,18.68],[6.85,18.19],[7.0,18.08],[7.45,17.02],[7.72,16.32],[8.02,15.14],[8.3,14.82],[8.43,14.5],[8.94,14.23],[10.32,13.75],[12.51,12.11],[12.97,11.15],[13.16,10.92],[13.32,10.49],[13.7,10.03],[13.9,9.58],[14.08,9.43],[14.77,8.15],[15.43,7.74],[16.61,7.28],[16.95,6.78],[17.41,6.44],[17.6,6.16],[17.53,5.5],[17.38,4.98],[17.15,4.88],[17.0,4.58],[16.8,4.39],[16.02,3.97],[15.02,4.27],[13.84,4.5],[12.87,4.5],[11.6,4.37],[11.41,4.22],[11.14,4.19],[8.95,4.67],[7.95,5.12]]]},{"l":2,"r":[[[8.87,6.03],[8.23,6.19],[3.07,8.98],[2.59,9.44],[2.25,9.97],[2.09,10.34],[1.61,12.21],[1.69,12.6],[1.61,13.39],[1.75,14.09],[1.56,14.7],[1.43,15.85],[1.47,16.15],[2.37,17.66],[3.13,17.78],[3.93,17.69],[6.26,16.26],[6.61,15.75],[7.19,15.17],[8.17,12.84],[8.32,12.23],[8.71,11.6],[10.17,10.32],[11.52,9.5],[13.68,7.99],[13.8,7.35],[13.72,6.89],[13.47,6.48],[13.27,6.32],[12.23,6.09],[11.7,6.2],[10.76,6.24],[8.87,6.03]]]},{"l":3,"r":[[[8.65,7.28],[7.57,7.48],[3.32,10.05],[2.96,10.4],[2.71,10.77],[2.54,11.14],[2.15,12.57],[2.21,12.86],[2.15,13.45],[2.26,13.98],[2.11,14.45],[2.01,15.32],[2.04,15.54],[2.75,16.61],[3.36,16.65],[4.0,16.53],[5.85,15.29],[6.59,14.41],[7.38,12.59],[7.5,12.13],[7.88,11.55],[8.98,10.57],[11.78,8.57],[11.88,8.09],[11.81,7.75],[11.49,7.36],[10.72,7.25],[9.78,7.4],[8.65,7.28]]]},{"l":4,"r":[[[7.18,8.88],[7.04,8.87],[4.1,10.63],[3.63,11.14],[3.19,12.19],[3.19,13.02],[2.95,13.83],[2.96,13.96],[3.36,14.55],[4.2,14.44],[5.49,13.61],[6.02,13.05],[6.74,11.64],[7.02,11.27],[7.82,10.62],[9.76,9.29],[9.85,9.0],[9.82,8.8],[9.61,8.58],[9.06,8.57],[8.46,8.71],[7.76,8.69],[7.18,8.88]]]}],"geoShapes":[{"l":4,"r":[[[19.5,13.46],[19.06,13.48],[18.38,13.75],[18.18,13.94],[17.81,14.77],[17.47,14.88],[17.28,14.8],[17.22,14.53],[16.67,14.36],[15.69,14.3],[15.12,14.37],[14.9,14.59],[14.89,15.25],[14.73,15.79],[13.07,16.05],[12.61,16.26],[12.21,16.33],[11.88,16.28],[11.39,15.64],[8.89,15.12],[8.1,14.81],[8.1,14.22],[7.25,13.43],[7.25,13.14],[7.63,13.15],[7.84,13.26],[8.1,13.2],[8.26,12.3],[8.82,11.92],[9.7,11.85],[11.84,11.95],[12.25,11.76],[12.42,11.59],[12.94,11.38],[13.98,11.47],[15.52,11.79],[15.74,11.87],[15.86,11.98],[15.89,12.19],[16.08,12.26],[17.08,12.3],[17.87,12.09],[18.39,11.86],[19.11,11.91],[19.28,12.03],[19.59,12.67],[20.02,12.95],[20.31,13.28],[20.19,13.45],[19.78,13.46]]]},{"l":5,"r":[[[17.26,12.6],[14.72,12.72],[14.08,12.71],[13.42,12.52],[12.37,12.63],[11.1,13.22],[10.94,13.47],[10.84,13.95],[11.14,14.26],[12.12,14.55],[13.0,14.71],[14.0,14.56],[14.84,14.24],[16.64,13.96],[18.56,13.01],[18.51,12.86],[18.39,12.8],[17.8,12.66],[17.4,12.65]]]},{"l":6,"r":[[[13.93,13.42],[14.33,13.36],[14.52,13.22],[15.23,12.97],[16.08,12.82],[17.53,13.09],[17.69,13.24],[16.78,13.48],[16.37,13.72],[15.66,13.88],[15.04,13.76],[14.16,13.87],[13.73,13.81],[13.63,13.69],[13.69,13.5],[13.93,13.42]]]},{"l":2,"r":[[[19.53,5.2],[21.67,4.65],[23.33,4.36],[23.79,4.01],[23.91,3.77],[24.16,3.65],[24.35,3.29],[24.44,3.01],[24.41,2.44],[24.48,2.04],[24.39,1.79],[24.12,1.64],[23.75,1.62],[22.04,1.88],[21.33,2.09],[19.97,3.08],[18.66,3.35],[17.7,3.64],[15.87,4.71],[14.76,4.96],[14.04,5.24],[14.14,5.5],[14.84,5.69],[16.12,5.51],[17.64,5.5],[19.53,5.2]]]},{"l":2,"r":[[[6.62,4.3],[5.99,4.54],[5.31,4.68],[4.24,5.13],[2.6,5.3],[2.42,5.41],[2.24,5.79],[1.99,6.05],[1.72,6.89],[1.45,7.12],[1.38,7.29],[1.05,8.89],[1.01,10.53],[0.88,11.65],[0.95,12.39],[1.05,12.7],[1.23,12.94],[1.62,13.09],[2.68,13.03],[3.49,12.92],[4.29,12.59],[4.99,11.65],[5.55,10.55],[5.87,10.2],[7.32,9.88],[8.12,9.44],[8.39,9.39],[8.66,9.17],[9.34,8.25],[9.93,7.67],[10.49,6.95],[10.94,6.77],[11.73,6.62],[12.01,6.33],[12.53,6.07],[12.46,5.28],[12.33,5.19],[12.17,4.84],[11.73,4.5],[10.33,4.58],[8.96,4.25],[8.69,4.08],[7.29,4.14],[6.62,4.3]]]},{"l":1,"r":[[[6.45,5.68],[3.74,5.82],[3.45,5.96],[3.13,6.28],[2.5,7.44],[2.17,8.72],[1.96,9.08],[1.64,9.97],[1.68,11.23],[1.98,11.6],[2.3,11.8],[3.53,11.63],[4.12,11.23],[5.17,9.69],[5.51,9.37],[6.3,9.06],[8.17,8.7],[8.41,8.0],[8.35,7.47],[7.98,6.98],[7.5,6.66],[7.03,6.03],[6.5,5.8],[6.45,5.68]]]},{"l":2,"r":[[[11.56,19.54],[11.98,19.2],[12.87,18.93],[19.61,18.88],[22.45,18.48],[23.11,18.26],[23.18,18.11],[23.53,18.01],[23.82,17.82],[24.17,17.46],[24.41,17.08],[24.57,17.02],[24.88,16.68],[25.1,16.58],[25.15,16.45],[25.33,16.36],[25.41,16.22],[25.59,16.18],[26.7,16.22],[26.96,16.31],[27.27,16.71],[27.58,18.04],[27.52,18.94],[27.28,19.28],[26.69,19.75],[25.59,20.05],[23.28,20.34],[22.13,20.66],[21.12,20.78],[17.49,20.92],[13.11,21.23],[12.55,21.36],[11.69,21.32],[11.47,21.05],[11.38,20.78],[11.56,19.54]]]}]};
+const TILE=32, C=D.C, R=D.R, CW=C*TILE, CH=R*TILE;
+const NEED=100.5e6, START_FUND=12e6, LADDER=0.5e6, EASE=0.5e6, REFUND=0.5, COAL_KG=0.95, CAR_T=4.6;
+const ROAD_COST=0.25e6, ROAD_MONTHS=2, COAL_COST=0.02, MONTH_SECS=5, YEARS=20, GOAL_SHARE=0.05;
+const TAX_PER_PCT=0.06e6, BEACH_VISITORS=12000;
+const TUNE={solarHouse:3,solarDown:15,startFund:START_FUND,taxPerPct:0.08e6,taxOnset:5};
+const solarMult=(c,r)=>tch(c,r)==='D'?TUNE.solarDown:TUNE.solarHouse;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CAT={
+  geo:  {name:'Geothermal plant', short:'Geothermal', w:4,h:4, cost:10e6, pot:70e6, build:12, road:true,  range:4, jobsB:120, jobsO:30, life:0.04},
+  wind: {name:'Wind turbine',     short:'Wind',       w:2,h:2, cost:3e6,  pot:6e6,  build:4,  road:true,  range:2, jobsB:25,  jobsO:4,  life:0.011},
+  solar:{name:'Solar roof array', short:'Solar',      w:1,h:1, cost:25e3, pot:30000,build:1,  road:false, range:0, jobsB:3,   jobsO:0.3,life:0.04},
+  hydro:{name:'Hydroelectric dam',short:'Hydro',      w:1,h:2, cost:2e6,  pot:4e6,  build:8,  road:true,  range:0, jobsB:60,  jobsO:6,  life:0.024}
+};
+const GROUPS=[{k:'farm',name:'Farmers'},{k:'wild',name:'Wildlife lovers'},{k:'beach',name:'Beachgoers'},{k:'tax',name:'Taxpayers'}];
+const RIVER_ROWS=[20,21], SPAWN_COLS=[15,16];
+const tch=(c,r)=> (c<0||r<0||c>=C||r>=R)?'x':D.T[r][c];
+let FARM_TOTAL=0; for(let r=0;r<R;r++)for(let c=0;c<C;c++) if(D.T[r][c]==='f') FARM_TOTAL++;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtM=v=>{ const s=v<0?'-':''; v=Math.abs(v); return s+'$'+(v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v)); };
+const fmtK=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v)+'';
+const fmtKWh=v=>Math.round(v).toLocaleString('en-US');
+const hash=(a,b,c)=>{let h=(a*374761393+b*668265263+c*2147483647)>>>0; h=(h^(h>>>13))*1274126177>>>0; return ((h^(h>>>16))>>>0)/4294967295;};
+
+/* ---------- roads ---------- */
+const BASE_ROAD=new Set(); const LANDFILL_ROAD=[[21,10],[22,10]];
+(function(){ const H_=(r,c0,c1)=>{for(let c=c0;c<=c1;c++)BASE_ROAD.add(c+','+r);}, V_=(c,r0,r1)=>{for(let r=r0;r<=r1;r++)BASE_ROAD.add(c+','+r);};
+  H_(5,0,5); V_(5,3,5); H_(3,5,23); V_(23,3,17); H_(17,0,23); V_(0,5,17); V_(12,3,17); for(const [c,r] of LANDFILL_ROAD) BASE_ROAD.add(c+','+r); })();
+
+/* ---------- state ---------- */
+function freshState(){
+  return {mo:0,speed:1,monthProg:0,fund:TUNE.startFund,tax:5,fee:3,rebate:40,
+    plants:[],roads:[],nextId:1,sunk:0,jobsBuilt:0,requests:[],exodus:0,
+    anger:{farm:0,wild:0,beach:0,tax:0},peak:0,mt:{plover:100,salmon:100,tourism:100,food:100},
+    hints:3,fired:false,firedShown:false,firedWhy:'',paused:false,hist:[],gaz:[],warned:{},clock:0,
+    coalHist:[],coalTotal:0,co2Coal:0,last:null,won:false,winMo:0,timeUp:false,noBoard:false,firedCount:0,netV:0,ignored:0};
+}
+let S=freshState();
+
+/* ---------- geometry / rules ---------- */
+function foot(type,c,r){
+  if(type==='hydro') return RIVER_ROWS.map(rr=>[c,rr]);
+  const {w,h}=CAT[type]; const a=[]; for(let j=0;j<h;j++)for(let i=0;i<w;i++) a.push([c+i,r+j]); return a;
+}
+function occupied(c,r){ return S.plants.some(p=>p.tiles.some(t=>t[0]===c&&t[1]===r)); }
+function isRoadTile(c,r){ const k=c+','+r; if(BASE_ROAD.has(k)) return true; return S.roads.some(rd=>rd.tiles.some(t=>t[0]===c&&t[1]===r)); }
+function validate(type,c,r){
+  const tiles=foot(type,c,r);
+  if(type==='hydro'){
+    if(S.plants.some(p=>p.type==='hydro')) return {ok:false,msg:'This river can only support one dam. More dams wouldn\u2019t make more power.'};
+    for(const [tc,tr] of tiles){ if(tch(tc,tr)!=='r') return {ok:false,msg:'A dam has to cross the river.'}; if(occupied(tc,tr)) return {ok:false,msg:'Something is already there.'}; }
+    return {ok:true,tiles};
+  }
+  for(const [tc,tr] of tiles){
+    const ch=tch(tc,tr);
+    if(ch==='x') return {ok:false,msg:'That sticks out past the edge of town.'};
+    if(type==='solar'){ if(ch!=='h'&&ch!=='D') return {ok:false,msg:'Solar goes on roofs.'}; }
+    else{
+      if(ch==='o'||ch==='r') return {ok:false,msg:'You can\u2019t build that on water.'};
+      if(ch==='D') return {ok:false,msg:'That\u2019s downtown. Pick open ground.'};
+      if(ch==='W') return {ok:false,msg:'That\u2019s the water treatment plant.'};
+      if(isRoadTile(tc,tr)) return {ok:false,msg:'That\u2019s a road. Build next to it, not on it.'};
+    }
+    if(occupied(tc,tr)) return {ok:false,msg:'Something is already built there.'};
+  }
+  return {ok:true,tiles};
+}
+function siteFactor(type,c,r,tiles){
+  tiles=tiles||foot(type,c,r);
+  if(type==='hydro') return 1;
+  if(type==='solar') return 0.4+0.6*D.sun[r];
+  const g=type==='geo'?D.GF:D.WF; let s=0; for(const [tc,tr] of tiles) s+=g[tr][tc]; return s/tiles.length;
+}
+function siteInfo(type,c,r,tiles){
+  tiles=tiles||foot(type,c,r); const o={};
+  if(type==='wind'){ let s=0; for(const [tc,tr] of tiles) s+=D.WV[tr][tc]; o.windV=s/tiles.length; }
+  if(type==='geo'){ let s=0; for(const [tc,tr] of tiles) s+=D.GL[tr][tc]; o.geoL=s/tiles.length; }
+  if(type==='solar') o.sun=D.sun[r];
+  return o;
+}
+function damStatus(p){ const c=p.tiles[0][0]; if(SPAWN_COLS.includes(c)) return 'spot'; if(c>SPAWN_COLS[1]) return 'block'; return 'ok'; }
+function dist1(tiles,chars){
+  const set=new Set(tiles.map(t=>t[0]+','+t[1])), seen=new Set();
+  for(const [c,r] of tiles) for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){ const k=(c+di)+','+(r+dj); if(set.has(k)||seen.has(k)) continue; seen.add(k); if(chars.includes(tch(c+di,r+dj))) return true; }
+  return false;
+}
+function offenses(p){
+  const t=p.tiles, n=t.length; let farm=0,plov=0,beach=0,homes=0;
+  for(const [c,r] of t){ const ch=tch(c,r); if(ch==='f')farm++; else if(ch==='P')plov++; else if(ch==='b')beach++; else if(ch==='h'&&p.type!=='solar')homes++; }
+  const sev={farm:0,wild:0,beach:0,tax:0}, why=[];
+  if(p.type==='hydro'){
+    const ds=damStatus(p);
+    if(ds==='spot'){ sev.wild+=3.5; why.push('wild:dam on the salmon spawning spot'); }
+    else if(ds==='block'){ if(p.ladder){ sev.wild+=0.3; why.push('wild:dam with a fish ladder'); } else { sev.wild+=2.5; why.push('wild:dam blocking the salmon run'); } }
+    return {sev,why,farm:0,plov:0,beach:0,ds};
+  }
+  if(p.type==='solar') return {sev,why,farm:0,plov:0,beach:0};
+  sev.farm=1.6*farm/n; if(farm) why.push('farm:covering farmland');
+  sev.wild=3.0*plov/n; if(plov) why.push('wild:building on the plover habitat');
+  else if(dist1(t,['P'])){ sev.wild+=0.8; why.push('wild:building next to the plover habitat'); }
+  sev.beach=2.0*beach/n; if(beach) why.push('beach:building on the public beach');
+  else if(plov===0 && dist1(t,['b','P'])){ sev.beach+=0.6; why.push('beach:building next to the beach'); }
+  if(homes){ sev.tax+=Math.min(1.2,0.3*homes); why.push('tax:homes bulldozed for the plant'); }
+  return {sev,why,farm,plov,beach,homes};
+}
+function roadOffenses(rd){
+  let farm=0,plov=0,beach=0; for(const [c,r] of rd.tiles){ const ch=tch(c,r); if(ch==='f')farm++; else if(ch==='P')plov++; else if(ch==='b')beach++; }
+  const sev={farm:0.15*farm,wild:0.4*plov,beach:0.25*beach,tax:0}, why=[];
+  if(farm) why.push('farm:a new road through the fields'); if(plov) why.push('wild:a road through the plover habitat'); if(beach) why.push('beach:a road across the beach');
+  return {sev,why,farm,plov,beach};
+}
+/* neighbors: houses and downtown near big plants are unhappy */
+function plantRange(p){ const base=CAT[p.type].range; return p.eased?Math.max(1,Math.floor(base/2)):base; }
+function unhappyTiles(){
+  const out=new Map();
+  for(const p of S.plants){ const rg=plantRange(p); if(!rg) continue;
+    const xs=p.tiles.map(t=>t[0]), ys=p.tiles.map(t=>t[1]); const x0=Math.min(...xs)-rg,x1=Math.max(...xs)+rg,y0=Math.min(...ys)-rg,y1=Math.max(...ys)+rg;
+    for(let r=Math.max(0,y0);r<=Math.min(R-1,y1);r++)for(let c=Math.max(0,x0);c<=Math.min(C-1,x1);c++){ const ch=tch(c,r); if(ch==='h'||ch==='D'){ const k=c+','+r; if(!out.has(k)) out.set(k,[c,r,p.id]); } } }
+  return out;
+}
+/* road network */
+function netSet(){
+  const set=new Set(BASE_ROAD); for(const rd of S.roads) for(const [c,r] of rd.tiles) set.add(c+','+r);
+  // only completed roads connect; BASE_ROAD is one connected network
+  const ok=new Set(BASE_ROAD); let grew=true;
+  const pending=S.roads.filter(rd=>rd.left<=0);
+  while(grew){ grew=false; for(const rd of pending){ for(const [c,r] of rd.tiles){ const k=c+','+r; if(ok.has(k)) continue;
+      const nb=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>ok.has((c+dx)+','+(r+dy))); if(nb){ ok.add(k); grew=true; } } } }
+  return ok;
+}
+function connected(p){
+  if(!CAT[p.type].road) return true; const ok=netSet();
+  for(const [c,r] of p.tiles) for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if(ok.has((c+dx)+','+(r+dy))) return true;
+  return false;
+}
+function roadBlocked(c,r){
+  const ch=tch(c,r); if(ch==='x'||ch==='o'||ch==='r'||ch==='W'||ch==='D') return true; if(isRoadTile(c,r)) return false;
+  if(ch==='h') return true; return occupied(c,r);
+}
+function planRoad(tc,tr){
+  if(tch(tc,tr)==='x') return {ok:false,msg:'That\u2019s off the map.'};
+  if(isRoadTile(tc,tr)) return {ok:false,msg:'There\u2019s already a road there.'};
+  if(roadBlocked(tc,tr)) return {ok:false,msg:'Roads can\u2019t go there.'};
+  const key=(c,r)=>c+','+r, dist=new Map(), prev=new Map(), open=[[0,tc,tr]]; dist.set(key(tc,tr),0);
+  while(open.length){ open.sort((a,b)=>a[0]-b[0]); const [d,c,r]=open.shift(); if(d>dist.get(key(c,r))) continue;
+    if(isRoadTile(c,r)&&!(c===tc&&r===tr)){ // reached the network: rebuild path
+      const path=[]; let k=key(c,r); let cur=prev.get(k); while(cur){ path.push(cur); cur=prev.get(key(cur[0],cur[1])); }
+      // path currently runs from the tile next to the road back to the target; make sure it includes target
+      const tiles=[]; let node=[c,r]; const seen=new Set(); let p2=prev.get(key(c,r));
+      while(p2){ if(!isRoadTile(p2[0],p2[1])) tiles.push(p2); p2=prev.get(key(p2[0],p2[1])); }
+      return tiles.length>40?{ok:false,msg:'That would be a very long road. Pick a spot closer to a street.'}:{ok:true,tiles,cost:tiles.length*ROAD_COST};
+    }
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(nc<0||nr<0||nc>=C||nr>=R) continue; if(roadBlocked(nc,nr)) continue;
+      const ch=tch(nc,nr); let w=isRoadTile(nc,nr)?0:1; if(ch==='f') w+=0.6; if(ch==='P') w+=1.5; if(ch==='b') w+=0.6; const nd=d+w;
+      if(!dist.has(key(nc,nr))||nd<dist.get(key(nc,nr))){ dist.set(key(nc,nr),nd); prev.set(key(nc,nr),[c,r]); open.push([nd,nc,nr]); } } }
+  return {ok:false,msg:'No way to connect a road there.'};
+}
+/* ---------- build / money ---------- */
+function spend(x){ S.fund-=x; }
+function addPlant(type,c,r,opts){
+  opts=opts||{}; const v=validate(type,c,r); if(!v.ok) return v; const cat=CAT[type];
+  const sm=type==='solar'?solarMult(c,r):1; const cost=opts.cost!=null?opts.cost:cat.cost*sm;
+  if(!opts.free && S.fund<cost) return {ok:false,msg:'Not enough money: that costs '+fmtM(cost)+' and you have '+fmtM(S.fund)+'.'};
+  const p={id:S.nextId++,type,c,r,tiles:v.tiles,cost,pot:cat.pot*sm,f:siteFactor(type,c,r,v.tiles),ladder:!!opts.ladder,eased:!!opts.eased,left:opts.left!=null?opts.left:cat.build,born:S.mo,info:siteInfo(type,c,r,v.tiles)};
+  p.off=offenses(p); S.plants.push(p);
+  if(!opts.free){ spend(cost); S.jobsBuilt+=cat.jobsB; S.hist.push({k:'build',id:p.id,cost}); for(const g of GROUPS){ const b=8*p.off.sev[g.k]; if(b>0) S.anger[g.k]=clamp(S.anger[g.k]+b,0,100); } }
+  return {ok:true,plant:p};
+}
+function addRoad(tiles,opts){
+  opts=opts||{}; const cost=tiles.length*ROAD_COST; if(!opts.free && S.fund<cost) return {ok:false,msg:'Not enough money: that road costs '+fmtM(cost)+' and you have '+fmtM(S.fund)+'.'};
+  const rd={id:S.nextId++,tiles:tiles.map(t=>[t[0],t[1]]),cost,left:opts.left!=null?opts.left:ROAD_MONTHS}; rd.off=roadOffenses(rd); S.roads.push(rd);
+  if(!opts.free){ spend(cost); S.hist.push({k:'road',id:rd.id,cost}); for(const g of GROUPS){ const b=8*rd.off.sev[g.k]; if(b>0) S.anger[g.k]=clamp(S.anger[g.k]+b,0,100); } }
+  return {ok:true,road:rd};
+}
+function removePlant(id,mode){
+  const i=S.plants.findIndex(p=>p.id===id); if(i<0) return null; const p=S.plants[i]; S.plants.splice(i,1);
+  const paid=p.cost+(p.ladder?LADDER:0)+(p.eased?EASE:0);
+  if(mode==='demo'){ S.fund+=paid*REFUND; S.sunk+=paid*(1-REFUND); S.hist.push({k:'demo',plant:p,paid}); }
+  if(mode==='undo'){ S.fund+=paid; S.jobsBuilt=Math.max(0,S.jobsBuilt-CAT[p.type].jobsB); }
+  return p;
+}
+function removeRoad(id,mode){
+  const i=S.roads.findIndex(r=>r.id===id); if(i<0) return null; const rd=S.roads[i]; S.roads.splice(i,1);
+  if(mode==='demo'){ S.fund+=rd.cost*REFUND; S.sunk+=rd.cost*(1-REFUND); S.hist.push({k:'rdemo',road:rd}); }
+  if(mode==='undo') S.fund+=rd.cost; return rd;
+}
+function undoLast(){
+  const h=S.hist.pop(); if(!h) return false;
+  if(h.k==='build'){ removePlant(h.id,'undo'); return 'build'; }
+  if(h.k==='road'){ removeRoad(h.id,'undo'); return 'road'; }
+  if(h.k==='demo'){ if(S.fund<h.paid*REFUND){ S.hist.push(h); return 'poor'; } S.fund-=h.paid*REFUND; S.sunk=Math.max(0,S.sunk-h.paid*(1-REFUND)); S.plants.push(h.plant); return 'demo'; }
+  if(h.k==='rdemo'){ S.fund-=h.road.cost*REFUND; S.sunk=Math.max(0,S.sunk-h.road.cost*(1-REFUND)); S.roads.push(h.road); return 'demo'; }
+  if(h.k==='ladder'){ const p=S.plants.find(x=>x.id===h.id); if(p){ p.ladder=false; p.off=offenses(p); S.fund+=LADDER; } return 'ladder'; }
+  if(h.k==='ease'){ const p=S.plants.find(x=>x.id===h.id); if(p){ p.eased=false; S.fund+=EASE; } return 'ease'; }
+  return false;
+}
+function easeNeighbors(id){ const p=S.plants.find(x=>x.id===id); if(!p||p.eased||!CAT[p.type].range) return {ok:false}; if(S.fund<EASE) return {ok:false,msg:'Not enough money for the community fund.'}; p.eased=true; spend(EASE); S.hist.push({k:'ease',id}); return {ok:true}; }
+function addLadder(id){ const p=S.plants.find(x=>x.id===id); if(!p||p.type!=='hydro'||p.ladder) return {ok:false}; if(S.fund<LADDER) return {ok:false,msg:'Not enough money for a fish ladder.'}; p.ladder=true; p.off=offenses(p); spend(LADDER); S.hist.push({k:'ladder',id}); return {ok:true}; }
+/* ---------- production ---------- */
+function isActive(p){ return p.left<=0 && connected(p); }
+function status(p){ if(p.left>0) return 'building'; return connected(p)?'working':'noroad'; }
+function prod(p){ return isActive(p)?p.pot*p.f:0; }
+function potentialNow(p){ return p.pot*p.f; }
+function totals(){
+  let kwh=0,potKwh=0,land=0,co2=0,jobsO=0,farmCov=0,spentPlants=0; const types=new Set();
+  for(const p of S.plants){ const k=prod(p); kwh+=k; potKwh+=p.pot; if(p.left<=0) types.add(p.type); if(p.type==='geo') land+=1; else if(p.type==='wind') land+=.25;
+    co2+=k*(COAL_KG-CAT[p.type].life)/1000; if(p.left<=0) jobsO+=CAT[p.type].jobsO; farmCov+=p.off.farm||0; spentPlants+=p.cost; }
+  for(const rd of S.roads) farmCov+=0; 
+  const farmLost=Math.round(farmCov*1.5);
+  return {kwh,potential:potKwh,land,co2,types,nTypes:types.size,jobsO:Math.round(jobsO),farmLost,farmCov};
+}
+/* ---------- weather script (same for everybody) ---------- */
+function norm(a){ const m=a.reduce((x,y)=>x+y,0)/a.length; return a.map(v=>v/m); }
+const SEAS={geo:Array(12).fill(1),solar:norm([.6,.65,.85,1.05,1.2,1.3,1.35,1.3,1.15,.9,.65,.55]),wind:norm([1.1,1.1,1.1,1,.9,.85,.8,.8,.9,1,1.1,1.15]),hydro:norm([1.4,1.4,1.3,1.1,.9,.7,.55,.5,.6,.8,1.1,1.3])};
+const BEACHS=norm([.4,.4,.5,.7,.9,1.2,1.5,1.5,1.1,.7,.4,.4]);
+const DEMAND=norm([1.05,1,.95,.9,.95,1.05,1.1,1.1,1,.95,1,1.05]);
+const BASE_EV=[
+  {id:'cloud',name:'Cloudy week',months:[1],mod:{solar:.5},txt:'A cloudy week hits solar.'},
+  {id:'heat',name:'Heat wave',months:[6,7],dem:1.12,txt:'Air conditioners everywhere.'},
+  {id:'calm',name:'Calm spell',months:[7],mod:{wind:.2},txt:'The wind almost stops.'},
+  {id:'drought',name:'Drought',months:[8,9],mod:{hydro:.3},txt:'The river runs low.'}];
+const EXTRA_EV=[
+  {id:'maint',name:'Plant maintenance',months:[4,5],maint:true,txt:'The biggest geothermal plant is offline for service.'},
+  {id:'flood',name:'Flood',months:[2,3],mod:{hydro:0},floodRiver:true,txt:'The river overflows. Anything next to it goes offline.'},
+  {id:'storm',name:'Big storm',months:[10],mod:{wind:0},txt:'Turbines shut down to survive the storm.'}];
+function eventsFor(mo){ const y=Math.floor(mo/12)+1, m=mo%12; const list=BASE_EV.slice(); if(y>=3) list.push(EXTRA_EV[(y-3)%3]); return list.filter(e=>e.months.includes(m)); }
+function nearRiver(p){ return p.type==='hydro' || p.tiles.some(([c,r])=>r>=19&&r<=22); }
+function supplyFor(mo){
+  const m=mo%12, evs=eventsFor(mo); let dem=NEED/12*DEMAND[m]; const mods={solar:1,wind:1,hydro:1,geo:1}; let flood=false,maint=false;
+  for(const e of evs){ if(e.dem) dem*=e.dem; if(e.mod) for(const k in e.mod) mods[k]*=e.mod[k]; if(e.floodRiver) flood=true; if(e.maint) maint=true; }
+  const geos=S.plants.filter(p=>p.type==='geo'&&isActive(p)).sort((a,b)=>prod(b)-prod(a)); const maintId=geos[0]?geos[0].id:null;
+  const by={geo:0,wind:0,solar:0,hydro:0};
+  for(const p of S.plants){ if(!isActive(p)) continue; if(flood&&nearRiver(p)) continue; if(maint&&p.id===maintId) continue; by[p.type]+=p.pot*p.f/12*SEAS[p.type][m]*mods[p.type]; }
+  const sup=by.geo+by.wind+by.solar+by.hydro; return {m,evs,dem,by,sup};
+}
+/* ---------- money ---------- */
+function visitors(mo){ return BEACH_VISITORS*(S.mt.tourism/100)*BEACHS[mo%12]*Math.max(0,1-S.fee/16); }
+function incomeFor(mo){
+  const tax=S.tax*TUNE.taxPerPct*(1-S.exodus); const beach=S.fee*visitors(mo); return {tax,beach};
+}
+/* ---------- solar requests ---------- */
+function roofCandidates(){ const a=[]; for(let r=0;r<R;r++)for(let c=0;c<C;c++){ const ch=D.T[r][c]; if((ch==='h'||ch==='D')) a.push([c,r]); } return a; }
+const ROOF_TILES=roofCandidates();
+function solarCost(c,r){ const m=(c==null)?TUNE.solarHouse:solarMult(c,r); return Math.round(CAT.solar.cost*m*S.rebate/100); }
+function approveRequest(c,r){
+  const i=S.requests.findIndex(q=>q.c===c&&q.r===r); if(i<0) return {ok:false,msg:'That request is gone.'};
+  const res=addPlant('solar',c,r,{cost:solarCost(c,r)}); if(!res.ok) return res; S.requests.splice(i,1); return res;
+}
+/* ---------- anger ---------- */
+function groupSums(){
+  const s={farm:0,wild:0,beach:0,tax:0}, single={farm:0,wild:0,beach:0,tax:0};
+  const add=(sev)=>{ for(const g of GROUPS){ const v=sev[g.k]; s[g.k]+=v; single[g.k]=Math.max(single[g.k],v); } };
+  for(const p of S.plants) add(p.off.sev); for(const rd of S.roads) add(rd.off.sev);
+  const un=unhappyTiles().size; if(un){ const v=Math.min(2,0.04*un); s.tax+=v; single.tax=Math.max(single.tax,v); }
+  if(S.tax>TUNE.taxOnset){ const v=(S.tax-TUNE.taxOnset)*0.4; s.tax+=v; single.tax=Math.max(single.tax,v); }
+  if(S.fee>4){ const v=(S.fee-4)*0.3; s.beach+=v; single.beach=Math.max(single.beach,v); }
+  const pend=Math.min(0.6,0.1*S.requests.length); s.tax+=pend; single.tax=Math.max(single.tax,pend);
+  if(S.fund<0){ s.tax+=1.6; single.tax=Math.max(single.tax,1.5); }
+  return {s,single,unhappy:un};
+}
+const serious=(sum,one)=>sum>=2.5||one>=1.5;
+function meterTargets(){
+  let pl=0,sa=0,tu=0,fc=0;
+  const allOff=S.plants.map(p=>({o:p.off,n:p.tiles.length,p})).concat(S.roads.map(rd=>({o:rd.off,n:rd.tiles.length,p:null})));
+  for(const {o,n,p} of allOff){ pl+=70*(o.plov||0)/n + (o.sev.wild>0&&!(o.plov)&&p&&p.type!=='hydro'?15:0); tu+=50*(o.beach||0)/n + (o.sev.beach>0&&!(o.beach)?10:0); fc+=o.farm||0;
+    if(p&&p.type==='hydro'){ sa+= o.ds==='spot'?85 : o.ds==='block'?(p.ladder?10:70):0; } }
+  return {plover:clamp(100-pl,0,100),salmon:clamp(100-sa,0,100),tourism:clamp(100-tu,0,100),food:clamp(FARM_TOTAL?100-fc/FARM_TOTAL*100*2.2:100,0,100)};
+}
+const ANGER_K=25, ANGER_CAP=70;
+/* total anger = all four groups added together; each group levels off at a set point (no endless climbing) */
+function overall(){ return S.anger.farm+S.anger.wild+S.anger.beach+S.anger.tax; }
+function tickAnger(dt){
+  const {s:sums}=groupSums();
+  for(const g of GROUPS){
+    const k=g.k, a=S.anger[k], target=Math.min(ANGER_CAP,ANGER_K*sums[k]);
+    S.anger[k]= a<target? Math.min(target,a+1.2*dt) : Math.max(target,a-0.35*dt);
+  }
+  const tg=meterTargets();
+  for(const k in tg){ const cur=S.mt[k]; S.mt[k]= cur>tg[k]? Math.max(tg[k],cur-6*dt) : Math.min(tg[k],cur+0.4*dt); }
+  S.peak=Math.max(S.peak,overall());
+  if(!S.fired && overall()>=100){ S.fired=true; S.firedWhy=GROUPS.slice().sort((a,b)=>S.anger[b.k]-S.anger[a.k])[0].k; }
+}
+/* ---------- one month ---------- */
+function coalShare12(){ const h=S.coalHist; if(h.length<12) return 1; let c=0,d=0; for(const x of h.slice(-12)){ c+=x.coal; d+=x.dem; } return d?c/d:1; }
+function stepMonth(){
+  const ev=[]; const mo=S.mo;
+  // construction
+  for(const p of S.plants) if(p.left>0){ p.left--; if(p.left===0) ev.push({k:'done',p}); }
+  for(const rd of S.roads) if(rd.left>0){ rd.left--; if(rd.left===0) ev.push({k:'rdone',rd}); }
+  const sp=supplyFor(mo); const coal=Math.max(0,sp.dem-sp.sup); const inc=incomeFor(mo); const coalCost=coal*COAL_COST;
+  S.fund+=inc.tax+inc.beach-coalCost; S.coalTotal+=coal; S.co2Coal+=coal*COAL_KG/1000;
+  S.coalHist.push({coal,dem:sp.dem,sup:sp.sup}); if(S.coalHist.length>240) S.coalHist.shift();
+  S.last={mo,month:mo%12,dem:sp.dem,sup:sp.sup,by:sp.by,coal,coalCost,tax:inc.tax,beach:inc.beach,evs:sp.evs,net:inc.tax+inc.beach-coalCost};
+  // solar requests
+  S.requests=S.requests.filter(q=>{ if(mo-q.born>=6){ S.ignored++; ev.push({k:'ignored',q}); return false; } return true; });
+  const pReq=0.003+0.025*S.rebate/100;
+  for(const [c,r] of ROOF_TILES){ if(S.requests.length>=8) break; if(occupied(c,r)||S.requests.some(q=>q.c===c&&q.r===r)) continue; if(hash(mo+1,c,r)<pReq){ S.requests.push({c,r,born:mo}); ev.push({k:'request',c,r}); } }
+  // neighbors move out
+  const un=unhappyTiles().size; if(un>0) S.exodus=Math.min(0.4,S.exodus+0.0006*un); else S.exodus=Math.max(0,S.exodus-0.003);
+  S.mo++; 
+  const share=coalShare12(); 
+  if(!S.won && S.coalHist.length>=12 && share<=GOAL_SHARE && S.plants.some(p=>p.left<=0)){ S.won=true; S.winMo=S.mo; ev.push({k:'win'}); }
+  if(!S.won && !S.noBoard && !S.timeUp && S.mo>=YEARS*12){ S.timeUp=true; ev.push({k:'timeup'}); }
+  return ev;
+}
+function ym(mo){ return {y:Math.floor(mo/12)+1,m:MONTHS[mo%12]}; }
+/* ---------- save code ---------- */
+function makeCode(){
+  const o={v:2,mo:S.mo,f:Math.round(S.fund),t:S.tax,fe:S.fee,rb:S.rebate,
+    p:S.plants.map(p=>[p.type,p.c,p.r,p.left,p.ladder?1:0,p.eased?1:0,Math.round(p.cost)]),
+    r:S.roads.map(r=>[r.left,r.tiles.map(t=>t[0]+'.'+t[1]).join(',')]),
+    q:S.requests.map(q=>[q.c,q.r,q.born]),a:['farm','wild','beach','tax'].map(k=>Math.round(S.anger[k])),h:S.hints,
+    ex:Math.round(S.exodus*1000),ch:S.coalHist.slice(-12).map(x=>[Math.round(x.coal),Math.round(x.dem)]),sk:Math.round(S.sunk),pk:Math.round(S.peak),w:S.won?S.winMo:0,nb:S.noBoard?1:0,fc:S.firedCount};
+  const body=JSON.stringify(o); let h=0; for(let i=0;i<body.length;i++) h=(h*31+body.charCodeAt(i))>>>0;
+  return 'SV2-'+btoa(body).replace(/=+$/,'')+'-'+(h%46656).toString(36).toUpperCase().padStart(3,'0');
+}
+function loadCode(code){
+  try{
+    code=code.trim(); const m=code.match(/^SV2-([A-Za-z0-9+/]+)-([A-Z0-9]{3})$/); if(!m) return {ok:false,msg:'That code isn\u2019t in the right format (Mayor mode codes start with SV2).'};
+    const body=atob(m[1]); let h=0; for(let i=0;i<body.length;i++) h=(h*31+body.charCodeAt(i))>>>0;
+    if((h%46656).toString(36).toUpperCase().padStart(3,'0')!==m[2]) return {ok:false,msg:'That code has a typo in it. Check it and try again.'};
+    const o=JSON.parse(body); const keep=S; const ns=freshState(); S=ns;
+    S.mo=o.mo; S.fund=o.f; S.tax=o.t; S.fee=o.fe; S.rebate=o.rb;
+    for(const rd of o.r){ const tiles=rd[1].split(',').filter(Boolean).map(s=>s.split('.').map(Number)); addRoad(tiles,{free:true,left:rd[0]}); }
+    for(const p of o.p){ const res=addPlant(p[0],p[1],p[2],{free:true,left:p[3],ladder:!!p[4],eased:!!p[5],cost:p[6]}); if(!res.ok){ S=keep; return {ok:false,msg:'The code doesn\u2019t fit this map.'}; } }
+    S.requests=o.q.map(q=>({c:q[0],r:q[1],born:q[2]})); ['farm','wild','beach','tax'].forEach((k,i)=>S.anger[k]=clamp(o.a[i]||0,0,99)); S.hints=clamp(o.h,0,3);
+    S.exodus=(o.ex||0)/1000; S.coalHist=(o.ch||[]).map(x=>({coal:x[0],dem:x[1],sup:x[1]-x[0]})); S.sunk=o.sk||0; S.peak=o.pk||0; S.won=!!o.w; S.winMo=o.w||0; S.noBoard=!!o.nb; S.firedCount=o.fc||0;
+    S.jobsBuilt=S.plants.reduce((x,p)=>x+CAT[p.type].jobsB,0);
+    return {ok:true};
+  }catch(e){ return {ok:false,msg:'That code couldn\u2019t be read.'}; }
+}
+
+/* ===== rendering: pixel-art top-down town ===== */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+const H=(a,b,c)=>{let h=(a*374761393+b*668265263+c*2147483647)>>>0; h=(h^(h>>>13))*1274126177>>>0; return ((h^(h>>>16))>>>0)/4294967295;};
+const rect=(g,x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+const ROOFS=['#c9604a','#4a7fb5','#d2b04c','#7a5aa6','#3f9a7a','#c97f3a'];
+const ROADS=[ [[0.1,5.05],[5.7,5.05],[5.7,3.2],[23.9,3.2],[23.9,17.4],[0.1,17.4],[0.1,5.05]].map(p=>[p[0]*TILE,p[1]*TILE]), [[12.1,3.2],[12.1,17.4]].map(p=>[p[0]*TILE,p[1]*TILE]) ];
+function polyLen(poly){ let L=0; for(let i=1;i<poly.length;i++) L+=Math.hypot(poly[i][0]-poly[i-1][0],poly[i][1]-poly[i-1][1]); return L; }
+function polyAt(poly,s){ const L=polyLen(poly); s=((s%L)+L)%L; for(let i=1;i<poly.length;i++){ const dx=poly[i][0]-poly[i-1][0],dy=poly[i][1]-poly[i-1][1],l=Math.hypot(dx,dy); if(s<=l) return {x:poly[i-1][0]+dx*s/l,y:poly[i-1][1]+dy*s/l,dx:dx/l,dy:dy/l}; s-=l; } return {x:poly[0][0],y:poly[0][1],dx:1,dy:0}; }
+
+/* ---- static terrain ---- */
+const TER=document.createElement('canvas'); TER.width=CW; TER.height=CH; const tg=TER.getContext('2d'); tg.imageSmoothingEnabled=false;
+function drawHouse(g,x,y,c,r){ const col=ROOFS[Math.floor(H(c,r,3)*ROOFS.length)];
+  rect(g,x+6,y+9,20,16,'#e9e0c8'); rect(g,x+6,y+9,20,2,'#cfc5a8'); rect(g,x+4,y+5,24,8,col); rect(g,x+4,y+5,24,2,'rgba(255,255,255,.28)'); rect(g,x+13,y+17,6,8,'#6b4a2b'); rect(g,x+8,y+14,4,4,'#9fd0f0'); rect(g,x+21,y+14,4,4,'#9fd0f0'); rect(g,x+6,y+25,20,2,'rgba(0,0,0,.18)'); }
+function drawDown(g,x,y,c,r){ rect(g,x,y,TILE,TILE,'#8d9096');
+  const k=H(c,r,5); const col=ROOFS[Math.floor(H(c,r,7)*ROOFS.length)];
+  rect(g,x+2,y+2,28,28,'#a9adb4'); rect(g,x+3,y+3,26,26,'#d8d4cb');
+  rect(g,x+4,y+4,24,24,col); rect(g,x+4,y+4,24,3,'rgba(255,255,255,.3)'); rect(g,x+4,y+25,24,3,'rgba(0,0,0,.22)');
+  for(let j=0;j<3;j++)for(let i=0;i<3;i++) rect(g,x+8+i*7,y+10+j*6,3,3,'rgba(255,255,255,.55)');
+  if(k>.7){ rect(g,x+12,y+8,8,8,'#6c7078'); rect(g,x+14,y+10,4,4,'#9aa0aa'); } }
+function drawFarmTile(g,x,y,c,r,t){
+  if(t==='orchard'){ rect(g,x,y,TILE,TILE,'#5a4326'); for(let j=0;j<2;j++)for(let i=0;i<2;i++){ const cx=x+8+i*16,cy=y+8+j*16; rect(g,cx-5,cy-5,10,10,'#2d7a30'); rect(g,cx-4,cy-6,8,2,'#3e9441'); rect(g,cx-3,cy-3,3,3,'#e45b3a'); rect(g,cx+1,cy+1,3,3,'#e45b3a'); } }
+  else if(t==='veg'){ rect(g,x,y,TILE,TILE,'#6a4d2b'); for(let j=0;j<4;j++){ rect(g,x,y+j*8+1,TILE,5,'#8fd14f'); rect(g,x,y+j*8+1,TILE,1,'#b5ea78'); } }
+  else if(t==='pivot'){ rect(g,x,y,TILE,TILE,'#4f9a3c'); const a=H(c,r,1); for(let i=0;i<4;i++) rect(g,x+i*8+((c+r)%2)*4,y,4,TILE,'#6dbf4f'); }
+  else { rect(g,x,y,TILE,TILE,'#e5d9a8'); for(let j=0;j<4;j++) rect(g,x,y+j*8+3,TILE,2,'#cdbf86'); if(H(c,r,2)>.6) { rect(g,x+8,y+8,14,10,'#d9a845'); rect(g,x+8,y+8,14,3,'#efc667'); } }
+}
+function buildTerrain(){
+  const g=tg;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const ch=tch(c,r), x=c*TILE, y=r*TILE;
+    if(ch==='o'){ rect(g,x,y,TILE,TILE,'#3f7fd0'); }
+    else if(ch==='r'){ rect(g,x,y,TILE,TILE,'#5aa2e6'); }
+    else if(ch==='b'){ rect(g,x,y,TILE,TILE,'#ecd9a2'); for(let i=0;i<5;i++) rect(g,x+H(c,r,i)*28,y+H(c,r,i+9)*28,2,2,'#d6bf82'); if(c===27) rect(g,x+22,y,10,TILE,'#d9c486'); }
+    else if(ch==='P'){ rect(g,x,y,TILE,TILE,'#cfdca2'); for(let i=0;i<7;i++){ const px=x+H(c,r,i)*28,py=y+H(c,r,i+4)*26; rect(g,px,py+2,2,5,'#8aa55a'); rect(g,px+2,py,2,7,'#759448'); } if(c===27) rect(g,x+24,y,8,TILE,'#e0d196'); }
+    else if(ch==='f'){ drawFarmTile(g,x,y,c,r,D.farmtype[c+','+r]||'cream'); }
+    else if(ch==='L'){ rect(g,x,y,TILE,TILE,'#b58a62'); for(let i=0;i<9;i++) rect(g,x+H(c,r,i)*28,y+H(c,r,i+7)*28,4,3,H(c,r,i+2)>.5?'#8f6a49':'#cfb08a'); }
+    else if(ch==='W'){ rect(g,x,y,TILE,TILE,'#b7bcc4'); rect(g,x,y,TILE,2,'#d2d6dc'); }
+    else if(ch==='D'){ drawDown(g,x,y,c,r); }
+    else { rect(g,x,y,TILE,TILE,((c+r)%2)?'#88bb5d':'#82b657'); for(let i=0;i<3;i++){ const px=x+H(c,r,i)*28,py=y+H(c,r,i+3)*28; rect(g,px,py,2,3,'#6ea44a'); } if(H(c,r,11)>.93) { rect(g,x+14,y+14,3,3,'#fff'); rect(g,x+17,y+17,3,3,'#ffd83a'); } }
+  }
+  // landmarks
+  const lf=[]; for(let r=0;r<R;r++)for(let c=0;c<C;c++) if(tch(c,r)==='L') lf.push([c,r]);
+  const wt=[]; for(let r=0;r<R;r++)for(let c=0;c<C;c++) if(tch(c,r)==='W') wt.push([c,r]);
+  if(wt.length){ const c0=Math.min(...wt.map(t=>t[0])),r0=Math.min(...wt.map(t=>t[1])); const x=c0*TILE,y=r0*TILE;
+    for(const [ox,oy] of [[10,10],[58,10],[34,52]]){ g.fillStyle='#8f959e'; g.beginPath(); g.arc(x+ox+12,y+oy+12,13,0,6.3); g.fill(); g.fillStyle='#5fa6d8'; g.beginPath(); g.arc(x+ox+12,y+oy+12,10,0,6.3); g.fill(); }
+    rect(g,x+4,y+72,88,18,'#a1a7b0'); rect(g,x+8,y+76,10,10,'#6a7079'); }
+  // roads
+  for(const road of ROADS){ for(let pass=0;pass<2;pass++){ g.beginPath(); road.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.lineWidth=pass?1.5:9; g.strokeStyle=pass?'#e8e2a0':'#5d6168'; if(pass) g.setLineDash([6,6]); else g.setLineDash([]); g.stroke(); } }
+  g.setLineDash([]);
+  // houses on top of roads
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++) if(tch(c,r)==='h'){ rect(g,c*TILE,r*TILE,TILE,TILE,((c+r)%2)?'#88bb5d':'#82b657'); drawHouse(g,c*TILE,r*TILE,c,r); }
+  // labels
+  g.font='bold 10px Verdana,Arial'; g.textAlign='center';
+  const lab=(t,x,y,col)=>{ g.lineWidth=3; g.strokeStyle='rgba(255,255,255,.9)'; g.strokeText(t,x,y); g.fillStyle=col||'#222'; g.fillText(t,x,y); };
+  if(lf.length) lab('Landfill',(Math.min(...lf.map(t=>t[0]))+Math.max(...lf.map(t=>t[0]))+1)/2*TILE,(Math.min(...lf.map(t=>t[1]))+Math.max(...lf.map(t=>t[1]))+1)/2*TILE+3);
+  if(wt.length) lab('Water treatment',(Math.min(...wt.map(t=>t[0]))+1.5)*TILE,(Math.max(...wt.map(t=>t[1]))+1)*TILE+1);
+  lab('Downtown',3*TILE,-0+6*TILE-4);
+  lab('Farms',3*TILE,10*TILE+6); lab('Farms',9*TILE,14.5*TILE);
+  lab('Protected: snowy plover habitat',26.5*TILE,9.55*TILE,'#2f4a12'); 
+  lab('Clean River',5*TILE,19.7*TILE,'#17407a'); lab('Salmon spawning spot',16*TILE,19.55*TILE,'#17407a');
+  g.save(); g.translate(27.2*TILE,2*TILE); g.rotate(-Math.PI/2); lab('Solutionville public beach',0,0,'#7a4d00'); g.restore();
+  // spawning spot box
+  g.strokeStyle='#17407a'; g.setLineDash([4,3]); g.lineWidth=2; g.strokeRect(15*TILE+2,20*TILE+2,2*TILE-4,2*TILE-4); g.setLineDash([]);
+}
+
+/* ---- animated entities ---- */
+const CARS=[]; for(let i=0;i<9;i++) CARS.push({road:0,s:i*(polyLen(ROADS[0])/9),v:(i%2?26:36)*(i%3?1:.8),col:['#d23f3a','#2f78c4','#f2c230','#ffffff','#2e9d4f','#8a4fc2'][i%6]});
+for(let i=0;i<3;i++) CARS.push({road:1,s:i*150,v:30+i*5,col:['#ff8b2b','#ffffff','#2f78c4'][i],bounce:true});
+const BEACHERS=[]; for(let r=0;r<20;r++)for(let c=25;c<28;c++) if(tch(c,r)==='b' && H(c,r,40)>.55) BEACHERS.push({x:c*TILE+8+H(c,r,41)*14,y:r*TILE+8+H(c,r,42)*14,k:H(c,r,43),um:H(c,r,44)>.5});
+const WORKERS=[]; for(let r=0;r<R;r++)for(let c=0;c<12;c++){ const t=D.farmtype[c+','+r]; if((t==='orchard'||t==='veg') && H(c,r,50)>.78) WORKERS.push({x0:c*TILE+4,y:r*TILE+16+H(c,r,51)*8,k:H(c,r,52)*6.3,w:20}); }
+const COWS=[]; for(let r=6;r<9;r++)for(let c=6;c<12;c++) if(D.farmtype[c+','+r]==='cream' && H(c,r,60)>.55) COWS.push({x:c*TILE+6,y:r*TILE+10});
+const PLOVERS=[]; for(let r=10;r<18;r++)for(let c=25;c<28;c++) if(H(c,r,70)>.55) PLOVERS.push({x:c*TILE+6+H(c,r,71)*18,y:r*TILE+8+H(c,r,72)*16,k:H(c,r,73)*6.3});
+const GULLS=[0,1,2,3,4].map(i=>({x:H(i,0,80)*CW,y:60+H(i,1,81)*420,v:18+H(i,2,82)*18,k:i}));
+const CLOUDS=[0,1,2,3].map(i=>({x:H(i,5,90)*CW,y:H(i,6,91)*CH,r:50+H(i,7,92)*50,v:5+H(i,8,93)*6}));
+const steam=[];
+let FX={cloud:0,rain:0,heat:0,flood:0,drought:0,storm:0,flash:0};
+let GHOST=null, SELTILE=null, FILTER=null;
+
+function drawPerson(g,x,y,col,t,k){ const b=Math.sin(t*3+k)>0?1:0; rect(g,x,y-5-b,3,3,'#f1c9a0'); rect(g,x,y-2-b,3,4,col); rect(g,x,y+2,1,2,'#333'); rect(g,x+2,y+2,1,2,'#333'); }
+function drawCar(g,x,y,dx,dy,col){ if(Math.abs(dx)>Math.abs(dy)){ rect(g,x-6,y-3,12,6,col); rect(g,x-3,y-2,6,4,'rgba(255,255,255,.55)'); rect(g,x-5,y+3,3,1,'#222'); rect(g,x+2,y+3,3,1,'#222'); } else { rect(g,x-3,y-6,6,12,col); rect(g,x-2,y-3,4,6,'rgba(255,255,255,.55)'); } }
+function drawGeo(g,p,t,ratio){
+  const x=p.c*TILE,y=p.r*TILE;
+  rect(g,x+2,y+2,124,124,'rgba(90,95,100,.35)'); rect(g,x+4,y+90,120,34,'#8f959e'); rect(g,x+4,y+90,120,4,'#c1c6cd'); rect(g,x+12,y+98,40,18,'#6c727b'); rect(g,x+14,y+100,36,6,'#9ea5ae');
+  for(const ox of [14,74]){ g.fillStyle='#b9bec6'; g.beginPath(); g.moveTo(x+ox,y+86); g.lineTo(x+ox+12,y+34); g.lineTo(x+ox+38,y+34); g.lineTo(x+ox+50,y+86); g.closePath(); g.fill(); rect(g,x+ox+14,y+30,22,6,'#7b828b'); rect(g,x+ox+12,y+40,26,3,'rgba(0,0,0,.12)'); }
+  rect(g,x+62,y+60,6,34,'#6c727b');
+  // pipes into ground
+  rect(g,x+66,y+112,40,5,'#c75a28'); rect(g,x+102,y+104,5,13,'#c75a28');
+  const a=0.25+0.75*ratio;
+  if(((t*1000)|0)%140<18 && Math.random()<a){ for(const ox of [26,86]) steam.push({x:x+ox+Math.random()*10,y:y+30,vy:-14-Math.random()*8,a:.75*a,r:5+Math.random()*3}); }
+}
+function drawWind(g,p,t,ratio){
+  const x=p.c*TILE,y=p.r*TILE; rect(g,x+22,y+52,20,8,'rgba(0,0,0,.2)'); rect(g,x+27,y+48,10,6,'#d6d9de');
+  const cx=x+32,cy=y+24; rect(g,cx-2,cy,4,26,'#f1f2f4'); rect(g,cx-2,cy,1,26,'#b9bec6');
+  const ang=(p.spin=(p.spin||0)+ (0.35+3.2*ratio)*0.033);
+  g.save(); g.translate(cx,cy); g.rotate(ang); for(let i=0;i<3;i++){ g.rotate(2.0944); rect(g,-1.5,-22,3,22,'#fff'); rect(g,-1.5,-22,1,22,'#c9ced6'); } g.restore(); rect(g,cx-3,cy-3,6,6,'#9aa0aa');
+}
+function drawSolar(g,p,t,ratio){
+  const x=p.c*TILE,y=p.r*TILE; rect(g,x+5,y+4,22,12,'#1f3f7a'); for(let i=0;i<3;i++) rect(g,x+5+i*7.5,y+4,1,12,'#6f95d8'); rect(g,x+5,y+9,22,1,'#6f95d8'); rect(g,x+5,y+4,22,1,'#a9c4f0');
+  const gl=(Math.sin(t*2+p.id)+1)/2; if(gl>.9) rect(g,x+9+gl*8,y+6,2,2,'#fff');
+}
+function drawDam(g,p,t,ratio){
+  const x=p.c*TILE,y=p.r*TILE; rect(g,x+6,y,20,64,'#b7bcc4'); rect(g,x+6,y,4,64,'#dfe3e8'); rect(g,x+22,y,4,64,'#8e949d');
+  for(let i=0;i<5;i++){ const yy=y+6+i*12; rect(g,x+24,yy,2,6,'#7d848d'); }
+  for(let i=0;i<6;i++){ const off=((t*40+i*13)%26); rect(g,x+26+off*.6,y+6+i*10,6,2,'rgba(255,255,255,.75)'); }
+  if(p.ladder){ rect(g,x+1,y+56,6,5,'#8a6a3a'); rect(g,x+1,y+56,6,1,'#c9a86b'); }
+}
+function siteDims(p){ const xs=p.tiles.map(q=>q[0]), ys=p.tiles.map(q=>q[1]); return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs)+1,h:Math.max(...ys)-Math.min(...ys)+1}; }
+function drawSite(g,p,t){
+  const d=siteDims(p), x=d.x*TILE, y=d.y*TILE, w=d.w*TILE, h=d.h*TILE; const total=CAT[p.type].build, frac=1-p.left/total;
+  rect(g,x+1,y+1,w-2,h-2,'#b8946a'); for(let k=0;k<h;k+=8) rect(g,x+1,y+k+1,w-2,2,'rgba(0,0,0,.10)');
+  rect(g,x+3,y+3,w-6,h-6,'rgba(255,255,255,.12)');
+  // partly-built block grows with progress
+  rect(g,x+6,y+h-10-(h-24)*frac,w-12,(h-24)*frac+6,p.type==='geo'?'#8f959e':p.type==='hydro'?'#b7bcc4':p.type==='wind'?'#d6d9de':'#6a7a9a');
+  // crane
+  const cx=x+w-10, cy=y+10; rect(g,cx,cy,3,h-16,'#e0a21b'); const sw=Math.sin(t*.8+p.id)*10; rect(g,cx-18+sw*.2,cy,26,3,'#e0a21b'); rect(g,cx-16+sw*.2,cy+3,1,10+Math.abs(sw),'#444'); rect(g,cx-19+sw*.2,cy+13+Math.abs(sw),6,4,'#d23f3a');
+  // cones + progress bar
+  rect(g,x+3,y+h-9,5,6,'#ff7a1a'); rect(g,x+w-9,y+h-9,5,6,'#ff7a1a');
+  rect(g,x+3,y+h-5,w-6,5,'#222'); rect(g,x+4,y+h-4,(w-8)*frac,3,'#7ee08a');
+}
+function drawPlants(g,t){
+  const sorted=S.plants.slice().sort((a,b)=>(a.r+a.tiles.length/8)-(b.r+b.tiles.length/8));
+  for(const p of sorted){
+    if(p.left>0){ drawSite(g,p,t); continue; }
+    const ratio=p.f; if(p.type==='geo') drawGeo(g,p,t,ratio); else if(p.type==='wind') drawWind(g,p,t,ratio); else if(p.type==='solar') drawSolar(g,p,t,ratio); else drawDam(g,p,t,ratio);
+    if(!connected(p)){ const d=siteDims(p); g.fillStyle='rgba(120,120,120,.38)'; g.fillRect(d.x*TILE,d.y*TILE,d.w*TILE,d.h*TILE); const sx=d.x*TILE+d.w*TILE/2, sy=d.y*TILE+d.h*TILE/2; rect(g,sx-13,sy-8,26,16,'#d23f3a'); rect(g,sx-11,sy-6,22,12,'#fff'); rect(g,sx-8,sy-1,16,2,'#d23f3a'); }
+  }
+  g.font='bold 9px Verdana,Arial'; g.textAlign='left';
+  for(const p of S.plants){ if(p.type==='solar') continue; const x=p.c*TILE,y=p.r*TILE; let txt, col;
+    if(p.left>0){ txt=p.left+' mo'; col='#bfe0ff'; } else if(!connected(p)){ txt='no road'; col='#ff9a8f'; } else { txt=Math.round(p.f*100)+'%'; col=p.f>=.97?'#9df0a8':p.f>=.6?'#ffe08a':'#ff9a8f'; }
+    const w=g.measureText(txt).width+8; rect(g,x,y-2,w,12,'rgba(10,18,30,.82)'); g.fillStyle=col; g.fillText(txt,x+4,y+7); }
+}
+/* ---- mayor-mode extras ---- */
+const coalSmoke=[];
+function drawNewRoads(g,t){
+  const keys=new Set(); for(const rd of S.roads) for(const [c,r] of rd.tiles) keys.add(c+','+r);
+  for(const rd of S.roads){ const building=rd.left>0; const col=building?'#9a7b52':'#5d6168';
+    for(const [c,r] of rd.tiles){ const cx=(c+.5)*TILE, cy=(r+.5)*TILE; rect(g,cx-5,cy-5,10,10,col);
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nk=(c+dx)+','+(r+dy); if(keys.has(nk)||BASE_ROAD.has(nk)){ if(dx) rect(g,cx+(dx>0?0:-TILE/2),cy-5,TILE/2,10,col); else rect(g,cx-5,cy+(dy>0?0:-TILE/2),10,TILE/2,col); } }
+      if(!building){ rect(g,cx-1,cy-1,2,2,'#e8e2a0'); } else { rect(g,cx-4,cy-4,4,6,'#ff7a1a'); } } }
+}
+function drawDirtRoad(g,t){
+  const y=10.5*TILE-4; rect(g,21*TILE,y,3*TILE-6,8,'#a67c52'); rect(g,21*TILE,y,3*TILE-6,1,'#c9a074'); for(let x=21*TILE+4;x<24*TILE-8;x+=10) rect(g,x,y+4,5,1,'#8a6440');
+  for(let i=0;i<2;i++){ const u=(Math.sin(t*.5+i*3)+1)/2; const tx=21*TILE+8+u*(2.4*TILE); const dir=Math.cos(t*.5+i*3)>0?1:-1; rect(g,tx-8,y-2+i*0,16,9,'#3d8b4a'); rect(g,tx-8+(dir>0?10:0),y-4,6,11,'#e8e2d0'); rect(g,tx-6,y+7,3,2,'#222'); rect(g,tx+3,y+7,3,2,'#222'); }
+}
+function drawCoal(g,t,dt){
+  const x=17.5*TILE, y=1.1*TILE; rect(g,x,y+18,TILE*3,TILE*1.3,'#50555d'); rect(g,x,y+18,TILE*3,3,'#7c828b'); rect(g,x+8,y+34,20,12,'#2d3138'); 
+  for(const ox of [14,56]){ rect(g,ox+x,y-8,14,32,'#6b7078'); rect(g,ox+x,y-8,14,4,'#d23f3a'); rect(g,ox+x+2,y+4,10,2,'rgba(0,0,0,.2)'); }
+  const frac=S.last?clamp(S.last.coal/Math.max(1,S.last.dem),0,1):1;
+  if(Math.random()<dt*20*frac) for(const ox of [21,63]) coalSmoke.push({x:x+ox,y:y-10,vy:-10-Math.random()*6,a:.55*(0.4+frac*.6),r:4+Math.random()*3});
+  for(let i=coalSmoke.length-1;i>=0;i--){ const s=coalSmoke[i]; s.y+=s.vy*dt; s.x+=4*dt; s.a-=.35*dt; s.r+=3*dt; if(s.a<=0){coalSmoke.splice(i,1);continue;} g.fillStyle='rgba(70,70,70,'+s.a.toFixed(2)+')'; g.beginPath(); g.arc(s.x,s.y,s.r,0,6.3); g.fill(); }
+  g.font='bold 10px Verdana'; g.textAlign='center'; g.lineWidth=3; g.strokeStyle='rgba(255,255,255,.9)'; g.strokeText('Coal plant',x+TILE*1.5,y+TILE*1.3+30); g.fillStyle='#222'; g.fillText('Coal plant',x+TILE*1.5,y+TILE*1.3+30);
+}
+function drawBubbles(g,t){
+  for(const q of S.requests){ const age=S.mo-q.born; const x=(q.c+.5)*TILE, y=q.r*TILE-4+Math.sin(t*3+q.c)*1.5; const urgent=age>=4;
+    rect(g,x-9,y-13,18,15,urgent?'#ffb74d':'#fffbe0'); rect(g,x-9,y-13,18,1,'#222'); rect(g,x-9,y+1,18,1,'#222'); rect(g,x-9,y-13,1,15,'#222'); rect(g,x+8,y-13,1,15,'#222'); rect(g,x-2,y+2,4,3,urgent?'#ffb74d':'#fffbe0');
+    g.fillStyle='#ffc933'; g.beginPath(); g.arc(x,y-6,4,0,6.3); g.fill(); g.strokeStyle='#ff9a1f'; g.lineWidth=1; for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.beginPath(); g.moveTo(x+Math.cos(a)*5.5,y-6+Math.sin(a)*5.5); g.lineTo(x+Math.cos(a)*7.5,y-6+Math.sin(a)*7.5); g.stroke(); } }
+  if(S.plants.some(p=>CAT[p.type].range)){ const un=unhappyTiles(); const pulse=.65+.35*Math.sin(t*4); for(const [k,[c,r]] of un){ const x=(c+.5)*TILE, y=r*TILE+2; g.globalAlpha=pulse; rect(g,x-5,y-9,10,10,'#e8453c'); rect(g,x-5,y-9,10,1,'#7a1c16'); rect(g,x-3,y-6,2,2,'#fff'); rect(g,x+1,y-6,2,2,'#fff'); rect(g,x-3,y-1,6,1,'#fff'); rect(g,x-4,y,1,1,'#fff'); rect(g,x+3,y,1,1,'#fff'); g.globalAlpha=1; } }
+}
+function drawProtesters(g,t){
+  for(const p of S.plants){
+    for(const gr of GROUPS){ const sev=p.off.sev[gr.k], an=S.anger[gr.k]; if(sev<=0||an<15) continue;
+      const n=an>45?4:an>35?3:an>25?2:1; const col={farm:'#3a9d3f',wild:'#3a7fd0',beach:'#e8892a',tax:'#8a8f98'}[gr.k];
+      const bx=(p.c)*TILE, by=(p.r+(p.type==='hydro'?-0.2:p.tiles.length>1?Math.max(...p.tiles.map(q=>q[1]))-p.r+1:1))*TILE+4;
+      for(let i=0;i<n;i++){ const px=bx+6+i*9+((gr.k.charCodeAt(0)*3)%7), py=by+((i%2)*3);
+        drawPerson(g,px,py+8,col,t,i); const b=Math.sin(t*5+i)>0?-1:0; rect(g,px-2,py-12+b,8,6,'#fff'); rect(g,px-2,py-12+b,8,1,'#444'); rect(g,px,py-6+b,1,5,'#6b4a2b'); rect(g,px,py-10+b,4,1,col); }
+    }
+  }
+}
+function drawWorld(g,t,dt){
+  g.drawImage(TER,0,0);
+  // water shimmer
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){ const ch=tch(c,r); if(ch!=='o'&&ch!=='r') continue; const x=c*TILE,y=r*TILE;
+    for(let i=0;i<3;i++){ const wx=x+((H(c,r,i)*30+t*(ch==='r'?18:8))%30), wy=y+6+i*10+Math.sin(t*2+c+i)*1.5; rect(g,wx,wy,6,1,'rgba(255,255,255,.55)'); }
+    if(ch==='o'&&c===28){ const f=(Math.sin(t*1.5+r)+1)*2; rect(g,x,y,4+f,TILE,'rgba(255,255,255,.55)'); } }
+  // river life
+  const kx=((t*14)%(28*TILE)); drawKayak(g,kx,20.5*TILE,'#e8892a'); drawKayak(g,((t*10+500)%(28*TILE)),21.2*TILE,'#d23f3a');
+  for(const [c,side] of [[5,0],[21,1]]){ const x=c*TILE+8,y=(side?22:19)*TILE+10; drawPerson(g,x,y,'#c9604a',t,c); rect(g,x+3,y-8,1,10,'#6b4a2b'); rect(g,x+3,y-8,10,1,'#6b4a2b'); rect(g,x+13,y-8,1,10+Math.sin(t*3)*1,'#ddd'); }
+  { const k=(t%7)/7; if(k<.2){ const jx=16*TILE+8+k*60, jy=20.8*TILE-Math.sin(k/.2*Math.PI)*16; rect(g,jx,jy,8,3,'#e8725a'); rect(g,jx+7,jy-1,3,5,'#e8725a'); rect(g,jx+1,jy,3,1,'#fff'); } }
+  // beach
+  for(const b of BEACHERS){ if(b.um){ rect(g,b.x-1,b.y-10,1,10,'#6b4a2b'); rect(g,b.x-8,b.y-14,17,5,b.k>.5?'#d23f3a':'#2f78c4'); rect(g,b.x-8,b.y-14,17,1,'rgba(255,255,255,.6)'); }
+    rect(g,b.x-5,b.y,12,5,b.k>.5?'#ffe08a':'#9ad0f0'); drawPerson(g,b.x,b.y+2,['#d23f3a','#2f78c4','#f2c230','#8a4fc2'][Math.floor(b.k*4)],t,b.k*9); }
+  for(let i=0;i<4;i++){ const sy=(2+i*4.4)*TILE+Math.sin(t*.8+i)*6, sx=29.2*TILE+Math.sin(t*1.3+i*2)*10; rect(g,sx-6,sy,12,3,'#fffdf2'); rect(g,sx-6,sy,12,1,'#2f78c4'); drawPerson(g,sx,sy-1,'#222',t,i); }
+  for(let i=0;i<5;i++){ const sy=(1+i*3.7)*TILE+10, sx=28.6*TILE+((t*3+i*9)%30); rect(g,sx,sy+1+Math.sin(t*2+i),4,3,'#f1c9a0'); }
+  // farms
+  for(const w of WORKERS){ const x=w.x0+(Math.sin(t*.7+w.k)+1)/2*w.w; drawPerson(g,x,w.y,'#c9604a',t,w.k); rect(g,x-1,w.y-8,5,2,'#e8d06a'); }
+  { const tx=((t*10)%(5.2*TILE))+0.2*TILE, ty=12.0*TILE; if(D.farmtype['2,12']==='cream'||true){ rect(g,tx,ty,14,8,'#2e9d4f'); rect(g,tx+8,ty-4,6,5,'#2e9d4f'); rect(g,tx+9,ty-3,4,3,'#bfe8ff'); rect(g,tx-2,ty+4,6,6,'#222'); rect(g,tx+10,ty+5,5,5,'#222'); drawPerson(g,tx+5,ty+1,'#c9604a',t,1); } }
+  for(const cw of COWS){ rect(g,cw.x,cw.y,14,8,'#fff'); rect(g,cw.x+3,cw.y+2,4,3,'#222'); rect(g,cw.x+12,cw.y-2,5,5,'#fff'); rect(g,cw.x+15,cw.y,2,2,'#f2a7b0'); rect(g,cw.x+1,cw.y+8,2,3,'#333'); rect(g,cw.x+11,cw.y+8,2,3,'#333'); rect(g,cw.x-2+Math.sin(t*3+cw.x)*1,cw.y+1,2,5,'#555'); }
+  for(const pv of PLOVERS){ const hop=Math.max(0,Math.sin(t*3+pv.k))>.9?-2:0; rect(g,pv.x,pv.y+hop,4,3,'#f4f1e6'); rect(g,pv.x+3,pv.y-1+hop,2,2,'#f4f1e6'); rect(g,pv.x+5,pv.y-1+hop,1,1,'#ee8'); rect(g,pv.x+1,pv.y+3+hop,1,2,'#c96'); rect(g,pv.x+3,pv.y+3+hop,1,2,'#c96'); }
+  // landfill gulls + traffic
+  for(const gl of GULLS){ gl.x+=gl.v*dt; if(gl.x>CW+20) gl.x=-20; const wy=Math.sin(t*6+gl.k)*2; rect(g,gl.x,gl.y+wy,6,1,'#fff'); rect(g,gl.x-3,gl.y+wy+1,3,1,'#fff'); rect(g,gl.x+6,gl.y+wy+1,3,1,'#fff'); rect(g,gl.x+3,gl.y+1,2,2,'#ddd'); }
+  for(const c of CARS){ const road=ROADS[c.road]; if(c.bounce){ const L=polyLen(road); const s=c.s; const u=(Math.sin(t*c.v/60+c.s)+1)/2*L; const q=polyAt(road,u); drawCar(g,q.x+(c.col==='#fff'?3:-3),q.y,0,1,c.col); } else { c.s+=c.v*dt; const q=polyAt(road,c.s); drawCar(g,q.x-q.dy*3,q.y+q.dx*3,q.dx,q.dy,c.col); } }
+  drawNewRoads(g,t); drawDirtRoad(g,t); drawCoal(g,t,dt||0.0001); drawPlants(g,t); drawProtesters(g,t); drawBubbles(g,t); drawSpeech(g,t);
+  // steam
+  for(let i=steam.length-1;i>=0;i--){ const s=steam[i]; s.y+=s.vy*dt; s.x+=Math.sin(s.y*.1)*.2; s.a-=.5*dt; s.r+=4*dt; if(s.a<=0){steam.splice(i,1);continue;} g.fillStyle='rgba(255,255,255,'+s.a.toFixed(2)+')'; g.beginPath(); g.arc(s.x,s.y,s.r,0,6.3); g.fill(); }
+}
+function drawKayak(g,x,y,col){ rect(g,x,y,14,3,col); rect(g,x+3,y-3,3,3,'#f1c9a0'); rect(g,x+3,y-1,3,2,'#2f78c4'); rect(g,x+14,y+1,2,1,col); }
+
+/* ---- atmosphere: day/night, clouds, event effects ---- */
+function drawAtmos(g,t,dt){
+  for(const c of CLOUDS){ c.x+=c.v*dt*(1+FX.storm*3); if(c.x>CW+120) c.x=-120; g.fillStyle='rgba(20,30,50,'+(.10+FX.cloud*.16)+')'; g.beginPath(); g.ellipse(c.x,c.y,c.r*1.5,c.r*.7,0,0,6.3); g.fill(); }
+  const phase=(S.clock%160)/160; const night=Math.max(0,Math.sin((phase-.55)*Math.PI*2*1))*0; // gentle cycle: darkest 0.3
+  const dn=clamp(Math.sin(phase*Math.PI*2-1.2)*-1,0,1)*0.30;
+  if(dn>0.02){ g.fillStyle='rgba(12,22,60,'+dn.toFixed(3)+')'; g.fillRect(0,0,CW,CH);
+    g.fillStyle='rgba(255,220,120,'+(dn*2.2).toFixed(3)+')'; for(let r=0;r<R;r++)for(let c=0;c<C;c++){ const ch=tch(c,r); if(ch==='h'){ g.fillRect(c*TILE+8,r*TILE+14,4,4); g.fillRect(c*TILE+21,r*TILE+14,4,4);} else if(ch==='D'&&H(c,r,9)>.4){ g.fillRect(c*TILE+9,r*TILE+11,3,3); g.fillRect(c*TILE+16,r*TILE+17,3,3);} } }
+  { const mm=S.mo%12; const wint=(mm<2||mm===11), summ=(mm>=5&&mm<=7); if(wint){ g.fillStyle='rgba(150,190,255,.07)'; g.fillRect(0,0,CW,CH);} else if(summ){ g.fillStyle='rgba(255,210,110,.05)'; g.fillRect(0,0,CW,CH);} }
+  if(FX.cloud>0){ g.fillStyle='rgba(50,60,80,'+(FX.cloud*.30)+')'; g.fillRect(0,0,CW,CH); }
+  if(FX.storm>0){ g.fillStyle='rgba(15,20,40,'+(FX.storm*.35)+')'; g.fillRect(0,0,CW,CH); if(FX.flash>0){ g.fillStyle='rgba(255,255,255,'+FX.flash+')'; g.fillRect(0,0,CW,CH); FX.flash=Math.max(0,FX.flash-dt*2.5);} else if(Math.random()<dt*.5) FX.flash=.5; }
+  if(FX.rain>0){ g.strokeStyle='rgba(190,215,255,'+(.5*FX.rain)+')'; g.lineWidth=1; g.beginPath(); for(let i=0;i<110*FX.rain;i++){ const x=(H(i,1,t*7|0)*CW+i*17+t*40)%CW, y=((H(i,2,5)*CH)+t*420)%CH; g.moveTo(x,y); g.lineTo(x-3,y+9); } g.stroke(); }
+  if(FX.heat>0){ g.fillStyle='rgba(255,170,40,'+(FX.heat*.12)+')'; g.fillRect(0,0,CW,CH); g.strokeStyle='rgba(255,255,255,'+(FX.heat*.3)+')'; g.lineWidth=2; for(let k=0;k<8;k++){ g.beginPath(); const y0=(k+.5)*CH/8; for(let x=0;x<=CW;x+=16) g.lineTo(x,y0+Math.sin(x*.04+t*3+k)*4); g.stroke(); } }
+  if(FX.flood>0){ g.fillStyle='rgba(90,160,230,'+(FX.flood*.8)+')'; const e=FX.flood*TILE*1.3; g.fillRect(0,20*TILE-e,28*TILE,e); g.fillRect(0,22*TILE,28*TILE,e); }
+  if(FX.drought>0){ g.fillStyle='rgba(214,190,130,'+(FX.drought*.95)+')'; const e=FX.drought*TILE*.55; g.fillRect(0,20*TILE,28*TILE,e); g.fillRect(0,22*TILE-e,28*TILE,e); }
+}
+
+/* ---- filters ---- */
+const WCOL={1:[90,215,235],2:[60,190,120],3:[240,230,100],4:[240,150,50],5:[230,50,30]};
+const GCOL={1:[34,190,120],2:[255,251,0],4:[255,148,49],5:[228,100,23],6:[255,38,0]};
+const GNAME={0:'No resource',1:'Poor',2:'OK',3:'Fair',4:'Good',5:'Excellent',6:'Outstanding'};
+function hatch(g,kind,bb,col){
+  g.save(); g.strokeStyle=col; g.lineWidth=1.3; g.beginPath();
+  if(kind==='dots'){ for(let x=bb[0];x<bb[2];x+=9)for(let y=bb[1];y<bb[3];y+=9){ g.moveTo(x+1,y); g.arc(x,y,1,0,6.3);} }
+  else { const sp=kind==='dense'?7:kind==='sparse'?16:10; for(let k=bb[0]-bb[3];k<bb[2];k+=sp){ g.moveTo(k,bb[3]); g.lineTo(k+(bb[3]-bb[1]),bb[1]); } if(kind==='cross'){ for(let k=bb[0];k<bb[2]+bb[3];k+=sp){ g.moveTo(k,bb[3]); g.lineTo(k-(bb[3]-bb[1]),bb[1]); } } }
+  g.stroke(); g.restore();
+}
+function ringPath(g,ring){ g.moveTo(ring[0][0]*TILE,ring[0][1]*TILE); for(let i=1;i<ring.length;i++) g.lineTo(ring[i][0]*TILE,ring[i][1]*TILE); g.closePath(); }
+function outlined(g,txt,x,y){ g.lineWidth=3; g.strokeStyle='rgba(0,0,0,.85)'; g.strokeText(txt,x,y); g.fillStyle='#fff'; g.fillText(txt,x,y); }
+function drawFilter(g,kind,t){
+  g.save(); g.font='bold 11px Verdana,Arial'; g.textAlign='left';
+  if(kind==='sun'){
+    for(let r=0;r<R;r++){ const s=D.sun[r]; const col=s>.85?[230,70,40]:s>.65?[250,130,50]:s>.45?[255,220,70]:s>.25?[238,236,170]:[205,215,220]; g.fillStyle='rgba('+col+',.52)'; g.fillRect(0,r*TILE,CW,TILE);
+      if(r%2===0) outlined(g,'Sun '+Math.round(s*100)+'%',8,r*TILE+20); }
+  } else if(kind==='wind'){
+    g.fillStyle='rgba(110,130,255,.22)'; g.fillRect(0,0,CW,CH);
+    for(const sh of D.windShapes){ const col=WCOL[sh.l]; g.beginPath(); for(const ring of sh.r) ringPath(g,ring); g.fillStyle='rgba('+col+',.45)'; g.fill(); g.save(); g.clip(); const xs=sh.r.flat().map(p=>p[0]*TILE), ys=sh.r.flat().map(p=>p[1]*TILE); hatch(g,['','sparse','dots','plain','dense','cross'][sh.l],[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],'rgba(0,0,0,.35)'); g.restore(); g.beginPath(); for(const ring of sh.r) ringPath(g,ring); g.lineWidth=1.5; g.strokeStyle='rgba(30,30,40,.75)'; g.stroke(); }
+    for(const sh of D.windShapes){ const ring=sh.r[0]; let b=ring[0]; for(const p of ring) if(p[0]<b[0]) b=p; outlined(g,(4+1.2*sh.l).toFixed(1)+' m/s',b[0]*TILE+8,b[1]*TILE+5); }
+  } else if(kind==='geo'){
+    g.fillStyle='rgba(255,220,180,.22)'; g.fillRect(0,0,CW,CH);
+    for(const sh of D.geoShapes){ const col=GCOL[sh.l]; g.beginPath(); for(const ring of sh.r) ringPath(g,ring); g.fillStyle='rgba('+col+',.55)'; g.fill(); g.save(); g.clip(); const xs=sh.r.flat().map(p=>p[0]*TILE), ys=sh.r.flat().map(p=>p[1]*TILE); hatch(g,{1:'dots',2:'sparse',4:'plain',5:'dense',6:'cross'}[sh.l],[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],'rgba(0,0,0,.4)'); g.restore(); g.beginPath(); for(const ring of sh.r) ringPath(g,ring); g.lineWidth=1.5; g.strokeStyle='rgba(60,40,20,.8)'; g.stroke(); }
+    for(const sh of D.geoShapes){ const ring=sh.r[0]; let b=ring[0]; for(const p of ring) if(p[0]<b[0]) b=p; outlined(g,GNAME[sh.l],b[0]*TILE+8,b[1]*TILE+(sh.l>=4?12:5)); }
+  }
+  g.restore();
+}
+function legendHTML(kind){
+  const sw=(rgb,pat)=>'<span class="sw" style="background:rgba('+rgb+',.7)">'+(pat||'')+'</span>';
+  if(kind==='sun') return '<b>SUNLIGHT</b>'+[['230,70,40','High (100%)'],['250,130,50','Good (70-85%)'],['255,220,70','Medium (45-65%)'],['238,236,170','Low (25-40%)'],['205,215,220','Very low (&lt;25%)']].map(a=>'<div class="row">'+sw(a[0])+a[1]+'</div>').join('')+'<div class="row" style="font-size:10px;color:#444">Numbers on the map are sunlight per row.</div>';
+  if(kind==='wind') return '<b>WIND SPEED, 80 m up</b>'+[1,2,3,4,5].map(l=>'<div class="row">'+sw(WCOL[l])+'about '+(4+1.2*l).toFixed(1)+' m/s</div>').join('')+'<div class="row">'+sw('110,130,255')+'about 4 m/s</div>';
+  if(kind==='geo') return '<b>GEOTHERMAL POTENTIAL</b>'+[6,5,4,2,1].map(l=>'<div class="row">'+sw(GCOL[l])+GNAME[l]+'</div>').join('')+'<div class="row">'+sw('255,220,180')+'None</div>';
+  return '';
+}
+/* ---- ghost + selection ---- */
+function drawOverlayUI(g,t){
+  if(GHOST){ const {type,c,r,ok}=GHOST; const tiles=type==='road'?GHOST.tiles:(type==='hydro'?RIVER_ROWS.map(rr=>[c,rr]):foot(type,c,r));
+    for(const [tc,tr] of tiles){ g.fillStyle=ok?'rgba(80,220,120,.45)':'rgba(240,70,60,.50)'; g.fillRect(tc*TILE,tr*TILE,TILE,TILE); }
+    const xs=tiles.map(q=>q[0]),ys=tiles.map(q=>q[1]); g.strokeStyle=ok?'#1d8b3d':'#b3261e'; g.lineWidth=2; g.setLineDash([5,3]); g.strokeRect(Math.min(...xs)*TILE+1,Math.min(...ys)*TILE+1,(Math.max(...xs)-Math.min(...xs)+1)*TILE-2,(Math.max(...ys)-Math.min(...ys)+1)*TILE-2); g.setLineDash([]);
+    g.font='bold 11px Verdana'; g.textAlign='left'; const lab=type==='road'?('Road '+fmtM(GHOST.cost)):(CAT[type].short+' '+fmtM(CAT[type].cost)+', '+CAT[type].build+' mo'); const lx=Math.min(...xs)*TILE, ly=Math.min(...ys)*TILE-5; outlined(g,lab,Math.max(2,Math.min(lx,CW-110)),Math.max(12,ly)); }
+  if(SELTILE){ g.strokeStyle='#fff'; g.lineWidth=2; g.strokeRect(SELTILE[0]*TILE+1,SELTILE[1]*TILE+1,TILE-2,TILE-2); g.strokeStyle='#000'; g.lineWidth=1; g.strokeRect(SELTILE[0]*TILE+3,SELTILE[1]*TILE+3,TILE-6,TILE-6); }
+}
+/* ---- townspeople speech bubbles ---- */
+const SPEECH={list:[],next:2.5};
+const TOWNIES=[]; for(let r=0;r<R;r++)for(let c=0;c<C;c++) if(tch(c,r)==='h'&&H(c,r,77)>.35) TOWNIES.push({x:(c+.5)*TILE,y:r*TILE+4});
+function talkerSpots(t){
+  const a=[];
+  WORKERS.forEach(w=>a.push({k:'farmer',x:w.x0+(Math.sin(t*.7+w.k)+1)/2*w.w+1,y:w.y-9}));
+  BEACHERS.forEach(b=>a.push({k:'beach',x:b.x,y:b.y-6}));
+  PLOVERS.forEach(p=>a.push({k:'plover',x:p.x+2,y:p.y-3}));
+  a.push({k:'river',x:((t*14)%(28*TILE))+6,y:20.5*TILE-4}); a.push({k:'river',x:((t*10+500)%(28*TILE))+6,y:21.2*TILE-4});
+  TOWNIES.forEach(h=>a.push({k:'town',x:h.x,y:h.y}));
+  return a;
+}
+function speechFor(kind){
+  const an=S.anger, pick=a=>a[Math.floor(Math.random()*a.length)]; const mayor=(typeof TUNE!=='undefined');
+  const dam=S.plants.find(p=>p.type==='hydro');
+  if(kind==='farmer'){ if(an.farm>=25) return pick(["Not on my field!","Hands off our farmland!","My crops were here first!"]); if(an.farm>=10) return pick(["Is that a turbine on my land?","Watch the soil, please."]);
+    const a=["Good soil this year.","Nice day for farming!","Tomatoes look great."]; if(mayor&&S.tax>7) a.push("Property tax is steep!"); return pick(a); }
+  if(kind==='beach'){ if(an.beach>=25) return pick(["That's NOT a beach view!","Keep the sand free!","No power plants on the beach!"]); if(mayor&&S.fee>=6) return pick(["$"+Math.round(S.fee)+" to sit on sand?!","Fees are too high!"]);
+    return pick(["Surf's up!","Love this beach.","Sunscreen, anyone?","Perfect beach day."]); }
+  if(kind==='plover'){ if(an.wild>=25) return pick(["Peep! That's my home!","Chirp! (Move it!)"]); return pick(["Chirp!","Peep peep!","Tweet."]); }
+  if(kind==='river'){ if(dam&&dam.off&&dam.off.ds&&dam.off.ds!=='ok'&&!dam.ladder) return pick(["Where do the fish go?","The salmon can't get up!"]); if(an.wild>=25) return pick(["Poor salmon!","Keep the river clean!"]); return pick(["Beautiful river!","Seen any salmon?","Nice paddling."]); }
+  const lines=[]; const tot=totals();
+  if(mayor){ if(S.requests.length) lines.push("Can I get solar on my roof?"); if(unhappyTiles().size>0) lines.push("That plant is too close!","I might move away."); if(S.exodus>0.05) lines.push("Half my street moved out."); if(S.last&&S.last.coal/Math.max(1,S.last.dem)>.5) lines.push("Smells like coal today."); if(S.tax>7) lines.push("Taxes are too high!"); if(S.fund<0) lines.push("Is the town broke?!"); }
+  else if(an.tax>=20) lines.push("This costs too much!");
+  if(tot.kwh>=NEED) lines.push("The power's steady now!");
+  if(!lines.length||Math.random()<.35) lines.push("Nice town!","Lovely day.","Hi, mayor!");
+  return pick(lines);
+}
+function drawSpeech(g,t){
+  if(g!==ctx) return; const now=t;
+  SPEECH.list=SPEECH.list.filter(s=>now-s.born<s.dur);
+  if(now>=SPEECH.next&&SPEECH.list.length<3){ const spots=talkerSpots(t); const kinds=['farmer','beach','town','town','river','plover']; const kind=kinds[Math.floor(Math.random()*kinds.length)]; const cand=spots.filter(s=>s.k===kind);
+    if(cand.length){ const gi=spots.indexOf(cand[Math.floor(Math.random()*cand.length)]); SPEECH.list.push({kind,gi,text:speechFor(kind),born:now,dur:4}); } SPEECH.next=now+1.6+Math.random()*2.4; }
+  const spots=talkerSpots(t); g.font='bold 11px Verdana,Arial'; g.textAlign='left';
+  for(const s of SPEECH.list){ const sp=spots[s.gi]; if(!sp) continue; const age=now-s.born; const al=Math.max(0,Math.min(1,age/.25,(s.dur-age)/.4)); g.globalAlpha=al;
+    const w=Math.ceil(g.measureText(s.text).width)+12, h=18; const x=Math.max(3,Math.min(CW-w-3,sp.x-w/2)), y=Math.max(3,sp.y-h-6);
+    g.fillStyle='#1b2430'; g.fillRect(x-1,y-1,w+2,h+2); g.fillStyle='#fffdf2'; g.fillRect(x,y,w,h);
+    g.fillStyle='#1b2430'; g.beginPath(); g.moveTo(sp.x-4,y+h+1); g.lineTo(sp.x+2,y+h+1); g.lineTo(sp.x-1,y+h+7); g.fill(); g.fillStyle='#fffdf2'; g.beginPath(); g.moveTo(sp.x-3,y+h); g.lineTo(sp.x+1,y+h); g.lineTo(sp.x-1,y+h+5); g.fill();
+    g.fillStyle='#1b2430'; g.fillText(s.text,x+6,y+13); g.globalAlpha=1; }
+}
+
+let lastT=performance.now(), acc=0;
+function frame(now){
+  const dt=Math.min(.1,(now-lastT)/1000); lastT=now; acc+=dt;
+  if(acc>=1/30){ const step=acc; acc=0; const t=now/1000; if(!document.hidden){ drawWorld(ctx,t,step); drawAtmos(ctx,t,step); if(FILTER) drawFilter(ctx,FILTER,t); drawOverlayUI(ctx,t); } }
+  requestAnimationFrame(frame);
+}
+
+/* ===== UI, panels, flows ===== */
+const $=id=>document.getElementById(id);
+const FB_URL='https://psquare-5025d-default-rtdb.firebaseio.com', FB_PATH='leaderboards/SOLUTIONVILLE_MAYOR';
+const TEACHER=/[?&]teacher=1/.test(location.search);
+const BLOCK=new Set(['ASS','SEX','FUK','FCK','DIK','DIC','CUM','TIT','FAG','NIG','KKK','WTF','POO','PEE','GAY','HOE','WHO','JIZ','CUN','COK','CNT','TWT','NUT','BUT','SUX','SHT','PIS','PUS','VAG','NAZ','HIV']);
+let TOOL=null, MODALS=0, introOpen=true, lastPlaced=null, ghostPending=false, lastYearResult=null;
+
+/* ---- Murphy photo bank helpers (photos only from the bank; fallback is a drawn cartoon) ---- */
+function murphyFallback(w,h){ const c=document.createElement('canvas'); c.width=64; c.height=64; c.className='mph fb'; const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+  g.fillStyle='#dfeaf5'; g.fillRect(0,0,64,64); const R_=(x,y,w2,h2,col)=>{g.fillStyle=col;g.fillRect(x,y,w2,h2);};
+  R_(10,14,10,22,'#b98a5c'); R_(44,14,10,22,'#b98a5c'); R_(14,10,36,40,'#f6ecd6'); R_(12,24,40,24,'#f6ecd6'); R_(20,26,6,6,'#2a2118'); R_(38,26,6,6,'#2a2118'); R_(22,27,2,2,'#fff'); R_(40,27,2,2,'#fff');
+  R_(28,36,8,6,'#2a2118'); R_(30,44,4,6,'#e8707f'); R_(22,46,20,2,'#d9cdb0'); c.style.imageRendering='pixelated'; c.title='Murphy'; return c; }
+function hydrateMurphy(){ try{ if(!window.Murphy) return; for(const f of ['hydrate','apply','refresh','scan','init']) if(typeof Murphy[f]==='function'){ Murphy[f](); break; } }catch(e){} }
+function mPhoto(mood,cls){
+  const wrap=document.createElement('div'); const im=new Image(); im.className=cls||'mph'; im.alt='Murphy the dog'; im.setAttribute('data-murphy',mood);
+  let p=null; try{ if(window.Murphy&&typeof Murphy.random==='function') p=Murphy.random(mood); }catch(e){}
+  if(p){ const src=typeof p==='string'?p:(p.src||p.url||p.image||p.photo||p.href); if(src) im.src=src; }
+  wrap.appendChild(im);
+  const cap=document.createElement('div'); cap.className='cap'; if(p&&p.caption) cap.textContent=p.caption; wrap.appendChild(cap);
+  setTimeout(hydrateMurphy,50);
+  const swap=()=>{ if(!im.naturalWidth && im.parentNode){ im.replaceWith(murphyFallback()); } };
+  im.addEventListener('error',swap); setTimeout(swap,3500);
+  return wrap;
+}
+function mRightWrong(ok){ try{ if(window.Murphy){ const f=ok?Murphy.right:Murphy.wrong; if(typeof f==='function'){ const p=f.call(Murphy); if(p){ const wrap=document.createElement('div'); const im=new Image(); im.className='mph sm'; const src=typeof p==='string'?p:(p.src||p.url||p.image||p.photo||p.href); if(src){ im.src=src; wrap.appendChild(im); if(p.caption){ const cp=document.createElement('div'); cp.className='cap'; cp.textContent=p.caption; wrap.appendChild(cp);} return wrap; } } } } }catch(e){} return mPhoto(ok?'proud':'worried','mph sm'); }
+
+/* ---- toolbar icons ---- */
+function icon(cv,key){
+  const g=cv.getContext('2d'); g.imageSmoothingEnabled=false; g.clearRect(0,0,32,32); const R_=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  if(key==='geo'){ R_(2,18,28,10,'#8f959e'); R_(2,18,28,2,'#c1c6cd'); for(const ox of [3,17]){ g.fillStyle='#b9bec6'; g.beginPath(); g.moveTo(ox,18); g.lineTo(ox+3,6); g.lineTo(ox+10,6); g.lineTo(ox+13,18); g.fill(); R_(ox+2,4,9,2,'#7b828b'); } R_(10,2,2,3,'rgba(255,255,255,.8)'); R_(22,1,2,3,'rgba(255,255,255,.8)'); }
+  else if(key==='wind'){ R_(14,12,4,16,'#f1f2f4'); R_(10,27,12,3,'#d6d9de'); g.save(); g.translate(16,11); for(let i=0;i<3;i++){ g.rotate(2.0944); g.fillStyle='#fff'; g.fillRect(-1,-10,2,10); g.strokeStyle='#9aa0aa'; g.strokeRect(-1,-10,2,10);} g.restore(); R_(14,9,4,4,'#9aa0aa'); }
+  else if(key==='solar'){ R_(3,16,26,12,'#c9604a'); R_(3,16,26,2,'#e68b78'); R_(6,6,20,12,'#1f3f7a'); for(let i=1;i<3;i++) R_(6+i*6.7,6,1,12,'#6f95d8'); R_(6,12,20,1,'#6f95d8'); R_(6,6,20,1,'#a9c4f0'); R_(24,2,3,3,'#ffd83a'); }
+  else if(key==='hydro'){ R_(0,0,32,32,'#5aa2e6'); R_(10,0,10,32,'#b7bcc4'); R_(10,0,3,32,'#dfe3e8'); R_(17,0,3,32,'#8e949d'); R_(21,6,8,2,'rgba(255,255,255,.8)'); R_(23,16,7,2,'rgba(255,255,255,.8)'); R_(21,25,8,2,'rgba(255,255,255,.8)'); }
+  else if(key==='inspect'){ g.strokeStyle='#333'; g.lineWidth=3; g.beginPath(); g.arc(13,13,8,0,6.3); g.stroke(); g.fillStyle='rgba(160,210,255,.7)'; g.beginPath(); g.arc(13,13,7,0,6.3); g.fill(); g.lineWidth=4; g.beginPath(); g.moveTo(19,19); g.lineTo(28,28); g.stroke(); }
+  else if(key==='demo'){ R_(4,6,6,22,'#6b4a2b'); R_(2,4,18,8,'#7d848d'); R_(2,4,18,2,'#c1c6cd'); g.strokeStyle='#d23f3a'; g.lineWidth=4; g.beginPath(); g.moveTo(18,16); g.lineTo(29,27); g.moveTo(29,16); g.lineTo(18,27); g.stroke(); }
+  else if(key==='undo'){ g.strokeStyle='#2f78c4'; g.lineWidth=4; g.beginPath(); g.arc(17,18,9,3.4,6.0); g.stroke(); g.fillStyle='#2f78c4'; g.beginPath(); g.moveTo(3,14); g.lineTo(13,8); g.lineTo(13,20); g.fill(); }
+  else if(key==='road'){ g.fillStyle='#5d6168'; g.fillRect(0,12,32,9); g.fillStyle='#e8e2a0'; for(let x=2;x<32;x+=8) g.fillRect(x,16,4,1); g.fillStyle='#d9722a'; g.beginPath(); g.moveTo(24,11); g.lineTo(28,4); g.lineTo(31,11); g.fill(); g.fillStyle='#fff'; g.fillRect(26,7,3,2); }
+  else if(key==='sun'){ g.fillStyle='#ffc933'; g.beginPath(); g.arc(16,16,7,0,6.3); g.fill(); g.strokeStyle='#ff9a1f'; g.lineWidth=2; for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.beginPath(); g.moveTo(16+Math.cos(a)*10,16+Math.sin(a)*10); g.lineTo(16+Math.cos(a)*14,16+Math.sin(a)*14); g.stroke(); } }
+  else if(key==='windf'){ g.strokeStyle='#3a9bd0'; g.lineWidth=3; for(const [y,w] of [[9,20],[16,26],[23,18]]){ g.beginPath(); g.moveTo(3,y); g.lineTo(3+w,y); g.arc(3+w,y-3,3,Math.PI/2,Math.PI*2.1,true); g.stroke(); } }
+  else if(key==='geof'){ R_(2,22,28,8,'#b0643a'); R_(6,14,20,8,'#ff9431'); R_(11,8,10,6,'#ff2600'); g.strokeStyle='#fff'; g.lineWidth=2; for(const x of [9,16,23]){ g.beginPath(); g.moveTo(x,6); g.quadraticCurveTo(x+3,3,x,0); g.stroke(); } }
+}
+function bindIcons(){ document.querySelectorAll('.tool').forEach(b=>{ const k=b.dataset.tool?b.dataset.tool:(b.dataset.filter==='wind'?'windf':b.dataset.filter==='geo'?'geof':'sun'); icon(b.querySelector('canvas'),k); }); }
+function planticon(p){ const c=document.createElement('canvas'); c.width=c.height=32; icon(c,p.type); return c; }
+function drawFace(cv,k,an){
+  const g=cv.getContext('2d'); g.imageSmoothingEnabled=false; g.clearRect(0,0,34,34); const R_=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const bg={farm:'#cfe8b0',wild:'#bfe0f5',beach:'#ffe6b0',tax:'#d9dce2'}[k]; R_(0,0,34,34,bg); R_(9,8,16,18,'#f1c9a0'); R_(9,26,16,6,{farm:'#3a9d3f',wild:'#3a7fd0',beach:'#e8892a',tax:'#6b7078'}[k]);
+  if(k==='farm'){ R_(4,6,26,3,'#e8d06a'); R_(9,2,16,6,'#e8d06a'); } else if(k==='wild'){ R_(9,5,16,5,'#3d5f2b'); } else if(k==='beach'){ R_(8,4,18,6,'#d23f3a'); R_(8,4,18,1,'#fff'); } else { R_(9,5,16,4,'#555'); }
+  const tier=an<10?0:an<28?1:an<45?2:3;
+  if(k==='beach'){ R_(10,14,6,3,'#222'); R_(18,14,6,3,'#222'); R_(16,15,2,1,'#222'); } else { R_(12,15,3,3,'#222'); R_(19,15,3,3,'#222'); }
+  if(tier>=2){ R_(10,12,6,1,'#7a2a1a'); R_(18,12,6,1,'#7a2a1a'); if(tier===3){ R_(11,11,3,1,'#7a2a1a'); R_(20,11,3,1,'#7a2a1a'); } }
+  if(tier===0){ R_(13,22,8,1,'#7a2a1a'); R_(12,21,1,1,'#7a2a1a'); R_(21,21,1,1,'#7a2a1a'); } else if(tier===1){ R_(13,22,8,1,'#7a2a1a'); } else { R_(13,21,8,1,'#7a2a1a'); R_(12,22,1,1,'#7a2a1a'); R_(21,22,1,1,'#7a2a1a'); if(tier===3) R_(14,22,6,1,'#7a2a1a'); }
+}
+
+/* ---- toasts, modals, hint ---- */
+let toastT=0;
+function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',ms||2600); }
+function setHint(msg){ const h=$('hint'); h.textContent=msg||''; h.style.display=msg?'block':'none'; }
+function openGen(title,html,opts){ opts=opts||{}; $('gTitle').textContent=title; const b=$('gBody'); if(typeof html==='string') b.innerHTML=html; else { b.innerHTML=''; b.appendChild(html); } const m=$('m-gen'); if(!m.classList.contains('on')) MODALS++; m.classList.add('on'); m.classList.toggle('light',!!opts.light); m._close=opts.onClose; return b; }
+function closeGen(){ const m=$('m-gen'); if(!m.classList.contains('on')) return; m.classList.remove('on'); MODALS=Math.max(0,MODALS-1); const f=m._close; m._close=null; if(f) f(); }
+function btn(label,fn,cls,id){ const b=document.createElement('button'); b.className='tbtn '+(cls||''); b.textContent=label; if(id) b.id=id; b.addEventListener('click',fn); return b; }
+let tutOpen=false;
+function busy(){ return MODALS>0||introOpen||tutOpen; }
+
+/* ---- gazette ---- */
+const MOODS={good:['happy','proud','excited'],bad:['worried','grumpy','judgy','sad'],odd:['curious','confused','silly']};
+function pickMood(k){ const a=MOODS[k]||MOODS.odd; return a[Math.floor(Math.random()*a.length)]; }
+function gaz(h,sub,tone){ S.gaz.unshift({h,sub:sub||'',tone:tone||'odd',mood:pickMood(tone||'odd'),t:Date.now()}); if(S.gaz.length>40) S.gaz.pop(); renderGaz(); const tb=document.querySelector('[data-tab=gaz]'); if(!tb.classList.contains('on')) tb.textContent='Gazette \u2022'; }
+function renderGaz(){
+  const p=$('p-gaz'); p.innerHTML=''; if(!S.gaz.length){ p.innerHTML='<div class="gaz"><h4>Solutionville Gazette</h4><div class="by">Murphy, staff reporter</div><div>No news yet. Build something and see what the town says.</div></div>'; return; }
+  const top=S.gaz[0]; const d=document.createElement('div'); d.className='gaz'; d.innerHTML='<div class="by">SOLUTIONVILLE GAZETTE \u2022 Murphy, staff reporter</div><h4></h4>'; d.querySelector('h4').textContent=top.h; d.appendChild(mPhoto(top.mood,'mph')); if(top.sub){ const s=document.createElement('div'); s.textContent=top.sub; d.appendChild(s);} p.appendChild(d);
+  for(const g of S.gaz.slice(1,12)){ const o=document.createElement('div'); o.className='old'; o.textContent=g.h; p.appendChild(o); }
+}
+
+const SAY={
+ farm:['Our fields look fine.','Hey, that\u2019s soil you\u2019re building on.','Those crops feed this town!','Get off my farm!'],
+ wild:['The plovers and salmon are doing well.','Please watch out for the birds and fish.','You\u2019re hurting the wildlife!','You\u2019re destroying their homes!'],
+ beach:['Sun\u2019s out. Towels out.','Is that thing going near the beach?','Our beach is for people, not power plants!','This is OUR beach! Move it!'],
+ tax:['The budget looks fine.','Hmm, are we spending wisely?','Where is all my money going?','This is outrageous!']
+};
+function tierOf(a){ return a<10?0:a<28?1:a<45?2:3; }
+function causeText(k){ let best=null,bs=0; for(const p of S.plants.concat(S.roads)){ const s=p.off.sev[k]; if(s>bs){bs=s;best=p;} } if(!best) return ''; const w=best.off.why.find(x=>x.startsWith(k+':')); return w?w.slice(k.length+1):''; }
+
+/* ---- plants + roads panel ---- */
+let sigPlants='';
+function stText(p){ const s=status(p); if(s==='building') return 'Building: '+p.left+' month'+(p.left>1?'s':'')+' left'; if(s==='noroad') return 'Finished, waiting for a road'; return 'Working'; }
+function renderPlants(){
+  const p=$('p-plants'); p.innerHTML=''; const t=totals();
+  const add=(a,b,x)=>{ const d=document.createElement('div'); d.className='stat'; d.innerHTML='<span>'+a+'</span><b>'+b+'</b>'; if(x) d.style.marginBottom='8px'; p.appendChild(d); };
+  add('Making now (per year)',fmtKWh(t.kwh)+' kWh'); add('Coal share, last 12 months',Math.round(coalShare12()*100)+'%'); add('Kinds of power running',t.nTypes+' / 4',true);
+  if(!S.plants.length&&!S.roads.length){ const e=document.createElement('div'); e.style.fontSize='13px'; e.textContent='Nothing built yet. Pick a plant on the left, tap the map, then Build. Every plant except solar needs a road.'; p.appendChild(e); }
+  for(const pl of S.plants.slice().sort((a,b)=>a.id-b.id)){
+    const d=document.createElement('div'); d.className='plant'; d.dataset.id=pl.id; d.appendChild(planticon(pl));
+    const i=document.createElement('div'); i.className='info'; const st=status(pl); const mk=prod(pl); const total=CAT[pl.type].build;
+    let bar='', nums='';
+    if(st==='building'){ bar='<div class="pbar"><i style="width:'+(100*(1-pl.left/total))+'%;background:#2f78c4"></i></div>'; nums=stText(pl)+'<br>Could make <b>'+fmtKWh(pl.pot)+'</b> kWh/yr'+(CAT[pl.type].road&&!connected(pl)?'<br><span class="warn">No road yet, so it can\u2019t send power.</span>':''); }
+    else if(st==='noroad'){ bar='<div class="pbar"><i style="width:0"></i></div>'; nums='<span class="warn">Finished, waiting for a road.</span><br>Could make <b>'+fmtKWh(pl.pot)+'</b> kWh/yr'; }
+    else { bar='<div class="pbar"><i style="width:'+(pl.f*100)+'%;background:'+(pl.f>=.97?'#2e9d4f':pl.f>=.6?'#e0a21b':'#d23f3a')+'"></i></div>'; nums='Could make <b>'+fmtKWh(pl.pot)+'</b> kWh/yr<br>Making <b>'+fmtKWh(mk)+'</b> kWh/yr'; }
+    i.innerHTML='<div class="nm"><span>'+CAT[pl.type].name+(pl.type==='solar'?(tch(pl.c,pl.r)==='D'?' (downtown)':' (home block)'):'')+' #'+pl.id+'</span><span>'+(st==='working'?Math.round(pl.f*100)+'%':'')+'</span></div>'+bar+'<div class="nums">'+nums+'</div>';
+    d.appendChild(i);
+    const col=document.createElement('div'); col.style.display='flex'; col.style.flexDirection='column'; col.style.gap='3px';
+    const dm=btn('Tear down',()=>doDemolish(pl.id)); dm.style.minHeight='30px'; col.appendChild(dm);
+    if(CAT[pl.type].range&&!pl.eased){ const eb=btn('Ease neighbors $0.5M',()=>{ const r=easeNeighbors(pl.id); if(!r.ok){ toast(r.msg||'Not possible.'); return; } toast('Community fund set up. Fewer homes are upset.'); gaz('Town sets up a neighbor fund','Residents near the plant get help with noise and views.','good'); refreshAll(); }); eb.style.minHeight='30px'; eb.style.fontSize='10px'; col.appendChild(eb); }
+    if(pl.type==='hydro'&&!pl.ladder){ const lb=btn('Fish ladder $0.5M',()=>{ const r=addLadder(pl.id); if(!r.ok){ toast(r.msg||'Not possible.'); return; } toast('Fish ladder installed.'); gaz('Fish ladder added to the dam','Salmon get a way up the river.','good'); refreshAll(); }); lb.style.minHeight='30px'; lb.style.fontSize='10px'; col.appendChild(lb); }
+    d.appendChild(col); p.appendChild(d);
+  }
+  for(const rd of S.roads.slice().sort((a,b)=>a.id-b.id)){
+    const d=document.createElement('div'); d.className='plant'; const c=document.createElement('canvas'); c.width=c.height=32; icon(c,'road'); d.appendChild(c);
+    const i=document.createElement('div'); i.className='info'; i.innerHTML='<div class="nm"><span>Road, '+rd.tiles.length+' tile'+(rd.tiles.length>1?'s':'')+'</span></div><div class="nums">'+(rd.left>0?'Building: '+rd.left+' month'+(rd.left>1?'s':'')+' left':'Open')+' \u2022 cost '+fmtM(rd.cost)+'</div>'; d.appendChild(i);
+    const dm=btn('Tear down',()=>doDemolishRoad(rd.id)); dm.style.minHeight='30px'; d.appendChild(dm); p.appendChild(d);
+  }
+}
+/* ---- money panel ---- */
+function renderMoney(){
+  const p=$('p-money');
+  if(!p._built){
+    p.innerHTML='<div class="sl"><label>Property tax <b id="lTax"></b></label><input type="range" id="rTax" min="0" max="10" step="0.5"><small>More money. Taxpayers get angry above 5%.</small></div>'+
+      '<div class="sl"><label>Beach fee <b id="lFee"></b></label><input type="range" id="rFee" min="0" max="10" step="0.5"><small>Money from visitors. Fees above $4 upset beachgoers and keep people away.</small></div>'+
+      '<div class="sl"><label>Solar rebate <b id="lReb"></b></label><input type="range" id="rReb" min="0" max="100" step="10"><small id="sReb"></small></div>'+
+      '<div class="stat"><span>Tax this month</span><b id="mTax"></b></div><div class="stat"><span>Beach fees</span><b id="mBeach"></b></div><div class="stat"><span>Coal fuel</span><b id="mCoalC"></b></div><div class="stat" style="margin-bottom:8px"><span>Net per month</span><b id="mNet"></b></div>'+
+      '<div class="titlebar" style="margin:6px 0">Solar requests</div><div id="reqList"></div>';
+    const bind=(id,key,fmt,lab)=>{ const el=p.querySelector('#'+id); el.addEventListener('input',()=>{ S[key]=+el.value; renderMoney(); updateMeters(); }); };
+    bind('rTax','tax'); bind('rFee','fee'); bind('rReb','rebate'); p._built=true;
+  }
+  const set=(id,v)=>{ const e=p.querySelector('#'+id); if(e&&+e.value!==v&&document.activeElement!==e) e.value=v; };
+  set('rTax',S.tax); set('rFee',S.fee); set('rReb',S.rebate);
+  p.querySelector('#lTax').textContent=S.tax.toFixed(1)+'%'; p.querySelector('#lFee').textContent='$'+S.fee.toFixed(1); p.querySelector('#lReb').textContent=S.rebate+'%';
+  { const hc=Math.round(CAT.solar.cost*TUNE.solarHouse*S.rebate/100), dc=Math.round(CAT.solar.cost*TUNE.solarDown*S.rebate/100); p.querySelector('#sReb').textContent='Block of homes: you pay '+fmtM(hc)+', makes about '+fmtK(CAT.solar.pot*TUNE.solarHouse)+' kWh a year. Downtown roofs: you pay '+fmtM(dc)+', about '+fmtK(CAT.solar.pot*TUNE.solarDown)+' kWh a year. A bigger rebate brings more requests.'; }
+  const inc=incomeFor(S.mo), coalC=S.last?S.last.coalCost:(NEED/12*COAL_COST);
+  p.querySelector('#mTax').textContent='+'+fmtM(inc.tax); p.querySelector('#mBeach').textContent='+'+fmtM(inc.beach); p.querySelector('#mCoalC').textContent='\u2212'+fmtM(coalC); const net=inc.tax+inc.beach-coalC; const ne=p.querySelector('#mNet'); ne.textContent=(net>=0?'+':'')+fmtM(net); ne.style.color=net>=0?'#1d7a3a':'#b3261e';
+  const rl=p.querySelector('#reqList'); const sig=S.requests.map(q=>q.c+'.'+q.r+'.'+(S.mo-q.born)).join(',')+'|'+S.rebate;
+  if(rl._sig!==sig){ rl._sig=sig; rl.innerHTML=''; if(!S.requests.length){ rl.textContent='No requests right now. Families ask more often when the rebate is bigger.'; rl.style.fontSize='12px'; }
+    else{ for(const q of S.requests){ const d=document.createElement('div'); d.className='plant'; const left=6-(S.mo-q.born); const dt=tch(q.c,q.r)==='D'; d.innerHTML='<div class="info"><div class="nm"><span>'+(dt?'Downtown roof':'Block of homes')+' at ('+q.c+','+q.r+')</span></div><div class="nums">Wants solar: about '+fmtK(CAT.solar.pot*solarMult(q.c,q.r))+' kWh/yr \u2022 asks for '+left+' more month'+(left>1?'s':'')+'</div></div>'; d.appendChild(btn('Approve '+fmtM(solarCost(q.c,q.r)),()=>doApprove(q.c,q.r))); rl.appendChild(d); }
+      const all=btn('Approve all ('+S.requests.length+')',()=>{ let n=0; for(const q of S.requests.slice()){ const r=approveRequest(q.c,q.r); if(r.ok) n++; else { toast(r.msg); break; } } if(n){ gaz(n+' homes get rooftop solar','Installers are booked for next month.','good'); } refreshAll(); }); all.style.marginTop='6px'; rl.appendChild(all); } }
+}
+function doApprove(c,r){ const res=approveRequest(c,r); if(!res.ok){ toast(res.msg); return; } toast('Solar approved. Panels go up next month.',1600); if(!S.warned.firstSolar){ S.warned.firstSolar=1; gaz('First family approved for rooftop solar','The installer\u2019s truck is already outside.','good'); } refreshAll(); }
+
+function renderTown(){
+  const p=$('p-town'); if(!p._built){ p.innerHTML=''; for(const g of GROUPS){ const d=document.createElement('div'); d.className='mood'; d.id='mood-'+g.k; d.innerHTML='<canvas width="34" height="34"></canvas><div><div class="nm"><span>'+g.name+'</span><span class="pc"></span></div><div class="mbar"><i></i></div><div class="say"></div></div>'; p.appendChild(d); }
+    const ex=document.createElement('div'); ex.id='extras'; p.appendChild(ex); p._built=true; }
+  for(const g of GROUPS){ const a=S.anger[g.k], d=$('mood-'+g.k); drawFace(d.querySelector('canvas'),g.k,a); d.querySelector('.pc').textContent=Math.round(a)+'%'; const bar=d.querySelector('.mbar i'); bar.style.width=a+'%'; bar.style.background=a<45?'#2e9d4f':a<70?'#e0a21b':'#d23f3a';
+    let say=SAY[g.k][tierOf(a)]; const why=causeText(g.k); if(a>=10&&why) say+=' ('+why+')'; d.querySelector('.say').textContent='\u201C'+say+'\u201D'; }
+  const t=totals(), m=S.mt, un=unhappyTiles().size;
+  const bar=(lab,v,good)=>'<div class="stat"><span>'+lab+'</span><b>'+Math.round(v)+'%</b></div><div class="mbar" style="margin:2px 0 6px"><i style="width:'+v+'%;background:'+(v>70?'#2e9d4f':v>40?'#e0a21b':'#d23f3a')+'"></i></div>';
+  $('extras').innerHTML='<div style="height:6px"></div>'+bar('Snowy plover count',m.plover)+bar('Salmon run health',m.salmon)+bar('Beach tourism',m.tourism)+bar('Food supply',m.food)+
+    '<div class="stat"><span>Homes near big plants that are upset</span><b>'+un+'</b></div><div class="stat"><span>Families who moved away</span><b>'+Math.round(S.exodus*100)+'%</b></div><div class="stat"><span>New power jobs</span><b>+'+t.jobsO+'</b></div><div class="stat"><span>Farm jobs lost</span><b>\u2212'+t.farmLost+'</b></div><div class="stat"><span>CO\u2082 from coal so far</span><b>'+fmtKWh(S.co2Coal)+' t</b></div><div style="font-size:11px;color:#556;margin-top:3px">Game estimates, not exact.</div>';
+}
+
+function coalDisp(){ const h=S.coalHist; if(!h.length) return {pct:100,n:0}; let c=0,d=0; for(const x of h.slice(-12)){ c+=x.coal; d+=x.dem; } return {pct:d?c/d*100:100,n:Math.min(12,h.length)}; }
+function updateMeters(){
+  const t=totals(); const ymv=ym(S.mo);
+  $('clkLab').textContent='YEAR '+ymv.y+' \u2022 '+ymv.m.toUpperCase(); $('clkYr').textContent=ymv.y+' of '+YEARS; $('bMonth').style.width=(S.monthProg*100)+'%';
+  document.querySelectorAll('#speeds .sp').forEach(b=>b.classList.toggle('on',+b.dataset.speed===(S.paused?0:S.speed)));
+  $('vFund').textContent=fmtM(S.fund); const bf=$('bFund'); bf.style.width=clamp(S.fund/20e6*100,0,100)+'%'; bf.style.background=S.fund<0?'#d23f3a':S.fund<1.5e6?'#e0a21b':'#2e9d4f';
+  const net=S.last?S.last.net:0; $('sFund').textContent=S.fund<0?'In the red! Taxpayers are furious.':(S.last?'Last month: '+(net>=0?'+':'')+fmtM(net):'Taxes bring money in');
+  $('mFund').className='meter bevel '+(S.fund<0?'bad':S.fund<1.5e6?'warn':'');
+  const cd=coalDisp(); $('vCoal').textContent=Math.round(cd.pct)+'%'; const bc=$('bCoal'); bc.style.width=clamp(cd.pct,0,100)+'%'; bc.style.background=cd.pct<=GOAL_SHARE*100&&cd.n>=12?'#2e9d4f':'#d23f3a';
+  $('sCoal').textContent=cd.n<12?'Goal: 5% or less ('+cd.n+'/12 months)':(cd.pct<=GOAL_SHARE*100?'Goal reached!':'Goal: 5% or less for a full year');
+  $('mCoal').className='meter bevel '+(cd.n>=12&&cd.pct<=GOAL_SHARE*100?'good':'bad');
+  const a=overall(); $('vAnger').textContent=Math.round(Math.min(100,a))+'%'; const ba=$('bAnger'); ba.style.width=Math.min(100,a)+'%'; ba.style.background=a<45?'#2e9d4f':a<70?'#e0a21b':'#d23f3a';
+  const worst=GROUPS.slice().sort((x,y)=>S.anger[y.k]-S.anger[x.k])[0]; $('sAnger').textContent=a<10?'The town is calm.':worst.name+' are the most upset.';
+  $('mAnger').className='meter bevel '+(a>=70?'bad':a>=45?'warn':'');
+  $('hintBtn').textContent='Ask Murphy ('+S.hints+')'; $('hintBtn').disabled=S.hints<=0;
+}
+function refreshAll(){ renderPlants(); renderMoney(); updateMeters(); renderTown(); }
+function totalWarn(){ const tot=overall(); if(tot>=70&&!S.warned.tot){ S.warned.tot=1; toast('Total anger is high. Another mistake could get you fired.',3600); gaz('Town Hall is losing patience','Residents are lining up with complaints.','bad'); } if(tot<55) S.warned.tot=0; }
+function checkWarnings(){ totalWarn();
+  for(const g of GROUPS){ const a=S.anger[g.k]; for(const [thr,key] of [[28,'a'],[45,'b']]){ const w=g.k+key; if(a>=thr && !S.warned[w]){ S.warned[w]=1; const why=causeText(g.k);
+     const heads={farm:['Farmers rally at Town Hall','FARMERS FURIOUS: "Hands off our land!"'],wild:['Wildlife club files complaint','BIRD AND FISH LOVERS DEMAND ACTION'],beach:['Beachgoers sign petition','"SAVE OUR BEACH" TRENDING IN SOLUTIONVILLE'],tax:['Taxpayers question the mayor','"WHERE DID THE MONEY GO?" ASKS RESIDENT']}[g.k]; gaz(heads[key==='a'?0:1],why?why.charAt(0).toUpperCase()+why.slice(1)+'.':'','bad'); if(key==='b') toast('Heads up: '+g.name+' are getting really angry.',3200); }
+    if(a<thr-12) S.warned[g.k+key]=0; } }
+}
+/* ---- clock / simulation ---- */
+const FXMAP={cloud:{cloud:1},cold:{cloud:1},heat:{heat:1},flood:{flood:1,rain:1},storm:{storm:1,rain:1},drought:{drought:1},calm:{cloud:.15}};
+function setFXfromLast(){ const z={cloud:0,rain:0,heat:0,flood:0,drought:0,storm:0,flash:0}; if(S.last) for(const e of S.last.evs){ const m=FXMAP[e.id]; if(m) for(const k in m) z[k]=Math.max(z[k],m[k]); } FX=Object.assign(FX,z); }
+let lastSim=performance.now(), uiTick=0;
+function handleEvents(evs){
+  for(const e of evs){
+    if(e.k==='done'){ const p=e.p, st=status(p); const nm=CAT[p.type].name.toLowerCase(); toast(CAT[p.type].name+' finished.',2000);
+      gaz(CAT[p.type].name+(st==='noroad'?' is finished but has no road':' is open for business'),st==='noroad'?'It can\u2019t send power until a road reaches it.':'Ribbon cut. Murphy sniffs the ribbon.',st==='noroad'?'bad':'good'); }
+    else if(e.k==='rdone'){ toast('Road finished.',1500); }
+    else if(e.k==='ignored'){ gaz('A family gives up waiting for solar','The request expired. People notice.','bad'); }
+    else if(e.k==='win'){ S.speed=0; setTimeout(showWin,300); }
+    else if(e.k==='timeup'){ S.speed=0; setTimeout(showTimeUp,300); }
+  }
+  const last=S.last; if(last){ for(const ev of last.evs){ if(!S.warned['ev'+S.mo+ev.id]){ S.warned['ev'+S.mo+ev.id]=1; if(['flood','storm','maint','drought','heat'].includes(ev.id)||(ev.id==='cloud'&&Math.random()<.5)) gaz(ev.name+' hits Solutionville',ev.txt,'bad'); } }
+    if(last.coal>0&&last.coal/last.dem>.5&&S.mo%12===5) gaz('Coal smoke hangs over town','Half of this month\u2019s power came from coal.','bad'); }
+  setFXfromLast();
+}
+function simAdvance(real){
+  if(S.paused||busy()||S.speed===0||S.won&&false) { return; }
+  if(S.fired){ if(!S.firedShown){ S.firedShown=true; showFired(); } return; }
+  const dtg=real*S.speed; S.clock+=dtg; tickAnger(dtg); S.monthProg+=dtg/MONTH_SECS;
+  let stepped=false; while(S.monthProg>=1&&!busy()){ S.monthProg-=1; const evs=stepMonth(); handleEvents(evs); stepped=true; if(S.speed===0||S.fired) break; }
+  if(stepped){ renderPlants(); renderMoney(); } 
+  uiTick+=real; if(uiTick>=0.2||stepped){ uiTick=0; updateMeters(); renderTown(); checkWarnings(); }
+  if(S.fired&&!S.firedShown){ S.firedShown=true; showFired(); }
+}
+function setSpeed(s){ S.speed=s; S.paused=false; updateMeters(); }
+function tick(){ const now=performance.now(); const real=Math.min(1,(now-lastSim)/1000); lastSim=now; simAdvance(real); }
+document.querySelectorAll('#speeds .sp').forEach(b=>b.addEventListener('click',()=>{ const v=+b.dataset.speed; if(v===0){ S.paused=true; } else setSpeed(v); updateMeters(); }));
+let prevSpeed=1;
+window.addEventListener('keydown',e=>{ if(e.code==='Space'&&!busy()&&!/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')){ e.preventDefault(); if(S.paused||S.speed===0){ S.paused=false; S.speed=prevSpeed||1; } else { prevSpeed=S.speed; S.paused=true; } updateMeters(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!introOpen){ prevSpeed=S.speed||1; S.paused=true; updateMeters(); } });
+
+
+/* ---- tools / input ---- */
+const PLACE=['geo','wind','hydro','road'];
+function setTool(t){ TOOL=t; GHOST=null; ghostPending=false; $('confirmbar').style.display='none'; SELTILE=null;
+  document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===TOOL));
+  const msg={geo:'Geothermal plant (1 sq mi, 12 months to build, needs a road). Tap the map, then Build.',wind:'Wind turbine (0.25 sq mi, 4 months, needs a road). Tap the map, then Build.',hydro:'Dam: tap the river (8 months, needs a road). Only one dam.',road:'Road: tap where the road should end. It links to the nearest street. $0.25M per tile.',inspect:'Inspect: tap any spot to read wind, geothermal and sunlight.',demo:'Demolish: tap a plant or a new road (you get 50% back).'}[TOOL];
+  setHint(msg||'Pick a tool on the left, then tap the map.');
+}
+function setFilter(f){ FILTER=(FILTER===f?null:f); document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('on',b.dataset.filter===FILTER)); const l=$('legend'); if(FILTER){ l.innerHTML=legendHTML(FILTER); l.style.display='block'; } else l.style.display='none'; }
+function tileAt(e){ const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*C, y=(e.clientY-r.top)/r.height*R; return [Math.floor(x),Math.floor(y)]; }
+function anchorFor(type,tx,ty){ if(type==='hydro') return [tx,20]; const {w,h}=CAT[type]; return [tx-Math.floor((w-1)/2),ty-Math.floor((h-1)/2)]; }
+function plantAtTile(tx,ty){ return S.plants.find(p=>p.tiles.some(t=>t[0]===tx&&t[1]===ty)); }
+function roadAtTile(tx,ty){ return S.roads.find(r=>r.tiles.some(t=>t[0]===tx&&t[1]===ty)); }
+function setGhost(type,tx,ty){
+  if(type==='road'){ const pl=planRoad(tx,ty); GHOST={type:'road',c:tx,r:ty,ok:pl.ok&&S.fund>=pl.cost,tiles:pl.tiles||[[tx,ty]],cost:pl.cost||0,msg:pl.ok?(S.fund>=pl.cost?'':'Not enough money: that road costs '+fmtM(pl.cost)+'.'):pl.msg}; return GHOST; }
+  const [c,r]=anchorFor(type,tx,ty); const v=validate(type,c,r); const cost=CAT[type].cost; GHOST={type,c,r,ok:v.ok&&S.fund>=cost,msg:v.ok?(S.fund>=cost?'':'Not enough money: that costs '+fmtM(cost)+' and you have '+fmtM(S.fund)+'.'):v.msg}; return GHOST;
+}
+function placeGhost(){
+  if(!GHOST) return; if(!GHOST.ok){ toast(GHOST.msg); return; }
+  if(GHOST.type==='road'){ const res=addRoad(GHOST.tiles); if(!res.ok){ toast(res.msg); return; } gaz('Road crews break ground','A new road, '+GHOST.tiles.length+' tile'+(GHOST.tiles.length>1?'s':'')+', done in '+ROAD_MONTHS+' months.','odd'); GHOST=null; ghostPending=false; $('confirmbar').style.display='none'; refreshAll(); toast('Road started.',1500); return; }
+  const res=addPlant(GHOST.type,GHOST.c,GHOST.r); if(!res.ok){ toast(res.msg); return; }
+  const p=res.plant; const cat=CAT[p.type];
+  const gz={geo:['Geothermal plant breaks ground','Crews drill into the hot rock. '+cat.jobsB+' construction jobs.','good'],wind:['Wind turbine going up over Solutionville','A new tower, '+cat.jobsB+' construction jobs.','good'],hydro:['Dam going up across the Clean River','Engineers pour concrete. '+cat.jobsB+' construction jobs.','odd']}[p.type];
+  gaz(gz[0],gz[1],gz[2]); GHOST=null; ghostPending=false; $('confirmbar').style.display='none'; refreshAll();
+  toast(cat.name+' started: '+cat.build+' months.'+(connected(p)?'':' It needs a road.'),2400);
+}
+function doDemolish(id){ const p=removePlant(id,'demo'); if(!p) return; gaz('Crews tear down '+CAT[p.type].name.toLowerCase(),'The mayor changes course. Half the money comes back.','odd'); toast('Torn down. You got 50% back. Undo is free.'); refreshAll(); }
+function doDemolishRoad(id){ const r=removeRoad(id,'demo'); if(!r) return; toast('Road removed. You got 50% back.'); refreshAll(); }
+cv.addEventListener('pointermove',e=>{ if(busy()) return; const [tx,ty]=tileAt(e); if(e.pointerType==='mouse'&&PLACE.includes(TOOL)&&!ghostPending) setGhost(TOOL,tx,ty); });
+cv.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'&&!ghostPending) GHOST=null; });
+cv.addEventListener('pointerdown',e=>{
+  if(busy()) return; e.preventDefault(); const [tx,ty]=tileAt(e); if(tx<0||ty<0||tx>=C||ty>=R) return;
+  if(PLACE.includes(TOOL)){
+    if(e.pointerType==='mouse'){ setGhost(TOOL,tx,ty); placeGhost(); return; }
+    if(GHOST&&ghostPending){ let inside=false; if(TOOL==='road') inside=(tx===GHOST.c&&ty===GHOST.r); else { const [c,r]=[GHOST.c,GHOST.r]; inside=(TOOL==='hydro')?(tx===c):(tx>=c&&tx<c+CAT[TOOL].w&&ty>=r&&ty<r+CAT[TOOL].h); } if(inside&&GHOST.ok){ placeGhost(); return; } }
+    setGhost(TOOL,tx,ty); ghostPending=true; $('confirmbar').style.display='flex'; $('okBuild').disabled=!GHOST.ok; if(!GHOST.ok) toast(GHOST.msg); return;
+  }
+  if(TOOL==='demo'){ const p=plantAtTile(tx,ty); if(p){ doDemolish(p.id); return; } const rd=roadAtTile(tx,ty); if(rd){ doDemolishRoad(rd.id); return; } toast('Tap a plant or a new road to tear it down.'); return; }
+  if(S.requests.some(q=>q.c===tx&&q.r===ty)&&TOOL!=='inspect'){ doApprove(tx,ty); return; }
+  if(TOOL==='inspect'){ SELTILE=[tx,ty]; const ch=tch(tx,ty); const names={g:'Open ground',f:'Farm',b:'Public beach',P:'Snowy plover habitat',L:'Landfill',W:'Water treatment plant',D:'Downtown',h:'House',o:'Ocean',r:'River'};
+     setHint(names[ch]+(isRoadTile(tx,ty)?' (road)':'')+' \u2022 Wind '+D.WV[ty][tx].toFixed(1)+' m/s \u2022 Geothermal: '+GNAME[D.GL[ty][tx]]+' \u2022 Sunlight '+Math.round(D.sun[ty]*100)+'%'); return; }
+  const p=plantAtTile(tx,ty); if(p){ setHint(CAT[p.type].name+' #'+p.id+': '+stText(p)+'. Could make '+fmtKWh(p.pot)+' kWh/yr, making '+fmtKWh(prod(p))+'.'); document.querySelector('[data-tab=plants]').click(); }
+});
+$('okBuild').addEventListener('click',()=>{ if(GHOST&&GHOST.ok) placeGhost(); else if(GHOST) toast(GHOST.msg); });
+$('noBuild').addEventListener('click',()=>{ GHOST=null; ghostPending=false; $('confirmbar').style.display='none'; });
+document.querySelectorAll('.tool[data-tool]').forEach(b=>b.addEventListener('click',()=>{ const t=b.dataset.tool; if(t==='undo'){ const r=undoLast(); toast(r==='poor'?'Not enough money to undo that.':r?'Undone.':'Nothing to undo.'); refreshAll(); return; } setTool(t); }));
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+document.querySelectorAll('#tabs .tbtn').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#tabs .tbtn').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.tab)); if(b.dataset.tab==='gaz'){ b.textContent='Gazette'; renderGaz(); } if(b.dataset.tab==='money') renderMoney(); }));
+window.addEventListener('keydown',e=>{ if(e.key==='Escape'){ GHOST=null; ghostPending=false; $('confirmbar').style.display='none'; closeGen(); } });
+
+/* ---- ask murphy ---- */
+$('hintBtn').addEventListener('click',()=>{
+  if(S.hints<=0) return; S.hints--; let msg; let mood='curious';
+  const weak=S.plants.filter(p=>p.left<=0&&status(p)==='working'&&p.f<.95).sort((a,b)=>a.f-b.f)[0]; const noroad=S.plants.find(p=>p.left<=0&&status(p)==='noroad'); const worst=GROUPS.slice().sort((x,y)=>S.anger[y.k]-S.anger[x.k])[0]; const un=unhappyTiles().size;
+  if(!S.plants.length) msg='Nothing is built and the town burns coal every month. Which plant makes the most power for the money? Remember it needs a road and takes months to finish.';
+  else if(noroad) msg='Woof! '+CAT[noroad.type].name+' #'+noroad.id+' is finished but can\u2019t send power. What connects a plant to the town?';
+  else if(S.fund<0) msg='The fund is in the red. Taxes, fees and coal all matter here.';
+  else if(S.anger[worst.k]>=25) msg=worst.name+' are the most upset ('+Math.round(S.anger[worst.k])+'%). Check the Town tab to see why. Anger from every group adds up toward 100%.';
+  else if(un>6) msg='A lot of homes near your big plants are unhappy and some are moving away, which cuts your taxes. Is there a cheap way to ease that?';
+  else if(weak) msg=CAT[weak.type].name+' #'+weak.id+' is making '+Math.round(weak.f*100)+'% of what it could. What do you know about the ground, wind or sky where it sits? The map layers might help.';
+  else if(S.requests.length>2) msg='Families are waiting for rooftop solar. Unanswered requests grumble. What does a bigger rebate change?';
+  else { msg='Looks steady. The goal is coal at 5% or less for a full year. Which months does your coal come from? Watch the weather events.'; mood='happy'; }
+  const b=openGen('Murphy says',''); b.innerHTML='<div class="row"><div style="flex:0 0 160px" id="mh"></div><div style="flex:1 1 220px"><p style="font-size:15px"></p></div></div>'; b.querySelector('p').textContent=msg; b.querySelector('#mh').appendChild(mPhoto(mood,'mph sm')); const bt=document.createElement('div'); bt.className='btns'; bt.appendChild(btn('OK',closeGen)); b.appendChild(bt); updateMeters();
+});
+
+
+/* ---- win / fired / time up ---- */
+function winAnim(cc){
+  const g=cc.getContext('2d'); g.imageSmoothingEnabled=false; const t0=performance.now();
+  const loop=()=>{ if(!cc.isConnected) return; const k=Math.min(1,(performance.now()-t0)/3500); g.fillStyle='#9fd0f0'; g.fillRect(0,0,330,190); g.fillStyle='#7ab55c'; g.fillRect(0,140,330,50);
+    g.fillStyle='#5a5f68'; g.fillRect(70,60,60,80); g.fillStyle='#43484f'; g.fillRect(70,60,60,6); g.fillStyle='#4a4f56'; g.fillRect(90,20,18,50); g.fillRect(114,30,14,40);
+    for(const [i,x] of [[0,99],[1,121]]){ const a=(1-k)*.9; for(let j=0;j<7;j++){ const yy=18-j*9-((performance.now()/60+i*7)%9); g.fillStyle='rgba(60,60,60,'+(a*(1-j/8)).toFixed(2)+')'; g.beginPath(); g.arc(x+Math.sin(j+performance.now()/400)*5,yy+22,5+j,0,6.3); g.fill(); } }
+    g.fillStyle='#fff'; for(const [x,y] of [[210,70],[250,100],[290,60]]){ g.fillRect(x,y,3,48); g.save(); g.translate(x+1,y); g.rotate(performance.now()/500+x); for(let i=0;i<3;i++){ g.rotate(2.0944); g.fillRect(-1,-22,2,22);} g.restore(); }
+    g.fillStyle='rgba(0,0,0,'+(k*.25)+')'; g.fillRect(70,60,60,80);
+    if(k>.85){ g.save(); g.translate(100,100); g.rotate(-.2); g.fillStyle='#d23f3a'; g.fillRect(-52,-14,104,28); g.fillStyle='#fff'; g.font='bold 14px Verdana'; g.textAlign='center'; g.fillText('RETIRED',0,5); g.restore(); }
+    requestAnimationFrame(loop); }; loop();
+}
+function timeText(mo){ const y=Math.floor(mo/12), m=mo%12; return (y?y+' year'+(y>1?'s':''):'')+(y&&m?' ':'')+(m?m+' month'+(m>1?'s':''):''); }
+function settledPeak(){ const gs=groupSums(); let tot=0; for(const g of GROUPS) tot+=Math.min(ANGER_CAP,ANGER_K*gs.s[g.k]); return Math.min(100,Math.max(S.peak,tot)); }
+function showWin(){
+  S.speed=0; const t=totals(); const cd=coalDisp(); const peak=settledPeak(); const b=openGen('Mission accomplished','');
+  b.innerHTML='<div class="row"><div style="flex:0 0 330px"><canvas id="coalcv" width="330" height="190" style="width:100%;border:2px solid #222;image-rendering:pixelated"></canvas></div><div style="flex:1 1 260px"><h2>Coal plant retired</h2><p>Coal fell to <b>'+cd.pct.toFixed(1)+'%</b> of the town\u2019s power over the last 12 months. You did it in <b>'+timeText(S.winMo)+'</b>.</p><p>Burned so far: <b>'+fmtKWh(S.co2Coal)+' tonnes</b> of CO\u2082 from coal. Peak anger: <b>'+Math.round(peak)+'%</b>. <small>(Game estimates.)</small></p></div></div><div id="winLB"></div>';
+  winAnim(b.querySelector('#coalcv')); gaz('Solutionville cuts coal to almost nothing','It took '+timeText(S.winMo)+'. Murphy gives two paws up.','good');
+  const lb=b.querySelector('#winLB');
+  if(S.noBoard||S.firedCount){ lb.innerHTML='<p style="margin-top:10px"><i>The leaderboard is for towns where you were never fired and never used practice mode.</i></p>'; }
+  else { lb.innerHTML='<h2 style="margin-top:12px">Put your time on the leaderboard</h2><p>Type your 3 initials, then save.</p><input class="ini" id="iniIn" maxlength="3" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="ABC"> <button class="tbtn" id="iniSave" style="min-height:48px">Save time</button><div id="iniMsg" style="margin-top:6px"></div>';
+    const inp=lb.querySelector('#iniIn'); inp.addEventListener('input',()=>{ inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3); });
+    lb.querySelector('#iniSave').addEventListener('click',async()=>{ const v=inp.value; const msg=lb.querySelector('#iniMsg'); if(v.length!==3){ msg.textContent='Use exactly 3 letters.'; return; } if(BLOCK.has(v)){ msg.textContent='Pick different initials.'; return; }
+      msg.textContent='Saving\u2026'; const entry={i:v,m:S.winMo,a:+Math.min(100,peak).toFixed(1),t:Date.now()}; const ok=await submitScore(entry); if(!ok){ msg.textContent='The leaderboard isn\u2019t reachable right now. Your town is fine; try again in a minute.'; return; } lb.querySelector('#iniSave').disabled=true; msg.textContent='Saved!'; showBoard(entry); }); }
+  const bt=document.createElement('div'); bt.className='btns'; bt.appendChild(btn('Plan card / Print',()=>{ closeGen(); openPlan(); })); bt.appendChild(btn('Keep playing',()=>{ closeGen(); S.speed=1; S.paused=false; updateMeters(); })); bt.appendChild(btn('Start a new town',()=>{ closeGen(); newGame(); })); b.appendChild(bt);
+}
+function showTimeUp(){
+  S.speed=0; const cd=coalDisp(); const b=openGen('Twenty years are up','');
+  b.innerHTML='<div class="row"><div style="flex:0 0 160px" id="tm"></div><div style="flex:1 1 260px"><h2>Time\u2019s up.</h2><p>Coal is still <b>'+cd.pct.toFixed(0)+'%</b> of the town\u2019s power. The goal was 5% or less for a full year.</p><p>Look at what slowed you down: money, roads, angry neighbors, or plants that weren\u2019t making what they could.</p></div></div>'; b.querySelector('#tm').appendChild(mPhoto('sad','mph sm'));
+  const bt=document.createElement('div'); bt.className='btns'; bt.appendChild(btn('Start over',()=>{ closeGen(); newGame(); })); bt.appendChild(btn('Keep playing (practice, no leaderboard)',()=>{ S.noBoard=true; closeGen(); S.speed=1; S.paused=false; updateMeters(); })); b.appendChild(bt);
+}
+function showFired(){
+  if(MODALS&&$('m-gen').classList.contains('fired')) return;
+  S.firedCount=(S.firedCount||0)+1; const worst=GROUPS.find(g=>g.k===S.firedWhy)||GROUPS[0]; const why=causeText(worst.k);
+  gaz('Mayor fired! '+worst.name+' win the day','Town Hall votes to replace the mayor.','bad');
+  const b=openGen('Town Hall: you\u2019re fired',''); $('m-gen').classList.add('fired');
+  b.innerHTML='<div class="row"><div style="flex:0 0 190px" id="fm"></div><div style="flex:1 1 280px"><h2>You\u2019ve been fired as mayor.</h2><p>It took <b>'+timeText(S.mo)+'</b>. <b>'+worst.name+'</b> were furious'+(why?': '+why+'.':'.')+'</p><p style="font-style:italic">\u201C'+SAY[worst.k][3]+'\u201D</p><p>Check the Town tab to see who is getting upset, and fix problems before they climb.</p></div></div>';
+  b.querySelector('#fm').appendChild(mPhoto('sad','mph sm'));
+  const bt=document.createElement('div'); bt.className='btns'; bt.appendChild(btn('Start over',()=>{ closeGen(); newGame(); })); bt.appendChild(btn('Practice mode: keep my town, calm everyone down (no leaderboard)',()=>{ S.fired=false; S.firedShown=false; S.noBoard=true; for(const g of GROUPS) S.anger[g.k]=Math.min(S.anger[g.k],15); closeGen(); refreshAll(); toast('Practice mode: the leaderboard is off for this town.'); })); b.appendChild(bt);
+  const m=$('m-gen'); m._close=()=>m.classList.remove('fired');
+}
+function newGame(){ S=freshState(); GHOST=null; ghostPending=false; SELTILE=null; FX={cloud:0,rain:0,heat:0,flood:0,drought:0,storm:0,flash:0}; setTool(null); $('confirmbar').style.display='none'; $('p-money')._built=false; refreshAll(); renderGaz(); gaz('Solutionville elects a new mayor','Murphy has questions.','odd'); }
+
+/* ---- leaderboard (Firebase REST; initials only) ---- */
+async function submitScore(entry){
+  try{ const r=await fetch(FB_URL+'/'+FB_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)}); return r.ok; }catch(e){ return false; }
+}
+function validEntry(e){ return e&&typeof e.i==='string'&&/^[A-Z]{3}$/.test(e.i)&&!BLOCK.has(e.i)&&Number.isInteger(e.m)&&e.m>=12&&e.m<=YEARS*12&&Number.isFinite(e.a)&&e.a>=0&&e.a<=100; }
+async function fetchBoard(){
+  try{ const r=await fetch(FB_URL+'/'+FB_PATH+'.json'); if(!r.ok) return null; const j=await r.json(); const arr=j?Object.values(j).filter(validEntry):[]; arr.sort((a,b)=>a.m-b.m||a.a-b.a||a.t-b.t); return arr; }catch(e){ return null; }
+}
+async function showBoard(mine){
+  const body=openGen('Leaderboard: fastest to cut coal','<p>Loading\u2026</p>'); const arr=await fetchBoard();
+  if(!arr){ body.innerHTML='<p>The leaderboard is unavailable right now.</p>'; body.appendChild(btnRow()); return; }
+  let html='<p style="margin-top:0">Fewest months to get coal to 5% or less for a full year, in towns where the mayor was never fired. Ties go to the calmer town.</p>';
+  if(!arr.length) html+='<p><b>No times yet. Be the first!</b></p>'; else { html+='<table class="lb"><tr><th>#</th><th>Mayor</th><th>Time</th><th>Months</th><th>Peak anger</th></tr>'+arr.slice(0,10).map((e,i)=>'<tr class="'+(mine&&e.i===mine.i&&e.t===mine.t?'me':'')+'"><td>'+(i+1)+'</td><td>'+e.i+'</td><td>'+timeText(e.m)+'</td><td>'+e.m+'</td><td>'+Math.round(e.a)+'%</td></tr>').join('')+'</table>'; }
+  body.innerHTML=html; body.appendChild(btnRow());
+}
+function btnRow(){ const d=document.createElement('div'); d.className='btns'; d.appendChild(btn('Close',closeGen)); return d; }
+$('lbBtn').addEventListener('click',()=>showBoard()); $('introLb').addEventListener('click',()=>{ $('m-intro').classList.remove('on'); showBoard(); const m=$('m-gen'); m._close=()=>{ if(introOpen) $('m-intro').classList.add('on'); }; });
+
+/* ---- save / load ---- */
+$('saveBtn').addEventListener('click',()=>{
+  const code=makeCode(); const b=openGen('Save code','<p>Copy this code. Next class, tap <b>Load a save code</b> on the start screen and paste it. It saves your town, money, roads and how angry everyone is.</p><textarea class="code" id="codeBox" readonly></textarea><div class="btns" id="cb"></div>'); const tb=b.querySelector('#codeBox'); tb.value=code; tb.addEventListener('focus',()=>tb.select());
+  const cb=b.querySelector('#cb'); cb.appendChild(btn('Copy code',async()=>{ try{ await navigator.clipboard.writeText(code); toast('Copied!'); }catch(e){ tb.select(); toast('Press and hold to copy.'); } })); cb.appendChild(btn('Close',closeGen));
+});
+function promptLoad(){
+  const b=openGen('Load a save code','<p>Paste your code here.</p><textarea class="code" id="codeIn"></textarea><div id="codeMsg" class="warn" style="min-height:20px"></div><div class="btns" id="lb2"></div>'); const ta=b.querySelector('#codeIn'); const msg=b.querySelector('#codeMsg');
+  const lb2=b.querySelector('#lb2'); lb2.appendChild(btn('Load',()=>{ const r=loadCode(ta.value); if(!r.ok){ msg.textContent=r.msg; return; } closeGen(); $('m-intro').classList.remove('on'); introOpen=false; tutMark(); $('p-money')._built=false; refreshAll(); renderGaz(); S.paused=true; updateMeters(); toast('Town loaded. Press play when you\u2019re ready.'); })); lb2.appendChild(btn('Cancel',closeGen));
+}
+$('loadBtn').addEventListener('click',promptLoad);
+$('startBtn').addEventListener('click',()=>{ $('m-intro').classList.remove('on'); introOpen=false; lastSim=performance.now(); refreshAll(); setHint('Pick a tool on the left, then tap the map. Time is running.'); if(!tutDone()) openTutorial(true); });
+$('helpBtn').addEventListener('click',()=>{ if(!busy()||tutOpen) openTutorial(false); });
+
+/* ---- plan card / print ---- */
+function planCanvas(){
+  const snap=document.createElement('canvas'); snap.width=CW; snap.height=CH; const sg=snap.getContext('2d'); sg.imageSmoothingEnabled=false; drawWorld(sg,performance.now()/1000,0);
+  const t=totals(), W=1400, Hh=1000, c=document.createElement('canvas'); c.width=W; c.height=Hh; const g=c.getContext('2d'); const cd=coalDisp(); const yv=ym(S.mo);
+  g.fillStyle='#fbf6e6'; g.fillRect(0,0,W,Hh); g.fillStyle='#1f4e8c'; g.fillRect(0,0,W,64); g.fillStyle='#fff'; g.font='bold 30px "Courier New",monospace'; g.fillText('Solutionville: Mayor\u2019s Report',24,42);
+  g.font='18px Verdana'; g.textAlign='right'; g.fillText('Mayor: ____________',W-24,40); g.textAlign='left';
+  g.drawImage(snap,24,84,CW,CH); g.strokeStyle='#222'; g.lineWidth=3; g.strokeRect(24,84,CW,CH);
+  const x0=1040; let y=104; const line=(txt,sz,bold,col)=>{ g.font=(bold?'bold ':'')+sz+'px Verdana'; g.fillStyle=col||'#1b2430'; g.fillText(txt,x0,y); y+=sz+8; };
+  line('Year '+yv.y+', '+yv.m,22,true); line('Coal, last 12 months: '+Math.round(cd.pct)+'%',18,true,cd.pct<=GOAL_SHARE*100&&cd.n>=12?'#1d7a3a':'#b3261e'); line('Goal: 5% or less for a full year',15);
+  line('Town fund: '+fmtM(S.fund),18,true,S.fund>=0?'#1d7a3a':'#b3261e'); line('Property tax '+S.tax.toFixed(1)+'%  \u2022  Beach fee $'+S.fee.toFixed(1)+'  \u2022  Solar rebate '+S.rebate+'%',14);
+  line('Making now: '+fmtKWh(t.kwh)+' kWh per year',15); line('CO2 from coal so far: '+fmtKWh(S.co2Coal)+' t (est.)',14); y+=6;
+  g.font='bold 18px Verdana'; g.fillStyle='#1b2430'; g.fillText('Plants and roads',x0,y); y+=24;
+  const order=S.plants.filter(p=>p.type!=='solar').sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id).slice(0,8);
+  for(const p of order){ g.font='14px Verdana'; g.fillStyle='#1b2430'; g.fillText(CAT[p.type].short+' #'+p.id+' ('+p.c+','+p.r+')',x0,y); const bw=100; const st=status(p); g.fillStyle='#d6d9de'; g.fillRect(x0+190,y-11,bw,12); g.fillStyle=st==='working'?(p.f>=.97?'#2e9d4f':p.f>=.6?'#e0a21b':'#d23f3a'):'#2f78c4'; g.fillRect(x0+190,y-11,bw*(st==='working'?p.f:st==='building'?(1-p.left/CAT[p.type].build):0),12); g.strokeStyle='#555'; g.lineWidth=1; g.strokeRect(x0+190,y-11,bw,12); g.fillStyle='#1b2430'; g.fillText(st==='working'?Math.round(p.f*100)+'%':st==='building'?'building':'no road',x0+296,y); y+=22; }
+  const solarN=S.plants.filter(p=>p.type==='solar').length; line('Rooftop solar: '+solarN+' homes   Roads: '+S.roads.length,14); y+=6;
+  g.font='bold 18px Verdana'; g.fillText('How the town feels',x0,y); y+=24;
+  for(const gr of GROUPS){ g.font='14px Verdana'; g.fillStyle='#1b2430'; g.fillText(gr.name,x0,y); g.fillStyle='#d6d9de'; g.fillRect(x0+150,y-11,150,12); const a=S.anger[gr.k]; g.fillStyle=a<45?'#2e9d4f':a<70?'#e0a21b':'#d23f3a'; g.fillRect(x0+150,y-11,150*a/100,12); g.strokeStyle='#555'; g.strokeRect(x0+150,y-11,150,12); g.fillStyle='#1b2430'; g.fillText(Math.round(a)+'%',x0+308,y); y+=22; }
+  const by=84+CH+34; g.fillStyle='#1b2430'; g.font='bold 18px Verdana'; g.fillText('Be ready to explain:',24,by); g.font='16px Verdana';
+  g.fillText('1. Why did you put each plant and road where you did?',24,by+28); g.fillText('2. How did your tax, fee and rebate choices change the town?',24,by+52); g.fillText('3. Who is unhappy with your plan, and what could you do about it?',24,by+76);
+  g.font='12px Verdana'; g.fillStyle='#667'; g.fillText('Plant numbers come from the Flipside Science "Optimal and Sustainable" activity. Money, anger, jobs and CO2 are classroom estimates.',24,Hh-12);
+  return c;
+}
+function openPlan(){
+  const c=planCanvas(), url=c.toDataURL('image/png'); const b=openGen('Plan card','<p style="margin-top:0">Save the picture to your photos or share it, or print it.</p><div id="planOut"></div><div class="btns" id="pb"></div>');
+  const img=new Image(); img.src=url; b.querySelector('#planOut').appendChild(img); const pb=b.querySelector('#pb');
+  pb.appendChild(btn('Share / Save image',async()=>{ try{ const blob=await new Promise(r=>c.toBlob(r,'image/png')); const file=new File([blob],'solutionville-mayor.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'My Solutionville town'}); } else { const a=document.createElement('a'); a.href=url; a.download='solutionville-mayor.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Saved to your downloads.'); } }catch(e){ if(e&&e.name!=='AbortError') toast('Press and hold the picture to save it.'); } }));
+  pb.appendChild(btn('Print',()=>{ const z=$('printzone'); z.innerHTML=''; const im=new Image(); im.onload=()=>setTimeout(()=>window.print(),50); im.src=url; z.appendChild(im); }));
+  pb.appendChild(btn('Close',closeGen));
+}
+$('planBtn').addEventListener('click',openPlan);
+
+/* ---- teacher view ---- */
+if(TEACHER){ $('teachBtn').style.display='inline-block'; $('teachBtn').addEventListener('click',()=>{
+  const b=openGen('Teacher view','<p style="margin-top:0"><b>Why each plant makes what it makes</b> (site readings come from the Academy maps). The buttons below mark the town as practice, so it can\u2019t go on the leaderboard.</p><div id="tv"></div><div class="btns" id="tcs"></div><h2 style="margin-top:14px">Leaderboard</h2><p>To reset: Firebase console \u2192 Realtime Database \u2192 delete <code>'+FB_PATH+'</code>.</p>');
+  const tv=b.querySelector('#tv'); if(!S.plants.length) tv.textContent='No plants yet.'; else { let h='<table class="lb"><tr><th>Plant</th><th>Where</th><th>Status</th><th>Reading</th><th>Could</th><th>Makes</th></tr>'; for(const p of S.plants){ let rd='\u2014'; if(p.type==='wind') rd=p.info.windV.toFixed(1)+' m/s average (about 6+ for full output)'; else if(p.type==='geo') rd='Rating level '+p.info.geoL.toFixed(1)+' (Good or better = full)'; else if(p.type==='solar') rd='Sunlight '+Math.round(p.info.sun*100)+'%'; else rd='River: always full'+(damStatus(p)!=='ok'?' (blocks salmon'+(p.ladder?', ladder installed':'')+')':'');
+    h+='<tr><td>'+CAT[p.type].short+' #'+p.id+'</td><td>('+p.c+','+p.r+')</td><td>'+stText(p)+'</td><td>'+rd+'</td><td>'+fmtK(p.pot)+'</td><td>'+fmtK(prod(p))+' ('+Math.round(p.f*100)+'%)</td></tr>'; } tv.innerHTML=h+'</table>'; }
+  const tc=b.querySelector('#tcs'); tc.appendChild(btn('+$5M to the fund',()=>{ S.fund+=5e6; S.noBoard=true; refreshAll(); toast('Added $5M. Practice mode on.'); })); tc.appendChild(btn('Skip ahead 6 months',()=>{ S.noBoard=true; for(let i=0;i<6;i++){ for(let k=0;k<20;k++) tickAnger(0.25); const ev=stepMonth(); handleEvents(ev); } refreshAll(); toast('Skipped 6 months.'); }));
+  b.appendChild(btnRow()); }); }
+
+/* ---- tutorial (first visit is not skippable, on purpose) ---- */
+const TUT_KEY='sv_mayor_tutorial_done_v1'; let tutStep=0, tutForced=false, tutJoked=false, tutMode='step';
+function tutDone(){ try{ return localStorage.getItem(TUT_KEY)==='1'; }catch(e){ return false; } }
+function tutMark(){ try{ localStorage.setItem(TUT_KEY,'1'); }catch(e){} }
+const TUT=[
+ {sel:['#top'],title:'You are the mayor',html:'Cut coal to <b>5% or less</b> of the town\u2019s power for a full year, within <b>20 years</b>. Time keeps moving on its own. Use the buttons to <b>pause</b> or speed up.'},
+ {sel:['#mClock','#mFund'],title:'Clock and money',html:'The clock counts months. The <b>Town Fund</b> grows from taxes and beach fees, and shrinks when you build. Red boxes mean something needs fixing.'},
+ {sel:['.tool[data-tool=geo]','.tool[data-tool=wind]','.tool[data-tool=hydro]','.tool[data-tool=road]'],title:'Build and connect',html:'Plants take <b>months</b> to build and each needs a <b>road</b>. Pick the Road tool, tap a spot, and it links to the nearest street. You can only build <b>one dam</b>.'},
+ {sel:['#mapwrap'],title:'The map',html:'<b>Green</b> square: you can build here. <b>Red</b>: you can\u2019t. Farmers, beachgoers and the plover birds care where you build. Roads count too.'},
+ {sel:['#side'],title:'Money and solar',html:'The <b>Money</b> tab sets <b>property tax</b>, the <b>beach fee</b> and the <b>solar rebate</b>. Families ask for rooftop solar: tap a sun bubble on the map or approve it there. <b>Downtown roofs are big</b>, so they make the most.'},
+ {sel:['#side'],title:'Could make vs. Making',html:'The <b>Plants</b> tab shows what each plant <b>could</b> make and what it <b>really</b> makes. If those don\u2019t match, something about the spot matters. Find out what.'},
+ {sel:['#layers'],title:'See the ground',html:'The blue <b>map layer</b> buttons in the lower right are <b>off</b> until you tap them: sun, wind or geothermal. The <b>Inspect</b> tool on the left reads one spot.'},
+ {sel:['#tabs'],title:'Who is watching?',html:'The <b>Town</b> tab shows how everyone feels. Houses near big plants get unhappy and some <b>move away</b>, which cuts your taxes. Each group\u2019s anger levels off, but they all <b>add up</b>. If the total hits 100%, you\u2019re fired.'},
+ {sel:['#bottom'],title:'Hints and saving',html:'<b>Ask Murphy</b> gives 3 hints. <b>Save code</b> lets you continue next class. The goal is not to be fast and angry, it\u2019s to be fast and still hired.'}
+];
+function unionRect(sels){ let r=null; for(const s of sels){ const e=document.querySelector(s); if(!e) continue; const b=e.getBoundingClientRect(); if(!b.width) continue; r=r?{l:Math.min(r.l,b.left),t:Math.min(r.t,b.top),r:Math.max(r.r,b.right),b:Math.max(r.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom}; } return r; }
+function placeTut(sels){
+  const hole=$('tutHole'), card=$('tutCard'); const r=unionRect(sels); const vw=innerWidth, vh=innerHeight;
+  if(!r){ hole.style.cssText='left:50%;top:50%;width:0;height:0'; card.style.left=Math.max(12,(vw-card.offsetWidth)/2)+'px'; card.style.top='20%'; return; }
+  const pad=6; hole.style.left=(r.l-pad)+'px'; hole.style.top=(r.t-pad)+'px'; hole.style.width=(r.r-r.l+pad*2)+'px'; hole.style.height=(r.b-r.t+pad*2)+'px';
+  const cw=card.offsetWidth, ch=card.offsetHeight; let x,y;
+  if(r.b+ch+16<vh) { y=r.b+14; x=r.l; }                           // below
+  else if(r.t-ch-16>0){ y=r.t-ch-14; x=r.l; }                    // above
+  else if(r.r+cw+16<vw){ x=r.r+14; y=Math.max(12,r.t); }          // right
+  else if(r.l-cw-16>0){ x=r.l-cw-14; y=Math.max(12,r.t); }        // left
+  else { x=(vw-cw)/2; y=vh-ch-16; }                               // big target: sit at the bottom
+  if(r.r-r.l>vw*0.6&&r.b-r.t>vh*0.4){ x=r.l+16; y=r.b-ch-70; }   // map: sit inside it, low
+  card.style.left=clamp(x,10,vw-cw-10)+'px'; card.style.top=clamp(y,10,vh-ch-10)+'px';
+}
+function renderTut(){
+  const card=$('tutCard'), body=$('tutBody'); body.innerHTML=''; const step=TUT[tutStep];
+  if(tutMode==='confirm'){
+    $('tutTitle').textContent='Skip the tutorial?'; body.innerHTML='<p style="margin-top:0">It takes about a minute.</p>'; const bt=document.createElement('div'); bt.className='btns';
+    bt.appendChild(btn('Yes, skip it',()=>{ tutMode='skipping'; renderTut(); setTimeout(()=>{ tutMode='joke'; tutJoked=true; renderTut(); },1600); })); bt.appendChild(btn('No, keep going',()=>{ tutMode='step'; renderTut(); })); body.appendChild(bt); placeTut(step.sel); return; }
+  if(tutMode==='skipping'){ $('tutTitle').textContent='Skipping\u2026'; body.innerHTML='<p style="margin-top:0;font-size:16px">OK, skipping the tutorial\u2026</p><div class="pbar"><i id="skipBar" style="width:0;background:#2f78c4;transition:width 1.4s linear"></i></div>'; placeTut(step.sel); setTimeout(()=>{ const sb=$('skipBar'); if(sb) sb.style.width='100%'; },30); return; }
+  if(tutMode==='joke'){ $('tutTitle').textContent='Mr. Ward says'; const row=document.createElement('div'); row.className='row'; const l=document.createElement('div'); l.style.flex='0 0 110px'; l.appendChild(mPhoto('judgy','mph sm')); const r=document.createElement('div'); r.style.flex='1 1 160px'; r.innerHTML='<p style="margin-top:0;font-size:16px"><b>Sorry!</b> Mr. Ward would <i>never</i> let you skip a tutorial.</p><p>Here are a few things on the screen.</p>'; row.appendChild(l); row.appendChild(r); body.appendChild(row); const bt=document.createElement('div'); bt.className='btns'; bt.appendChild(btn('Fine, show me',()=>{ tutMode='step'; renderTut(); })); body.appendChild(bt); placeTut(step.sel); return; }
+  $('tutTitle').textContent=step.title; const sn=document.createElement('div'); sn.className='stepno'; sn.textContent='Step '+(tutStep+1)+' of '+TUT.length; body.appendChild(sn);
+  const p=document.createElement('p'); p.style.margin='0'; p.innerHTML=step.html; body.appendChild(p);
+  const bt=document.createElement('div'); bt.className='btns';
+  if(tutStep>0) bt.appendChild(btn('Back',()=>{ tutStep--; renderTut(); }));
+  const last=tutStep===TUT.length-1; bt.appendChild(btn(last?'Start planning':'Next',()=>{ if(last) closeTutorial(); else { tutStep++; renderTut(); } },'',''));
+  if(!(tutForced&&tutJoked)){ const sk=btn('Skip tutorial',()=>{ if(!tutForced){ closeTutorial(); } else { tutMode='confirm'; renderTut(); } },'skip'); bt.appendChild(sk); }
+  body.appendChild(bt); requestAnimationFrame(()=>placeTut(step.sel)); placeTut(step.sel);
+}
+function openTutorial(forced){ tutOpen=true; tutForced=!!forced; tutStep=0; tutJoked=false; tutMode='step'; $('tut').style.display='block'; GHOST=null; ghostPending=false; $('confirmbar').style.display='none'; renderTut(); }
+function closeTutorial(){ tutOpen=false; $('tut').style.display='none'; tutMark(); setHint('Pick a plant on the left, then tap the map. Time is running.'); }
+window.addEventListener('resize',()=>{ if(tutOpen) renderTut(); });
+
+
+
+/* ---- welcome sign (replaces the photo on the start screen) ---- */
+function drawWelcomeSign(host){
+  const c=document.createElement('canvas'); c.width=260; c.height=230; c.style.cssText='width:100%;max-width:260px;image-rendering:pixelated;border:3px solid #fff;box-shadow:0 0 0 1px #333;background:#9fd0f0'; c.setAttribute('role','img'); c.setAttribute('aria-label','Welcome to Solutionville sign'); host.innerHTML=''; host.appendChild(c);
+  const paint=()=>{
+    const g=c.getContext('2d'); g.imageSmoothingEnabled=false; const R_=(x,y,w,h,col)=>{ g.fillStyle=col; g.fillRect(x,y,w,h); };
+    R_(0,0,260,230,'#9fd0f0'); R_(0,0,260,56,'#8cc4ec'); R_(0,56,260,36,'#b4dcf4');
+    g.fillStyle='#ffe066'; g.beginPath(); g.arc(218,34,15,0,6.3); g.fill(); g.strokeStyle='#ffc933'; g.lineWidth=2; for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.beginPath(); g.moveTo(218+Math.cos(a)*19,34+Math.sin(a)*19); g.lineTo(218+Math.cos(a)*25,34+Math.sin(a)*25); g.stroke(); }
+    g.fillStyle='#fff'; for(const [x,y,w] of [[20,30,40],[90,18,30],[150,44,34]]){ g.fillRect(x,y,w,8); g.fillRect(x+6,y-6,w-14,8); }
+    g.fillStyle='#86b95b'; g.beginPath(); g.moveTo(0,152); g.quadraticCurveTo(70,112,140,146); g.quadraticCurveTo(200,124,260,142); g.lineTo(260,230); g.lineTo(0,230); g.fill();
+    g.fillStyle='#74a84c'; g.beginPath(); g.moveTo(0,172); g.quadraticCurveTo(90,150,170,170); g.quadraticCurveTo(220,160,260,168); g.lineTo(260,230); g.lineTo(0,230); g.fill();
+    for(const [x,y,s] of [[22,122,1],[48,130,.8],[238,126,.9]]){ R_(x,y,2,Math.round(24*s),'#f4f6f8'); g.save(); g.translate(x+1,y); g.rotate(x*.3); g.fillStyle='#fff'; for(let i=0;i<3;i++){ g.rotate(2.0944); g.fillRect(-1,-Math.round(13*s),2,Math.round(13*s)); } g.restore(); }
+    R_(0,184,260,5,'#6ea44a'); R_(0,189,260,41,'#5d6168'); R_(0,189,260,2,'#8b9098'); for(let x=6;x<260;x+=34) R_(x,208,20,3,'#f2d96b');
+    R_(54,134,10,56,'#8a5a2b'); R_(54,134,3,56,'#a8723a'); R_(196,134,10,56,'#8a5a2b'); R_(196,134,3,56,'#a8723a'); R_(48,186,22,4,'rgba(0,0,0,.25)'); R_(190,186,22,4,'rgba(0,0,0,.25)');
+    R_(20,38,220,100,'#16482c'); R_(24,42,212,92,'#2e7d4f'); g.strokeStyle='#fff'; g.lineWidth=3; g.strokeRect(31.5,49.5,197,77);
+    g.textAlign='center'; g.fillStyle='#fff'; const fam='Silkscreen,"Courier New",monospace';
+    g.font='bold 13px '+fam; g.fillText('WELCOME TO',130,72);
+    let fs=24; g.font='bold '+fs+'px '+fam; while(g.measureText('SOLUTIONVILLE').width>186&&fs>10){ fs--; g.font='bold '+fs+'px '+fam; }
+    g.fillText('SOLUTIONVILLE',130,72+8+fs); let f2=10; const sub='POP. 30,000  \u2022  CLEAN ENERGY'; g.font='bold '+f2+'px '+fam; while(g.measureText(sub).width>176&&f2>6){ f2--; g.font='bold '+f2+'px '+fam; } g.fillStyle='#ffe066'; g.fillText(sub,130,120);
+    R_(20,38,220,3,'#3f9a65'); R_(20,135,220,3,'#0f3320');
+  };
+  paint(); try{ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(paint); }catch(e){}
+}
+
+/* ---- boot ---- */
+function init(){
+  buildTerrain(); bindIcons(); S=freshState(); refreshAll(); renderGaz();
+  drawWelcomeSign($('introMurphy'));
+  setInterval(tick,100); requestAnimationFrame(frame); setHint('');
+  window.__sv={openTutorial,closeTutorial,tutDone,get S(){return S;},CAT,D,validate,addPlant,addRoad,planRoad,stepMonth,supplyFor,totals,makeCode,loadCode,offenses,tickAnger,groupSums,siteFactor,setGhost,placeGhost,newGame,refreshAll,undoLast,removePlant,setTool,setFilter,prod,approveRequest,coalShare12,connected,easeNeighbors,unhappyTiles,status,handleEvents,showWin,showTimeUp,simAdvance,setSpeed,doApprove,constants:{MONTH_SECS,YEARS,GOAL_SHARE}};
+}
+document.addEventListener('DOMContentLoaded',init);
+
+</script>
+</body>
+</html>

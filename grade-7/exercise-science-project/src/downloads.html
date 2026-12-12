@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downloads | Exercise Science Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav aria-label="Pages"><div class="wrap" id="navlinks"></div></nav>
+<main>
+<!-- DOWNLOADS -->
+<section id="downloads"><div class="wrap">
+  <h2>Packets and templates</h2>
+  <p class="lede">Download, fill out, and turn in as directed by your teacher.</p>
+  <div class="guard" style="background:var(--blue-soft);border-color:var(--blue)">
+    <h3>Can't open a PowerPoint (.pptx) file?</h3>
+    <p>Use Google Slides. It works with your school Google account.</p>
+    <ol style="margin:6px 0 0 22px">
+      <li>Download the PowerPoint file.</li>
+      <li>Go to <b>drive.google.com</b> and click <b>New</b>, then <b>File upload</b>. Pick the file.</li>
+      <li>Right-click the file in Drive. Choose <b>Open with</b>, then <b>Google Slides</b>.</li>
+      <li>Click <b>File</b>, then <b>Save as Google Slides</b>. Now it is your own Google Slides copy.</li>
+    </ol>
+    <p class="note" style="margin-top:6px">Some files below are PDFs. A PDF opens on any device, but you cannot type in it. Use the PDF to look, and the Google Slides or PowerPoint file to build your slides.</p>
+  </div>
+  <div class="files" id="files"></div>
+</div></section>
+
+<div class="wrap"><div class="pager" id="pager"></div></div>
+</main>
+<footer class="wrap" style="margin-top:56px">Mr. Ward's 7th Grade Science. Exercise Science Project, trimester 1.</footer>
+
+<script src="rubric-data.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+/* files */
+$("#files").innerHTML=FILES.map(f=>`<div class="file"><h3>${f.name}</h3><p>${f.desc}</p>${f.copy?`<a class="btn" href="${f.href}" target="_blank" rel="noopener">Make a copy in Google Slides</a>`:(f.href.endsWith(".pdf")?`<a class="btn" href="${f.href}" target="_blank" rel="noopener">Open PDF</a>`:`<a class="btn" href="${f.href}" download>Download</a>`)}</div>`).join("");
+
+</script>
+</body>
+</html>

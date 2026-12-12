@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Membrane Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://murphy-photos.vercel.app/murphy.js"></script>
+<style>:root{
+  --plum:#2a1058;--grape:#6a2fd0;--grape2:#8c52ff;--pink:#ff4f9a;--pink2:#ff86bd;--mint:#27e3b4;--mint2:#0fb88f;
+  --lemon:#ffd23f;--lemon2:#ffb800;--tang:#ff8a2b;--sky:#3db8ff;--ink:#2b1650;--paper:#fff8ff;
+  --font:'Baloo 2','Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--plum);color:var(--ink);font-family:var(--font);font-weight:600;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 20% -10%,#8a4dff 0%,transparent 60%),radial-gradient(900px 600px at 100% 110%,#ff4f9a55 0%,transparent 60%),linear-gradient(180deg,#3b1782,#240c4d)}
+button{font-family:inherit;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:auto}
+.screen.on{display:flex}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+
+/* candy buttons */
+.btn{border:0;border-radius:18px;padding:10px 22px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.2px;
+  background:linear-gradient(180deg,var(--pink2),var(--pink));box-shadow:0 5px 0 #b3195f,0 8px 14px #0005, inset 0 2px 0 #ffffff88;
+  text-shadow:0 2px 0 #0003;position:relative;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b3195f,0 3px 6px #0005, inset 0 2px 0 #ffffff88}
+.btn.mint{background:linear-gradient(180deg,#6ff5d4,var(--mint2));box-shadow:0 5px 0 #08755b,0 8px 14px #0005, inset 0 2px 0 #ffffff88}
+.btn.mint:active{box-shadow:0 1px 0 #08755b,0 3px 6px #0005, inset 0 2px 0 #ffffff88}
+.btn.lemon{background:linear-gradient(180deg,#ffe97a,var(--lemon2));color:#5a3a00;text-shadow:0 1px 0 #fff6;box-shadow:0 5px 0 #b37d00,0 8px 14px #0005, inset 0 2px 0 #ffffffaa}
+.btn.lemon:active{box-shadow:0 1px 0 #b37d00,0 3px 6px #0005, inset 0 2px 0 #ffffffaa}
+.btn.grape{background:linear-gradient(180deg,#a67bff,var(--grape));box-shadow:0 5px 0 #3d1a8c,0 8px 14px #0005, inset 0 2px 0 #ffffff66}
+.btn.grape:active{box-shadow:0 1px 0 #3d1a8c,0 3px 6px #0005, inset 0 2px 0 #ffffff66}
+.btn.small{font-size:16px;padding:6px 14px;border-radius:14px}
+.btn[disabled]{filter:grayscale(.8) brightness(.8);cursor:not-allowed}
+.btn.big{font-size:30px;padding:12px 44px;border-radius:24px}
+
+/* title */
+#title{align-items:center;justify-content:center;text-align:center;padding:20px}
+#title canvas#floaty{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.logo{position:relative;font-size:clamp(46px,9vw,104px);line-height:.9;font-weight:900;margin:0;
+  background:linear-gradient(180deg,#fff7a8 0%,#ffd23f 38%,#ff8a2b 62%,#ff4f9a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 #7a1a9b) drop-shadow(0 12px 18px #0007);-webkit-text-stroke:3px #5a1d9e;paint-order:stroke fill}
+.tagline{position:relative;color:#ffe7ff;font-size:clamp(16px,2.4vw,24px);margin:14px 0 20px}
+.title-murphy{position:relative;height:clamp(110px,22vh,200px);display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
+.title-murphy img{max-height:100%;filter:drop-shadow(0 6px 10px #0008)}
+.menu{position:relative;display:flex;flex-direction:column;gap:14px;align-items:center}
+.menu .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.lockline{color:#ffd9f0;font-size:15px;min-height:20px}
+
+/* map */
+#map{padding:0 0 60px}
+.mapbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(180deg,#2a1058f2,#2a1058c0);backdrop-filter:blur(6px)}
+.mapbar h2{margin:0;font-size:26px;color:#fff;flex:1;text-shadow:0 3px 0 #0006}
+.stat{background:#ffffff1f;color:#fff;border-radius:999px;padding:4px 14px;font-size:16px}
+.world{max-width:880px;width:100%;margin:22px auto 0;padding:0 16px}
+.wban{display:flex;align-items:baseline;gap:12px;padding:10px 20px;border-radius:20px;color:#fff;font-size:26px;font-weight:900;text-shadow:0 3px 0 #0004;box-shadow:0 5px 0 #0004, inset 0 2px 0 #ffffff55}
+.wban small{font-size:16px;font-weight:700;opacity:.92}
+.w1 .wban{background:linear-gradient(90deg,#3db8ff,#2b7fe0)}
+.w2 .wban{background:linear-gradient(90deg,#27e3b4,#0fb88f)}
+.w3 .wban{background:linear-gradient(90deg,#ff8a2b,#ff5d2e)}
+.w4 .wban{background:linear-gradient(90deg,#5dd1ff,#6a7bff)}
+.w5 .wban{background:linear-gradient(90deg,#ff86bd,#c24dd6)}
+.w6 .wban{background:linear-gradient(90deg,#7a3bff,#ff2d6f)}
+.path{display:flex;flex-wrap:wrap;gap:0;padding:18px 0 6px}
+.prow{display:flex;width:100%;justify-content:space-around;padding:6px 0 18px}
+.prow.rev{flex-direction:row-reverse}
+.node{position:relative;width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;color:#fff}
+.node .bub{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;
+  background:radial-gradient(circle at 32% 28%,#fff9 0,#fff0 28%),linear-gradient(180deg,var(--pink2),var(--pink));
+  box-shadow:0 5px 0 #b3195f,0 9px 12px #0006, inset 0 -5px 0 #0002;text-shadow:0 2px 0 #0004;transition:transform .12s}
+.node:hover .bub{transform:translateY(-3px) scale(1.04)}
+.node.done .bub{background:radial-gradient(circle at 32% 28%,#fffa 0,#fff0 28%),linear-gradient(180deg,#6ff5d4,var(--mint2));box-shadow:0 5px 0 #08755b,0 9px 12px #0006, inset 0 -5px 0 #0002}
+.node.boss .bub{width:78px;height:78px;border-radius:26px;background:radial-gradient(circle at 32% 28%,#fff9 0,#fff0 28%),linear-gradient(180deg,#b78bff,#7a2be0);box-shadow:0 5px 0 #3d1a8c,0 9px 12px #0006, inset 0 -5px 0 #0002}
+.node.boss.done .bub{background:radial-gradient(circle at 32% 28%,#fffa 0,#fff0 28%),linear-gradient(180deg,#ffe97a,var(--lemon2));color:#5a3a00;box-shadow:0 5px 0 #b37d00,0 9px 12px #0006, inset 0 -5px 0 #0002}
+.node.lock{cursor:not-allowed}
+.node.lock .bub{background:linear-gradient(180deg,#8f84a8,#6b6180);box-shadow:0 5px 0 #433b57,0 9px 12px #0006;color:#d8d0e8}
+.node .nm{font-size:13px;line-height:1.05;text-align:center;color:#fff;min-height:28px;text-shadow:0 2px 0 #0007;max-width:92px}
+.node .st{font-size:17px;letter-spacing:1px;color:#ffe066;text-shadow:0 2px 0 #0007;min-height:20px}
+.node .st .off{color:#ffffff40}
+
+/* game */
+#game{overflow:hidden}
+.gbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(180deg,#2a1058f2,#2a1058b0);flex:none}
+.gtitle{flex:1;min-width:0}
+.gtitle h2{margin:0;font-size:24px;color:#fff;line-height:1.05;text-shadow:0 3px 0 #0006;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtitle p{margin:0;font-size:15px;color:#ffe7ff;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.starkey{display:flex;flex-direction:column;font-size:13px;color:#ffe7ff;line-height:1.15;text-align:right}
+.starkey b{color:var(--lemon)}
+.goals{display:flex;gap:8px;flex-wrap:wrap;padding:6px 14px;flex:none;align-items:center}
+.chip{background:linear-gradient(180deg,#fff,#f1e6ff);border-radius:14px;padding:4px 12px;font-size:16px;color:var(--ink);box-shadow:0 3px 0 #0004;display:flex;gap:8px;align-items:center}
+.chip .ck{width:20px;height:20px;border-radius:50%;background:#d6c9ee;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+.chip.ok .ck{background:var(--mint2)}
+.chip.ok{background:linear-gradient(180deg,#e9fff8,#c9fbea)}
+.chip .val{font-weight:900;color:var(--grape)}
+.hint{margin:0 14px 4px;padding:6px 14px;border-radius:14px;background:#fff3a8;color:#5a3a00;font-size:16px;box-shadow:0 3px 0 #b37d0088;flex:none;display:none}
+.hint.on{display:block}
+.murph{position:absolute;right:14px;top:92px;z-index:3;display:none;flex-direction:column;align-items:center;max-width:150px;pointer-events:none}
+.murph.on{display:flex}
+.murph img{height:90px;filter:drop-shadow(0 4px 6px #0008)}
+.murph span{background:#fff;border-radius:12px;padding:3px 8px;font-size:12px;line-height:1.15;text-align:center;color:var(--ink);margin-top:2px}
+.stagewrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 14px}
+.stage{position:relative;width:100%;max-height:100%;aspect-ratio:800/440;max-width:calc((100vh - 330px)*800/440);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 #0005,0 14px 24px #0007;border:5px solid #fff}
+@media (max-height:700px){.stage{max-width:calc((100vh - 300px)*800/440)}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pop{position:absolute;display:none;gap:6px;transform:translate(-50%,-100%);z-index:4;padding:4px;border-radius:14px;background:#fff;box-shadow:0 4px 10px #0007}
+.pop.on{display:flex}
+.pop button{border:0;border-radius:10px;padding:4px 10px;font-size:15px;font-weight:800;color:#fff;background:var(--grape)}
+.pop button.rm{background:var(--pink)}
+.hud2{display:flex;align-items:center;gap:14px;padding:4px 14px;flex:none;flex-wrap:wrap;justify-content:center}
+.battery{display:flex;align-items:center;gap:8px;color:#fff;font-size:16px}
+.battery .cell{width:150px;height:22px;border-radius:8px;border:3px solid #fff;background:#0004;position:relative;overflow:hidden}
+.battery .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#fff48a,#ffb800);transition:width .15s}
+.battery .tip{width:6px;height:11px;background:#fff;border-radius:0 3px 3px 0;margin-left:-8px}
+.sizeg{display:none;align-items:center;gap:8px;color:#fff;font-size:16px}
+.sizeg.on{display:flex}
+.sizeg .bar{width:190px;height:22px;border-radius:8px;border:3px solid #fff;background:#0004;position:relative;overflow:hidden}
+.sizeg .band{position:absolute;top:0;bottom:0;background:#27e3b488}
+.sizeg .mk{position:absolute;top:-2px;bottom:-2px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 6px #fff}
+.counter{color:#fff;font-size:16px}
+.counter b{color:var(--lemon)}
+.applied{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.applied .tl{background:#fff;border-radius:12px;padding:2px 10px;font-size:14px;display:flex;gap:6px;align-items:center;border:0;color:var(--ink)}
+.applied .tl i{font-style:normal;color:var(--pink);font-weight:900}
+.tray{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:6px 14px 4px;flex:none;min-height:86px;align-items:flex-end}
+.tchip{position:relative;width:96px;border-radius:16px;background:linear-gradient(180deg,#fff,#efe3ff);box-shadow:0 5px 0 #0005;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:0;
+  touch-action:none;user-select:none;cursor:grab;border:3px solid transparent;color:var(--ink)}
+.tchip canvas{width:60px;height:52px}
+.tchip .lb{font-size:12.5px;line-height:1.02;text-align:center;font-weight:800;min-height:26px;display:flex;align-items:center}
+.tchip .n{position:absolute;right:-6px;top:-8px;background:var(--pink);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:0 2px 0 #b3195f}
+.tchip.sel{border-color:var(--lemon);transform:translateY(-4px)}
+.tchip.gone{opacity:.35;cursor:default}
+.tchip.tool{background:linear-gradient(180deg,#e8fff9,#c6f6e8)}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%);opacity:.92;filter:drop-shadow(0 6px 8px #0008)}
+.ctrls{display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 14px 12px;flex:none}
+.speed{background:#ffffff26;color:#fff}
+
+/* modal */
+#modal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#1a0840bb;padding:14px;overflow:auto}
+#modal.on{display:flex}
+.card{background:var(--paper);border-radius:28px;max-width:560px;width:100%;padding:18px 22px 22px;box-shadow:0 8px 0 #0006,0 20px 40px #0008;text-align:center;border:6px solid #fff;max-height:100%;overflow:auto;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.card h3{margin:0 0 4px;font-size:34px;line-height:1;color:var(--grape);font-weight:900}
+.card h3.bad{color:var(--pink)}
+.card p{margin:8px 0;font-size:17px;line-height:1.25;font-weight:600}
+.starsbig{font-size:44px;letter-spacing:4px;color:#ffc800;text-shadow:0 3px 0 #b37d00;line-height:1.1}
+.starsbig .off{color:#e2d6f2;text-shadow:none}
+.mur{display:flex;flex-direction:column;align-items:center;margin:4px 0}
+.mur img{max-height:150px;max-width:70%;object-fit:contain;filter:drop-shadow(0 4px 6px #0006)}
+.mur .cap{font-size:15px;color:#6a4a8c;margin-top:2px;font-style:italic}
+.choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.choices .btn{font-size:16px;padding:8px 14px}
+.choices .btn.right{background:linear-gradient(180deg,#6ff5d4,var(--mint2));box-shadow:0 5px 0 #08755b}
+.choices .btn.wrong{background:linear-gradient(180deg,#9a8fb0,#6f6586);box-shadow:0 5px 0 #433b57}
+.why{background:#f1e8ff;border-radius:14px;padding:8px 12px;text-align:left;font-size:16px}
+.why.good{background:#dffcf1}
+.fact{background:#fff3a8;border-radius:14px;padding:8px 12px;text-align:left;font-size:15.5px;color:#5a3a00;margin-top:8px}
+.fact b{display:block;font-size:16px}
+.cardbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.defs{display:flex;gap:6px;flex-direction:column;text-align:left;font-size:15px;margin:6px 0 2px}
+
+/* boss */
+.bossbar{display:none;align-items:center;gap:14px;padding:6px 14px;flex:none;background:linear-gradient(90deg,#7a1fa8,#ff2d6f)}
+.bossbar.on{display:flex}
+.bossbar canvas{width:78px;height:78px;flex:none;filter:drop-shadow(0 4px 4px #0006)}
+.bossbar .bn{flex:1;min-width:0;color:#fff}
+.bossbar .bn b{display:block;font-size:22px;line-height:1;text-shadow:0 2px 0 #0005}
+.bossbar .bn span{font-size:15px;opacity:.95}
+.hearts{font-size:28px;color:#fff;letter-spacing:2px;text-shadow:0 2px 0 #0005}
+.hearts .off{opacity:.3}
+.wave{color:#fff;font-size:18px;text-align:right;line-height:1.1}
+.wave b{font-size:26px;color:var(--lemon)}
+.timer{height:10px;background:#0005;flex:none;display:none}
+.timer.on{display:block}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#27e3b4,#ffd23f,#ff4f9a);width:100%;transform-origin:left}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:16px;padding:8px 16px;font-size:17px;z-index:30;box-shadow:0 5px 0 #0004;display:none}
+.toast.on{display:block;animation:pop .2s}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.card,.toast.on,.shake{animation:none}}
+@media (max-width:640px){.gtitle h2{font-size:19px}.starkey{display:none}.tchip{width:84px}}
+
+#title .mur .cap{color:#ffe7ff;opacity:.9}
+
+/* zoom intro */
+#zoom{position:absolute;inset:0;z-index:70;display:none;background:radial-gradient(ellipse at center,#12081f 0%,#000 75%);overflow:hidden;cursor:pointer}
+#zoom.on{display:block}
+#zoom .zl{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;will-change:transform,opacity;transform-origin:center}
+.zcap{position:absolute;left:16px;bottom:16px;max-width:min(640px,calc(100% - 200px));background:#000a;color:#fff;border-radius:14px;padding:8px 14px;font-size:16px;line-height:1.2;display:flex;flex-direction:column;gap:2px}
+.zcap b{font-weight:800}
+.zcap span{font-size:13px;opacity:.85;font-weight:600}
+.zskip{position:absolute;right:16px;top:14px;color:#fff;background:#0008;border-radius:999px;padding:4px 12px;font-size:14px}
+.zmur{position:absolute;right:18px;bottom:14px;max-width:150px;color:#fff}
+.zmur .mur img{max-height:110px}
+.zmur .mur .cap{color:#fff;font-size:12px;max-width:150px;text-align:center;line-height:1.1}
+ul.credits{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:14px}
+ul.credits li{margin:6px 0;padding:6px 10px;background:#f1e8ff;border-radius:10px}
+
+.ztop{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:calc(100% - 220px);text-align:center;background:linear-gradient(180deg,#ffe97a,#ffb800);color:#3b2600;border-radius:20px;padding:6px 20px 8px;box-shadow:0 5px 0 #b37d00,0 10px 18px #0009;display:flex;flex-direction:column;gap:0;pointer-events:none}
+.ztop b{font-size:clamp(20px,3vw,30px);font-weight:900;line-height:1.05}
+.ztop span{font-size:clamp(14px,1.8vw,18px);font-weight:700;line-height:1.15}
+</style>
+</head>
+<body>
+<main>
+<section id="title" class="screen on">
+  <canvas id="floaty" aria-hidden="true"></canvas>
+  <h1 class="logo">Membrane<br>Match</h1>
+  <p class="tagline">Get the right molecules across. Spend ATP only when you must.</p>
+  <div class="title-murphy"><div class="mur" id="titleMurphy"></div></div>
+  <div class="menu">
+    <button class="btn big mint" id="playMenuBtn">Play</button>
+    <div class="row"><button class="btn lemon" id="bossBtn">Boss Rush</button><button class="btn small grape" id="creditsBtn">Image credits</button><button class="btn small grape" id="resetBtn">Reset progress</button></div>
+    <div class="lockline" id="lockline"></div>
+  </div>
+</section>
+
+<section id="map" class="screen">
+  <div class="mapbar"><button class="btn small grape" id="mapBack">Title</button><h2>Pick a level</h2><span class="stat" id="mapStars"></span><button class="btn small lemon" id="mapBoss">Boss Rush</button></div>
+  <div id="mapBody"></div>
+</section>
+
+<section id="game" class="screen">
+  <div class="gbar">
+    <button class="btn small grape" id="backBtn">Map</button>
+    <div class="gtitle"><h2 id="gName"></h2><p id="gSub"></p></div>
+    <div class="starkey" id="starkey"></div>
+  </div>
+  <div class="bossbar" id="bossbar">
+    <canvas id="bossArt" width="156" height="156" aria-hidden="true"></canvas>
+    <div class="bn"><b id="bossName"></b><span id="bossTaunt"></span></div>
+    <div class="hearts" id="hearts" aria-label="Hearts left"></div>
+    <div class="wave">Wave<br><b id="waveNum">1</b></div>
+  </div>
+  <div class="timer" id="timer"><i></i></div>
+  <div class="goals" id="goals"></div>
+  <div class="hint" id="hint"></div>
+  <div class="murph" id="murph"><div class="mur" id="murphBox"></div></div>
+  <div class="stagewrap">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="pop" id="pop"></div>
+    </div>
+  </div>
+  <div class="hud2">
+    <div class="battery" id="battery"><span id="batTxt">ATP</span><div class="cell"><div class="fill" id="batFill"></div></div><div class="tip"></div></div>
+    <div class="sizeg" id="sizeg"><span id="sizeTxt">Cell size 100%</span><div class="bar"><div class="band" id="sizeBand"></div><div class="mk" id="sizeMk"></div></div></div>
+    <div class="counter" id="partsCt"></div>
+    <div class="applied" id="applied"></div>
+  </div>
+  <div class="tray" id="tray"></div>
+  <div class="ctrls">
+    <button class="btn small grape" id="resetPlace">Clear</button>
+    <button class="btn big mint" id="playBtn">Play</button>
+    <button class="btn small speed" id="speedBtn">1&times;</button>
+  </div>
+  <div id="inLbl" hidden></div>
+</section>
+<div id="zoom" aria-hidden="true" role="img" aria-label="Zoom into a real microscope image">
+  <img class="zl za" alt=""><img class="zl zb" alt="">
+  <div class="ztop"><b id="ztitle"></b><span id="zsub"></span></div>
+  <div class="zcap"><b id="zlabel"></b><span id="zcredit"></span></div>
+  <div class="zmur" id="zmur"></div>
+  <div class="zskip">Tap to skip</div>
+</div>
+<div id="modal"></div>
+</main>
+<script>/* ===== Membrane Match: simulation engine (no DOM) ===== */
+const Eng = (() => {
+const W=800,H=440,MEM=400,TOP=20,BOT=420;
+
+/* molecules: bil = chance to slip through plain lipid bilayer on a membrane hit */
+const MOL = {
+  o2:{sym:'O\u2082',name:'oxygen',r:7,col:'#4db8ff',bil:0.85,why:'a small nonpolar gas'},
+  co2:{sym:'CO\u2082',name:'carbon dioxide',r:8,col:'#8a94a8',bil:0.85,why:'a small nonpolar gas'},
+  water:{sym:'',name:'water',r:4,col:'#bfe9ff',bil:0.03,why:'small and polar'},
+  glucose:{sym:'Glu',name:'glucose',r:10,col:'#ffb020',bil:0,why:'polar and medium-sized'},
+  amino:{sym:'AA',name:'amino acids',r:9,col:'#ff6fb5',bil:0,why:'polar and medium-sized'},
+  na:{sym:'Na\u207A',name:'sodium ions',r:8,col:'#a45cff',bil:0,why:'charged'},
+  k:{sym:'K\u207A',name:'potassium ions',r:8,col:'#35c46b',bil:0,why:'charged'},
+  ca:{sym:'Ca\u00B2\u207A',name:'calcium ions',r:9,col:'#ff5a5f',bil:0,why:'charged'},
+  urea:{sym:'Ur',name:'urea',r:7,col:'#f4d35e',bil:0.04,why:'small and polar'},
+  starch:{sym:'Starch',name:'starch',r:17,col:'#b5835a',bil:0,big:true,why:'a huge molecule'},
+  protein:{sym:'Protein',name:'protein',r:19,col:'#c24dd6',bil:0,big:true,why:'a huge molecule'},
+  salt:{sym:'NaCl',name:'salt',r:7,col:'#ff8fd0',bil:0,why:'charged'},
+  solute:{sym:'',name:'dissolved solutes',r:6,col:'#ffe066',bil:0,why:'too large or charged'}
+};
+const GAS = {o2:1,co2:1};
+const osmActive = m => !GAS[m] && m!=='water';
+
+/* parts. type: channel | carrier | pump | tool */
+const PARTS = {
+  'ch:na':{type:'channel',mol:'na',label:'Na\u207A channel'},
+  'ch:k':{type:'channel',mol:'k',label:'K\u207A channel'},
+  'ch:ca':{type:'channel',mol:'ca',label:'Ca\u00B2\u207A channel'},
+  'ch:urea':{type:'channel',mol:'urea',label:'Urea channel'},
+  'aqp':{type:'channel',mol:'water',label:'Water channel'},
+  'cr:glucose':{type:'carrier',mol:'glucose',label:'Glucose carrier'},
+  'cr:amino':{type:'carrier',mol:'amino',label:'Amino acid carrier'},
+  'pm:na':{type:'pump',cargo:[{m:'na',d:1}],label:'Na\u207A pump'},
+  'pm:k':{type:'pump',cargo:[{m:'k',d:1}],label:'K\u207A pump'},
+  'pm:ca':{type:'pump',cargo:[{m:'ca',d:1}],label:'Ca\u00B2\u207A pump'},
+  'pm:nak':{type:'pump',cargo:[{m:'na',d:-1},{m:'k',d:1}],label:'Na\u207A/K\u207A pump'},
+  'pm:glucose':{type:'pump',cargo:[{m:'glucose',d:1}],label:'Glucose pump (SGLT)'},
+  'pm:amino':{type:'pump',cargo:[{m:'amino',d:1}],label:'Amino acid pump'},
+  'pm:water':{type:'pump',cargo:[{m:'water',d:-1}],label:'Contractile vacuole'},
+  'tl:salt':{type:'tool',label:'Salt pack'},
+  'tl:dilute':{type:'tool',label:'Add fresh water'},
+  'tl:amylase':{type:'tool',label:'Amylase (digests starch)'},
+  'tl:protease':{type:'tool',label:'Protease (digests protein)'}
+};
+const partMols = id => { const d=PARTS[id]; return d.type==='channel'||d.type==='carrier'?[d.mol]:(d.cargo||[]).map(c=>c.m); };
+
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const gauss=R=>(R()+R()+R()+R()-2)*1.7;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const speedOf=m=>{const r=MOL[m].r;return m==='water'?230:clamp((190-r*4.5)*1.35,125,225);};
+
+function spawn(st,m,side){ // side -1 outside, +1 inside
+  const r=MOL[m].r,R=st.R;
+  const x=side<0?15+r+R()*(MEM-30-2*r):MEM+15+r+R()*(W-MEM-30-2*r);
+  const y=TOP+r+R()*(BOT-TOP-2*r);
+  const p={m,x,y,a:R()*6.283,sp:speedOf(m)*(0.85+R()*0.3)};
+  if(st.tools.amylase&&m==='starch')p.conv=0.8+R()*2.4;
+  if(st.tools.protease&&m==='protein')p.conv=0.8+R()*2.4;
+  st.P.push(p);return p;
+}
+
+function create(level,setup,seed){
+  const st={level,R:rng(seed),t:0,P:[],slots:setup.slots.slice(),tools:setup.tools||{},
+    atp:level.atp||0,atpUsed:0,burst:null,over:false,okFor:0,
+    N:level.slots,busy:[],pt:[],flash:[],log:{}};
+  for(let i=0;i<st.N;i++){st.busy.push(0);st.pt.push(0);st.flash.push(0);}
+  for(const s of level.mols){
+    for(let i=0;i<(s.out||0);i++)spawn(st,s.m,-1);
+    for(let i=0;i<(s.in||0);i++)spawn(st,s.m,1);
+  }
+  if(level.water){
+    for(let i=0;i<level.water[0];i++)spawn(st,'water',1);
+    for(let i=0;i<level.water[1];i++)spawn(st,'water',-1);
+  }
+  const T=st.tools;
+  for(let i=0;i<(T['tl:salt']||0)*8;i++)spawn(st,'salt',-1);
+  let rem=(T['tl:dilute']||0)*8;
+  for(const kind of ['salt','solute','na']){
+    for(let i=st.P.length-1;i>=0&&rem>0;i--){const p=st.P[i];if(p.m===kind&&p.x<MEM){st.P.splice(i,1);rem--;}}
+  }
+  st.T=T;
+  st.tools={amylase:!!T['tl:amylase'],protease:!!T['tl:protease']};
+  // enzymes apply to starch/protein spawned before tools were known: assign conv now
+  for(const p of st.P){
+    if(st.tools.amylase&&p.m==='starch'&&p.conv===undefined)p.conv=0.8+st.R()*2.4;
+    if(st.tools.protease&&p.m==='protein'&&p.conv===undefined)p.conv=0.8+st.R()*2.4;
+  }
+  st.V=1;st.W0=level.water?level.water[0]:0;
+  st.osmOut0=counts(st).osmOut;
+  return st;
+}
+
+function counts(st){
+  const c={in:{},out:{},osmIn:0,osmOut:0,wIn:0};
+  for(const p of st.P){
+    const side=p.x>MEM?'in':'out';
+    c[side][p.m]=(c[side][p.m]||0)+1;
+    if(osmActive(p.m)){if(side==='in')c.osmIn++;else c.osmOut++;}
+    if(p.m==='water'&&side==='in')c.wIn++;
+  }
+  c.vol=(st.V!==undefined)?st.V:1;
+  return c;
+}
+
+function crossP(st,p,part,c,dirIn,slotIdx){
+  const m=p.m,L=st.level;
+  let bil=(L.bil&&L.bil[m]!==undefined)?L.bil[m]:MOL[m].bil;
+  if(m==='water')return 0;
+  if(part){
+    if(part.type==='channel'&&part.mol===m)return 0.92;
+    if(part.type==='carrier'&&part.mol===m){
+      if(st.busy[slotIdx]>0)return 0;
+      return 0.75;
+    }
+    if(part.type==='pump'&&part.cargo.some(x=>x.m===m))return 0;
+  }
+  return bil;
+}
+
+function step(st,dt){
+  if(st.over)return;
+  const L=st.level,R=st.R;
+  st.t+=dt;
+  const c=counts(st);
+  if(L.water){
+    const kw=L.kw||0.1;
+    let dV=kw*(c.osmIn/st.V-(L.bath?st.osmOut0:c.osmOut))/20*dt;
+    if(L.wall&&dV>0&&st.V>=1.12)dV=0;
+    st.V=Math.max(0.2,st.V+dV);
+  }
+  // enzymes
+  for(let i=st.P.length-1;i>=0;i--){
+    const p=st.P[i];
+    if(p.conv!==undefined&&st.t>=p.conv){
+      const out=p.m==='starch'?'glucose':'amino';
+      st.P.splice(i,1);
+      for(let k=0;k<3;k++){const q={m:out,x:p.x+gauss(R)*8,y:clamp(p.y+gauss(R)*8,TOP+8,BOT-8),a:R()*6.283,sp:speedOf(out)*(0.85+R()*0.3)};
+        st.P.push(q);}
+    }
+  }
+  const slotH=(BOT-TOP)/st.N;
+  for(let i=0;i<st.N;i++){st.busy[i]=Math.max(0,st.busy[i]-dt);st.flash[i]=Math.max(0,st.flash[i]-dt);}
+  // motion
+  for(const p of st.P){
+    const r=MOL[p.m].r;
+    p.a+=gauss(R)*0.09;
+    let nx=p.x+Math.cos(p.a)*p.sp*dt,ny=p.y+Math.sin(p.a)*p.sp*dt;
+    if(nx<10+r){nx=2*(10+r)-nx;p.a=Math.PI-p.a;}
+    if(nx>W-10-r){nx=2*(W-10-r)-nx;p.a=Math.PI-p.a;}
+    if(ny<TOP-6+r){ny=2*(TOP-6+r)-ny;p.a=-p.a;}
+    if(ny>BOT+6-r){ny=2*(BOT+6-r)-ny;p.a=-p.a;}
+    if((p.x-MEM)*(nx-MEM)<0){
+      const dirIn=p.x<MEM?1:-1;
+      const si=clamp(Math.floor((ny-TOP)/slotH),0,st.N-1);
+      const sl=st.slots[si];const part=sl?PARTS[sl.id]:null;
+      const pr=crossP(st,p,part,c,dirIn,si);
+      if(R()<pr){
+        if(part&&part.type==='carrier'&&part.mol===p.m){st.busy[si]=0.22;st.flash[si]=0.3;}
+        if(part&&part.type==='channel'&&part.mol===p.m)st.flash[si]=0.2;
+        p.x=nx;p.y=ny;
+        if(p.m!=='water'){st.log[p.m]=st.log[p.m]||{};const k=part?part.type:'bil';st.log[p.m][k]=(st.log[p.m][k]||0)+1;}
+      }else{
+        p.x=2*MEM-nx; p.y=ny; p.a=Math.PI-p.a;
+        p.x=clamp(p.x,10+r,W-10-r);
+        if(Math.abs(p.x-MEM)<r)p.x=MEM+(p.x<MEM?-1:1)*(r+1);
+      }
+    }else{p.x=nx;p.y=ny;}
+  }
+  // pumps
+  for(let i=0;i<st.N;i++){
+    const sl=st.slots[i];if(!sl)continue;
+    const part=PARTS[sl.id];if(part.type!=='pump')continue;
+    st.pt[i]-=dt;
+    if(st.pt[i]>0)continue;
+    if(st.atp<=0){st.pt[i]=0.2;continue;}
+    const cy=TOP+slotH*(i+0.5);
+    let moved=0;
+    for(const cg of part.cargo){
+      const dirc=sl.o*cg.d; // +1 moves outside->inside
+      if(cg.m==='water'){st.V=Math.max(0.2,st.V+dirc*0.04);moved++;continue;}
+      let best=null,bd=1e9;
+      for(const p of st.P){
+        if(p.m!==cg.m)continue;
+        const onSrc=dirc>0?p.x<MEM:p.x>MEM;if(!onSrc)continue;
+        const d=Math.hypot(p.x-MEM,p.y-cy);
+        const lim=cg.m==='water'?170:95;
+        if(d<lim&&d<bd){bd=d;best=p;}
+      }
+      if(best){
+        const r=MOL[best.m].r;
+        best.x=MEM+dirc*(r+5);best.y=clamp(cy+gauss(R)*slotH*0.2,TOP+r,BOT-r);
+        best.a=dirc>0?gauss(R)*0.5:Math.PI+gauss(R)*0.5;
+        moved++;
+      }
+    }
+    if(moved){st.atp--;st.atpUsed++;st.pt[i]=part.cargo[0].m==='water'?1.0:0.45;st.flash[i]=0.35;}
+    else st.pt[i]=0.1;
+  }
+  // water bookkeeping: keep the number of water dots inside matched to the cell volume
+  if(L.water){
+    const target=Math.round(st.V*st.W0);
+    let inW=[],outW=[];
+    for(const p of st.P)if(p.m==='water'){(p.x>MEM?inW:outW).push(p);}
+    let n=0;
+    while(inW.length<target&&outW.length&&n++<3){const p=outW.splice(Math.floor(R()*outW.length),1)[0];p.x=MEM+8+R()*14;p.y=TOP+6+R()*(BOT-TOP-12);p.a=gauss(R)*0.6;inW.push(p);}
+    n=0;
+    while(inW.length>target&&n++<3){const p=inW.splice(Math.floor(R()*inW.length),1)[0];p.x=MEM-8-R()*14;p.y=TOP+6+R()*(BOT-TOP-12);p.a=Math.PI+gauss(R)*0.6;outW.push(p);}
+    // dynamic equilibrium: water molecules swap sides all the time
+    if(inW.length&&outW.length&&R()<9*dt){
+      const a=inW[Math.floor(R()*inW.length)],b=outW[Math.floor(R()*outW.length)];
+      const ya=a.y;a.x=MEM-6-R()*18;a.y=b.y;a.a=Math.PI+gauss(R)*0.5;b.x=MEM+6+R()*18;b.y=ya;b.a=gauss(R)*0.5;
+    }
+  }
+  // end conditions
+  const hasWater=!!L.water;
+  if(hasWater){
+    const c2=counts(st);
+    if(!L.wall&&c2.vol>=1.45){st.burst='lysis';st.over=true;}
+    else if(c2.vol<=0.6){st.burst=L.wall?'plasmolysis':'shrivel';st.over=true;}
+  }
+  if(!st.over){
+    const ev=evaluate(st);
+    if(L.early!==false&&ev.allGE&&ev.ok){st.okFor+=dt;if(st.okFor>=0.9)st.over=true;}else st.okFor=0;
+    if(st.t>=L.time)st.over=true;
+  }
+}
+
+
+function idleStep(st,dt){
+  const R=st.R;
+  for(const p of st.P){
+    const r=MOL[p.m].r;
+    p.a+=gauss(R)*0.09;
+    let nx=p.x+Math.cos(p.a)*p.sp*dt*0.55,ny=p.y+Math.sin(p.a)*p.sp*dt*0.55;
+    if(nx<10+r){nx=2*(10+r)-nx;p.a=Math.PI-p.a;}
+    if(nx>W-10-r){nx=2*(W-10-r)-nx;p.a=Math.PI-p.a;}
+    if(ny<TOP-6+r){ny=2*(TOP-6+r)-ny;p.a=-p.a;}
+    if(ny>BOT+6-r){ny=2*(BOT+6-r)-ny;p.a=-p.a;}
+    if((p.x-MEM)*(nx-MEM)<0||Math.abs(nx-MEM)<r+1){nx=p.x;ny=p.y;p.a=Math.PI-p.a;}
+    p.x=nx;p.y=ny;
+  }
+}
+
+function evalGoal(g,c){
+  if(g.t==='vol')return {ok:c.vol>=g.lo&&c.vol<=g.hi,val:c.vol};
+  const side=g.t.startsWith('in')?c.in:c.out;
+  const v=side[g.m]||0;
+  const ge=g.t.endsWith('_ge');
+  return {ok:ge?v>=g.n:v<=g.n,val:v};
+}
+function evaluate(st){
+  const c=counts(st);
+  const goals=st.level.goals.map(g=>Object.assign({g},evalGoal(g,c)));
+  const ok=goals.every(x=>x.ok)&&!st.burst;
+  const allGE=st.level.goals.every(g=>g.t.endsWith('_ge'));
+  return {c,goals,ok,allGE};
+}
+function placedCount(setup){
+  let n=0;for(const s of setup.slots)if(s)n++;
+  for(const k in (setup.tools||{}))n+=setup.tools[k];
+  return n;
+}
+function result(st,setup){
+  const ev=evaluate(st);
+  const L=st.level;
+  const win=ev.ok;
+  let stars=0;
+  if(win){stars=1;if(placedCount(setup)<=L.par)stars=2;
+    if(st.atpUsed<=(L.atpPar||0)&&placedCount(setup)<=L.par)stars=3;}
+  // keep stars independent of the parts rule: 3rd star = low ATP only
+  if(win){stars=1;if(placedCount(setup)<=L.par)stars++;if(st.atpUsed<=(L.atpPar||0))stars++;}
+  return {win,stars,ev,burst:st.burst,atpUsed:st.atpUsed,parts:placedCount(setup)};
+}
+function run(level,setup,seed){
+  const st=create(level,setup,seed);
+  let n=0;while(!st.over&&n<60*60){step(st,1/60);n++;}
+  return {st,res:result(st,setup)};
+}
+
+/* plain-language reason for a failed run */
+function explain(st,setup){
+  const L=st.level,ev=evaluate(st),msgs=[];
+  if(st.burst==='lysis')return 'The cell swelled until it burst. Water flows by osmosis toward the side with more dissolved solute, so the cell was hypotonic to its surroundings.';
+  if(st.burst==='shrivel')return 'The cell shriveled. Water left by osmosis because the outside had more dissolved solute (hypertonic to the cell).';
+  if(st.burst==='plasmolysis')return 'The plant cell lost so much water that it pulled away from its wall (wilting).';
+  const slots=setup.slots.filter(Boolean).map(s=>({id:s.id,d:PARTS[s.id],o:s.o}));
+  for(const x of ev.goals){
+    if(x.ok)continue;const g=x.g;
+    if(g.t==='vol'){
+      if(x.val>g.hi)msgs.push('Too much water moved into the cell. Water follows the solute: more dissolved stuff inside than outside pulls water in.');
+      else msgs.push('The cell lost water. Water follows the solute: more dissolved stuff outside than inside pulls water out.');
+      continue;
+    }
+    const m=g.m,nm=MOL[m].name,cap=nm[0].toUpperCase()+nm.slice(1);
+    const wantIn=g.t.startsWith('in')?g.t.endsWith('_ge'):g.t.endsWith('_le'); // net direction wanted
+    if(g.t.endsWith('_le')&&!g.t.startsWith('x')){
+      // a "keep out/keep low" goal failed: something let it through
+      const leaker=slots.find(s=>partMols(s.id).includes(m));
+      if(leaker)msgs.push(cap+' got through because of your '+leaker.d.label.toLowerCase()+'. Not every molecule should get a door.');
+      else msgs.push(cap+' kept leaking across the membrane. Think about which direction it moves on its own and what could push it back.');
+      continue;
+    }
+    const mine=slots.filter(s=>partMols(s.id).includes(m));
+    if(MOL[m].big&&!mine.length){
+      msgs.push(cap+' is '+MOL[m].why+'. No membrane protein can carry it, so it has to be broken down first.');
+    }else if(!mine.length){
+      const others=slots.filter(s=>s.d.type!=='tool');
+      msgs.push(cap+' is '+MOL[m].why+', so it can\u2019t slip through the lipid bilayer by itself. It needs a helper protein'+(others.length?' that fits it (each protein only fits its own molecule).':'.'));
+    }else{
+      const pumps=mine.filter(s=>s.d.type==='pump'),pass=mine.filter(s=>s.d.type!=='pump');
+      if(pumps.length){
+        const wrong=pumps.every(s=>{const cg=s.d.cargo.find(q=>q.m===m);const dirc=s.o*cg.d;return (dirc>0)!==wantIn;});
+        if(wrong)msgs.push('Your pump is pushing '+nm+' the wrong way. Click the pump and flip it.');
+        else if(st.atp<=0)msgs.push('The pump ran out of ATP before the job was done. Use passive parts for the easy part and save ATP for the uphill part.');
+        else msgs.push('Not enough '+nm+' was moved in time. More pumps (or the right helpers) would speed it up.');
+      }else if(pass.length){
+        let tot=0;for(const s of L.mols)if(s.m===m)tot+=(s.in||0)+(s.out||0);
+        if(g.n>tot*0.55)msgs.push('Channels and carriers only move things down their gradient, so they stop when both sides are equal. To push '+nm+' past equal you need a pump (active transport, uses ATP).');
+        else msgs.push('You have the right kind of helper, but '+nm+' didn\u2019t get across fast enough. Each carrier handles one molecule at a time, so add another one of the same kind.');
+      }
+    }
+  }
+  return msgs.length?msgs.join(' '):'Not quite. Try changing the parts and run it again.';
+}
+
+function goalText(g){
+  if(g.t==='vol')return 'Keep the cell\u2019s size between '+Math.round(g.lo*100)+'% and '+Math.round(g.hi*100)+'%';
+  const nm=MOL[g.m].sym||MOL[g.m].name;
+  const side=g.t.startsWith('in')?'inside':'outside';
+  return (g.t.endsWith('_ge')?'At least ':'At most ')+g.n+' '+nm+' '+side;
+}
+
+return {W,H,MEM,TOP,BOT,MOL,PARTS,GAS,partMols,rng,create,step,idleStep,evaluate,counts,result,run,explain,goalText,placedCount,osmActive};
+})();
+
+/* ===== Membrane Match: level data ===== */
+const WORLDS=[
+ {n:1,name:'Simple Diffusion',tag:'No help needed'},
+ {n:2,name:'Helper Proteins',tag:'Channels and carriers'},
+ {n:3,name:'Pump It Up',tag:'Active transport'},
+ {n:4,name:'Water Works',tag:'Osmosis and tonicity'},
+ {n:5,name:'Real Life Challenges',tag:'Animals, plants and organs'},
+ {n:6,name:'Boss Cells',tag:'Everything at once'}
+];
+const WATER_STD={water:[60,60],kw:0.1,time:16,bath:true};
+function lv(o){return Object.assign({par:99,atp:0,atpPar:0,slots:4,tray:{},time:14,goals:[]},o);}
+const LEVELS=[
+/* ---------- World 1 ---------- */
+lv({w:1,name:'First Breath',sub:'Oxygen is crowded outside and scarce inside.',
+ mols:[{m:'o2',out:18}],slots:3,par:0,time:14,
+ goals:[{t:'in_ge',m:'o2',n:6}],
+ hint:'Nothing to build yet. Press Play and watch which way the O\u2082 goes.',
+ concept:{q:'How did the oxygen cross the membrane?',a:'sd',why:'Oxygen is small and nonpolar, so it slips through the lipid bilayer on its own, moving from high to low concentration. No protein and no energy needed.'},
+ fact:{t:'Why it stops at equal',x:'Diffusion has no goal. Molecules just wander randomly, so the net movement stops when both sides are about equal. They keep moving, though!'}}),
+lv({w:1,name:'Exhale',sub:'Now carbon dioxide has built up inside the cell.',
+ mols:[{m:'co2',in:18}],slots:3,par:0,
+ goals:[{t:'out_ge',m:'co2',n:6}],
+ hint:'Same idea, other direction. High to low, always.',
+ concept:{q:'How did the carbon dioxide leave?',a:'sd',why:'CO\u2082 is a small nonpolar gas. It diffuses straight through the lipid bilayer, down its concentration gradient.'}}),
+lv({w:1,name:'Lung Day',sub:'Real life: gas swap between an air sac and the blood.',
+ mols:[{m:'o2',out:18,in:2},{m:'co2',in:18,out:2}],slots:3,par:0,
+ inL:'Blood',outL:'Air sac',
+ goals:[{t:'in_ge',m:'o2',n:7},{t:'out_ge',m:'co2',n:7}],
+ hint:'Two gases, two directions, zero energy.',
+ concept:{q:'How do O\u2082 and CO\u2082 cross in the lungs?',a:'sd',why:'Both are small nonpolar gases, so they diffuse through the bilayer, each one down its own gradient.'},
+ fact:{t:'Lungs are mostly surface area',x:'Your lungs have about 300 million tiny air sacs. Spread flat, that is roughly the area of a tennis court, which makes diffusion fast enough to keep up.'}}),
+lv({w:1,name:'Keep Out',sub:'Not everything should get in. Think before you build.',
+ mols:[{m:'o2',out:18},{m:'glucose',out:10},{m:'na',out:10}],slots:4,
+ tray:{'ch:na':1,'cr:glucose':1},par:0,
+ goals:[{t:'in_ge',m:'o2',n:6},{t:'in_le',m:'glucose',n:1},{t:'in_le',m:'na',n:1}],
+ hint:'Polar and charged molecules bounce off a plain lipid bilayer. Only add parts if you need to.',
+ concept:{q:'Which molecule crossed, and how?',a:'sd',why:'Only the small nonpolar oxygen crossed, by simple diffusion. Glucose (polar) and sodium (charged) can\u2019t pass the fatty middle of the bilayer without a protein.'}}),
+/* ---------- World 2 ---------- */
+lv({w:2,name:'Sweet Delivery',sub:'Glucose is polar, so the bilayer blocks it.',
+ mols:[{m:'glucose',out:20}],slots:4,tray:{'cr:glucose':3,'ch:na':1},par:2,
+ goals:[{t:'in_ge',m:'glucose',n:6}],
+ hint:'Carriers fit one shape, like a lock and key. Pick the one that fits glucose.',
+ concept:{q:'How did glucose get in?',a:'fd',why:'A carrier protein helped it cross, but it still moved from high to low concentration with no energy. That is facilitated diffusion.'}}),
+lv({w:2,name:'Charged Up',sub:'Sodium ions are charged, so they need a tunnel.',
+ mols:[{m:'na',out:16,in:2}],slots:4,tray:{'ch:na':2,'ch:k':1,'cr:glucose':1},par:2,
+ goals:[{t:'in_ge',m:'na',n:7}],
+ hint:'Each channel only fits its own ion.',
+ concept:{q:'How did the sodium ions cross?',a:'fd',why:'Through a channel protein. Ions flow down their gradient through the tunnel with no energy, which is facilitated diffusion.'}}),
+lv({w:2,name:'Two Doors',sub:'Two different molecules need two different helpers.',
+ mols:[{m:'glucose',out:20},{m:'k',out:20}],slots:4,
+ tray:{'cr:glucose':2,'ch:k':2,'ch:na':1,'cr:amino':1},par:3,time:16,
+ goals:[{t:'in_ge',m:'glucose',n:6},{t:'in_ge',m:'k',n:5}],
+ hint:'One protein per molecule shape.',
+ concept:{q:'Did either molecule need energy?',a:'fd',why:'No. Both moved down their gradients with help from proteins. Helped but passive is facilitated diffusion.'}}),
+lv({w:2,name:'Carrier Traffic',sub:'A carrier handles one molecule at a time. More doors, faster flow.',
+ mols:[{m:'glucose',out:24}],slots:5,tray:{'cr:glucose':4,'ch:na':1},par:3,time:14,
+ goals:[{t:'in_ge',m:'glucose',n:9}],
+ hint:'Carriers change shape for each molecule, so each one gets busy. Use several.',
+ concept:{q:'Is this active or passive?',a:'fd',why:'Passive. Carriers only speed up movement down the gradient. They don\u2019t spend ATP.'}}),
+lv({w:2,name:'Red Blood Cell Pickup',sub:'Real life: a red blood cell grabs sugar and drops off CO\u2082.',
+ mols:[{m:'glucose',out:20},{m:'co2',in:16}],slots:4,inL:'Red blood cell',outL:'Blood plasma',
+ tray:{'cr:glucose':3,'ch:na':1},par:2,
+ goals:[{t:'in_ge',m:'glucose',n:6},{t:'out_ge',m:'co2',n:6}],
+ hint:'One gas needs nothing. One sugar needs a carrier.',
+ concept:{q:'How does glucose enter a red blood cell?',a:'fd',why:'Through a glucose carrier (called GLUT) by facilitated diffusion. No ATP is used.'},
+ fact:{t:'Red blood cells run on sugar',x:'Mature red blood cells have no mitochondria, so they live entirely on glucose from the blood. Their glucose carriers are some of the busiest proteins in your body.'}}),
+lv({w:2,name:'Small Intestine Lunch',sub:'Real life: starch and protein are too big to cross. Digest them first!',
+ mols:[{m:'starch',out:6},{m:'protein',out:5}],slots:5,inL:'Intestine cell',outL:'Inside the gut',
+ tray:{'tl:amylase':1,'tl:protease':1,'cr:glucose':3,'cr:amino':2},par:6,time:22,
+ goals:[{t:'in_ge',m:'glucose',n:6},{t:'in_ge',m:'amino',n:5}],
+ hint:'Enzymes chop big molecules into small ones. Then carriers can take over.',
+ concept:{q:'How do the small digested molecules cross?',a:'fd',why:'With carrier proteins, down their gradient. (Later you\u2019ll see the gut also uses pumps when sugar runs low.)'},
+ fact:{t:'Absorption happens in the small intestine',x:'Your stomach mostly mixes and breaks down food. The small intestine absorbs the nutrients. Its inner wall is folded into millions of tiny fingers called villi to add surface area.'}}),
+/* ---------- World 3 ---------- */
+lv({w:3,name:'Uphill',sub:'Channels can only reach equal. Can you beat equal?',
+ mols:[{m:'na',out:14}],slots:4,tray:{'ch:na':2,'pm:na':3},atp:24,atpPar:14,par:2,time:16,
+ goals:[{t:'in_ge',m:'na',n:11}],
+ hint:'Beating equal means moving against the gradient. That takes a pump and ATP.',
+ concept:{q:'How did the extra sodium get in?',a:'at',why:'A pump spent ATP to push Na\u207A against its gradient (low to high). That is active transport.'}}),
+lv({w:3,name:'Waste Not',sub:'ATP is limited. Let diffusion do the easy part.',
+ mols:[{m:'glucose',out:16}],slots:4,tray:{'cr:glucose':3,'pm:glucose':2},atp:22,atpPar:14,par:2,time:16,
+ goals:[{t:'in_ge',m:'glucose',n:11}],
+ hint:'Carriers are free. Pumps cost ATP. Use each where it makes sense.',
+ concept:{q:'Which part of the job used ATP?',a:'at',why:'Only the pump, which pushed glucose past equal. The carriers moved glucose downhill for free.'}}),
+lv({w:3,name:'Which Door?',sub:'Three molecules. Sort out which ones need energy.',
+ mols:[{m:'o2',out:12},{m:'glucose',out:18},{m:'k',out:14}],slots:5,
+ tray:{'cr:glucose':2,'ch:k':2,'pm:k':2,'pm:glucose':1,'ch:na':1},atp:22,atpPar:14,par:3,time:16,
+ goals:[{t:'in_ge',m:'o2',n:5},{t:'in_ge',m:'glucose',n:5},{t:'in_ge',m:'k',n:10}],
+ hint:'Which goals stop at equal? Which ones need more than equal?',
+ concept:{q:'Which molecule needed active transport?',a:'at',why:'Potassium. Getting 10 of 14 inside is past equal, so a pump had to push it uphill. O\u2082 diffused and glucose rode a carrier.'}}),
+lv({w:3,name:'Nerve Cell',sub:'Real life: the sodium\u2013potassium pump resets a nerve after it fires.',
+ mols:[{m:'na',in:10,out:4},{m:'k',out:12,in:2}],slots:4,
+ tray:{'pm:nak':2,'ch:na':1,'ch:k':1},atp:30,atpPar:22,par:1,time:16,
+ goals:[{t:'in_le',m:'na',n:3},{t:'in_ge',m:'k',n:11}],
+ hint:'One pump moves Na\u207A out and K\u207A in at the same time.',
+ concept:{q:'Why can\u2019t channels fix this?',a:'at',why:'Channels only let ions flow downhill until both sides are equal. A nerve needs Na\u207A low inside and K\u207A high inside, so a pump has to push both uphill.'},
+ fact:{t:'A big chunk of your energy budget',x:'The sodium\u2013potassium pump is thought to use a large share of the ATP your nerve cells make, because the gradients leak back all the time.'}}),
+lv({w:3,name:'Muscle: Contract',sub:'Real life: calcium floods out of storage and tells muscle to squeeze.',
+ mols:[{m:'ca',out:14,in:1}],slots:4,inL:'Muscle cell',outL:'Calcium store',
+ tray:{'ch:ca':2,'pm:ca':2,'ch:na':1},atp:10,atpPar:0,par:1,
+ goals:[{t:'in_ge',m:'ca',n:6}],
+ hint:'Calcium is flowing downhill here. Do you need energy?',
+ concept:{q:'How does calcium rush out to start a contraction?',a:'fd',why:'Through open calcium channels, down its gradient. Contraction starts fast and free. Relaxing is the part that costs ATP.'}}),
+lv({w:3,name:'Muscle: Relax',sub:'Now the calcium has to go back into storage. Uphill this time.',
+ mols:[{m:'ca',in:12,out:12}],slots:4,inL:'Muscle cell',outL:'Calcium store',
+ tray:{'pm:ca':2,'ch:ca':1},atp:20,atpPar:14,par:1,time:16,
+ goals:[{t:'in_le',m:'ca',n:3}],
+ hint:'The store is just as crowded as the cell. Which way does the pump need to point? Click a placed part to flip it.',
+ concept:{q:'Why does relaxing need ATP?',a:'at',why:'Calcium has to be pumped back into the store against its gradient. Pumps use ATP, so a muscle that is working hard needs lots of it.'},
+ fact:{t:'Why muscles need ATP to let go',x:'Muscle stays stiff when ATP runs out because the calcium pumps and the proteins that release the fibers both need it. That is the cause of rigor mortis.'}}),
+lv({w:3,name:'Last Drop of Sugar',sub:'Real life: the gut cell vacuums up the final bits of glucose.',
+ mols:[{m:'glucose',out:4,in:12}],slots:4,inL:'Gut cell',outL:'Inside the gut',
+ tray:{'cr:glucose':2,'pm:glucose':3},atp:20,atpPar:10,par:2,time:16,
+ goals:[{t:'in_ge',m:'glucose',n:14}],
+ hint:'The cell already has more sugar than the gut. Downhill won\u2019t cut it.',
+ concept:{q:'Why does the gut cell need a pump here?',a:'at',why:'There\u2019s already more glucose inside than outside, so absorbing it means moving uphill. Pumps do that with ATP.'},
+ fact:{t:'Pumps help pumps',x:'The gut\u2019s glucose pump (SGLT) is powered indirectly: the sodium\u2013potassium pump builds a Na\u207A gradient, and glucose rides along as sodium flows in.'}}),
+lv({w:3,name:'Root Hair Miners',sub:'Real life: roots collect minerals from poor soil.',
+ mols:[{m:'k',out:4,in:10}],slots:4,inL:'Root hair cell',outL:'Soil water',
+ tray:{'pm:k':3,'ch:k':1},atp:22,atpPar:6,par:2,time:16,
+ goals:[{t:'in_ge',m:'k',n:13}],
+ hint:'Soil has less potassium than the root. Uphill again.',
+ concept:{q:'Why are root hair cells full of pumps?',a:'at',why:'Soil is often poorer in minerals than the cell, so roots must pump them in against the gradient using ATP.'},
+ fact:{t:'Roots burn energy',x:'Plant roots spend a lot of their energy on pumping minerals. That is why waterlogged soil, with no oxygen for making ATP, can kill plants.'}}),
+/* ---------- World 4 ---------- */
+lv(Object.assign({},WATER_STD,{w:4,name:'Water Follows Salt',sub:'Pure-ish water outside. Lots of solute inside.',
+ mols:[{m:'solute',in:20},{m:'salt',out:4}],slots:3,tray:{'tl:salt':3,'tl:dilute':2},par:2,tonic:true,
+ goals:[{t:'vol',lo:0.9,hi:1.12}],
+ hint:'Osmosis: water moves toward the side with MORE dissolved solute. Match the outside to the inside.',
+ concept:{q:'What moved across the membrane?',a:'os',why:'Water, by osmosis. Water moved toward the side with more dissolved solute. The solutes themselves couldn\u2019t cross.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Too Salty',sub:'Now the outside is the crowded one.',
+ mols:[{m:'solute',in:20},{m:'salt',out:36}],slots:3,tray:{'tl:dilute':3,'tl:salt':1},par:2,tonic:true,
+ goals:[{t:'vol',lo:0.88,hi:1.12}],
+ hint:'If the outside is hypertonic, which way does water go? Dilute it.',
+ concept:{q:'Why did the cell start to shrink?',a:'os',why:'The outside had more solute (hypertonic), so water left the cell by osmosis.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Saline Drip',sub:'Real life: a red blood cell dropped into pure water.',
+ mols:[{m:'solute',in:24},{m:'salt',out:0}],slots:3,tray:{'tl:salt':4,'tl:dilute':1},par:3,tonic:true,
+ inL:'Red blood cell',outL:'Pure water',
+ goals:[{t:'vol',lo:0.88,hi:1.12}],
+ concept:{q:'What would happen with no help?',a:'os',why:'Water would rush in by osmosis (hypotonic outside) and the cell would burst. Hospitals use salt solutions (isotonic) for exactly this reason.'},
+ fact:{t:'Why IV bags are salty',x:'IV fluids contain about 0.9% salt so they are isotonic to your blood cells. Plain water through a vein would make red blood cells swell and burst.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Leaky Cell',sub:'Real life: sodium keeps leaking in, and water follows it.',
+ mols:[{m:'solute',in:14},{m:'na',out:14,in:2}],bil:{na:0.25},slots:4,
+ tray:{'pm:na':3,'ch:na':1,'tl:dilute':1},atp:26,atpPar:13,par:2,tonic:false,time:18,
+ goals:[{t:'vol',lo:0.85,hi:1.15}],
+ inL:'Red blood cell',outL:'Blood plasma',
+ concept:{q:'How does the pump protect the cell\u2019s volume?',a:'at',why:'It pushes leaked sodium back out against its gradient, which keeps the inside from becoming too salty and pulling in water.'},
+ fact:{t:'Pumps keep cells the right size',x:'If the sodium pump stopped, sodium would build up inside, water would follow, and the cell would swell. Controlling solutes is how cells control their volume.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Crisp Lettuce',sub:'Real life: a wilted lettuce cell. It has a cell wall, so it can\u2019t burst.',
+ mols:[{m:'solute',in:24},{m:'salt',out:34}],slots:3,tray:{'tl:dilute':4,'tl:salt':1},par:2,wall:true,tonic:true,
+ inL:'Lettuce cell',outL:'Salty water',
+ goals:[{t:'vol',lo:1.04,hi:1.25}],
+ concept:{q:'Why does crisp lettuce stay firm?',a:'os',why:'Water flows in by osmosis (hypotonic outside) until the cell pushes back on its wall. This pressure, called turgor, is what holds a plant up.'},
+ fact:{t:'Turgor is plant muscle',x:'Plants without wood stand up because their cells are full of water, pressing against their walls. That is why they droop when they\u2019re thirsty.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Roadside Grass',sub:'Real life: road salt washes into the soil by the sidewalk.',
+ mols:[{m:'solute',in:22},{m:'salt',out:38}],slots:3,tray:{'tl:dilute':4,'tl:salt':1},par:2,wall:true,tonic:true,
+ inL:'Grass root cell',outL:'Soil water',
+ goals:[{t:'vol',lo:0.92,hi:1.25}],
+ concept:{q:'Why does grass die near salted roads?',a:'os',why:'Salty soil is hypertonic to the root cells, so water flows OUT of the roots by osmosis and the grass wilts and dies.'},
+ fact:{t:'Spring grass problem',x:'Grass right along salted roads often turns brown in spring. The roots can\u2019t pull water out of soil that is saltier than they are. Rain and snowmelt slowly flush the salt away.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Murphy\u2019s Paws',sub:'Real life: a salty winter sidewalk meets a paw pad.',
+ mols:[{m:'solute',in:24},{m:'salt',out:40}],slots:3,tray:{'tl:dilute':4,'tl:salt':1},par:3,tonic:true,
+ inL:'Paw pad cell',outL:'Salty slush',murphy:'snow',
+ goals:[{t:'vol',lo:0.88,hi:1.15}],
+ concept:{q:'Why can road salt hurt paws?',a:'os',why:'Slush with lots of salt is hypertonic to paw cells, so water leaves the cells by osmosis. That dries and irritates the skin. Rinsing with fresh water helps.'},
+ fact:{t:'Rinse those paws',x:'Salt on winter sidewalks can dry and irritate paw pads. Wiping or rinsing paws with plain water after a walk removes the salt, and that is real osmosis protection.'}})),
+lv(Object.assign({},WATER_STD,{w:4,name:'Pond Life',sub:'Real life: a single-celled Paramecium lives in fresh water.',
+ mols:[{m:'solute',in:18},{m:'salt',out:2}],slots:3,tray:{'pm:water':3,'ch:na':1},atp:44,atpPar:34,par:2,time:16,
+ inL:'Paramecium',outL:'Pond water',
+ goals:[{t:'vol',lo:0.85,hi:1.18}],
+ concept:{q:'How does a Paramecium avoid bursting?',a:'at',why:'Its contractile vacuole collects the water that osmosis keeps pushing in, then squeezes it out. Pumping water out against osmosis costs ATP.'},
+ fact:{t:'A tiny bailing bucket',x:'A Paramecium\u2019s contractile vacuole can expel a volume of water equal to the whole cell in just a few minutes.'}})),
+/* ---------- World 5 ---------- */
+lv(Object.assign({},WATER_STD,{w:5,name:'Freshwater Fish, Salty Sea',sub:'A river fish gets swept into the ocean.',
+ mols:[{m:'solute',in:18},{m:'salt',out:40}],slots:3,tray:{'tl:dilute':4,'tl:salt':1},par:3,tonic:true,
+ inL:'Gill cell',outL:'Seawater',
+ goals:[{t:'vol',lo:0.85,hi:1.12}],
+ concept:{q:'Why does a freshwater fish dehydrate in the sea?',a:'os',why:'Seawater is hypertonic to its cells, so water leaves the fish by osmosis. Fresh-water fish aren\u2019t built to pump out that much salt.'},
+ fact:{t:'Right fish, wrong water',x:'Freshwater fish are saltier than their water, so water flows in and they pee a lot. Put them in the ocean and the flow reverses, and their bodies dry out.'}})),
+lv(Object.assign({},WATER_STD,{w:5,name:'Saltwater Fish',sub:'A sea fish drinks seawater, so salt leaks into its gills. Pump it out.',
+ mols:[{m:'solute',in:20},{m:'na',out:20,in:3}],bil:{na:0.2},slots:4,
+ tray:{'pm:na':3,'ch:na':1,'tl:dilute':1},atp:26,atpPar:14,par:1,time:18,
+ inL:'Gill cell',outL:'Seawater',
+ goals:[{t:'in_le',m:'na',n:7},{t:'vol',lo:0.82,hi:1.2}],
+ concept:{q:'How do ocean fish get rid of extra salt?',a:'at',why:'Gill cells pump salt out against its gradient, which costs ATP. Sea fish also drink seawater, so they must excrete salt constantly.'},
+ fact:{t:'Drink up, pump out',x:'Sea fish lose water by osmosis, so they drink seawater and then use ATP-powered pumps in their gills to dump the salt.'}})),
+lv(Object.assign({},WATER_STD,{w:5,name:'Bull Shark in the River',sub:'Real life: a shark swims up a river. Its blood is full of urea.',
+ mols:[{m:'solute',in:6},{m:'urea',in:10},{m:'salt',out:8}],kw:0.04,time:18,slots:5,
+ tray:{'ch:urea':3,'pm:na':1,'ch:na':1},par:2,
+ inL:'Shark cell',outL:'River water',
+ goals:[{t:'vol',lo:0.85,hi:1.18}],
+ concept:{q:'How does urea leaving help the shark?',a:'fd',why:'Urea slips out through channels, down its gradient, so there is less solute inside to pull water in by osmosis. It is passive, with no ATP needed.'},
+ fact:{t:'The shark that swims upriver',x:'Bull sharks have been found in rivers far from the sea. They cut back on urea and release dilute urine so they don\u2019t swell up in water with almost no salt.'}})),
+lv(Object.assign({},WATER_STD,{w:5,name:'Mangrove Roots',sub:'Real life: a tree standing in salt water.',
+ mols:[{m:'solute',in:24},{m:'na',out:20,in:2}],bil:{na:0.25},slots:4,wall:true,
+ tray:{'pm:na':3,'ch:na':1,'tl:dilute':1},atp:26,atpPar:19,par:1,time:18,
+ inL:'Root cell',outL:'Seawater',
+ goals:[{t:'in_le',m:'na',n:6},{t:'vol',lo:0.85,hi:1.25}],
+ concept:{q:'How do mangroves keep salt out?',a:'at',why:'Root cells pump sodium back out, using ATP. Mangroves also store extra salt in old leaves and then drop them.'},
+ fact:{t:'Trees that drink the ocean',x:'Some mangroves filter out most of the salt at their roots, and others excrete it through special glands on their leaves, so you can sometimes taste salt on the leaves.'}})),
+lv({w:5,name:'Kidney Tubule',sub:'Real life: the kidney reclaims glucose and amino acids from filtered blood.',
+ mols:[{m:'glucose',out:14,in:3},{m:'amino',out:12,in:3}],slots:5,inL:'Tubule cell',outL:'Filtrate',
+ tray:{'pm:glucose':2,'pm:amino':2,'cr:glucose':2,'cr:amino':1,'ch:na':1},atp:30,atpPar:24,par:3,time:16,
+ goals:[{t:'in_ge',m:'glucose',n:12},{t:'in_ge',m:'amino',n:10}],
+ concept:{q:'Why does the kidney use pumps for sugar and amino acids?',a:'at',why:'The goal is to get almost all of it back, which means moving it past equal. That takes active transport.'},
+ fact:{t:'Pumps can get overwhelmed',x:'Each pump can only move so much. When blood sugar is extremely high, the kidney\u2019s glucose pumps hit their limit and some sugar spills into urine.'}}),
+lv({w:5,name:'Marine Iguana Sneeze',sub:'Real life: an iguana that eats salty seaweed.',
+ mols:[{m:'na',in:9,out:5}],slots:4,inL:'Salt gland cell',outL:'Gland duct',
+ tray:{'pm:na':3,'ch:na':1},atp:22,atpPar:9,par:1,time:16,
+ goals:[{t:'out_ge',m:'na',n:11}],
+ concept:{q:'How do the gland cells squeeze out salt?',a:'at',why:'They pump Na\u207A out against its gradient using ATP, then the iguana sneezes the salty fluid away.'},
+ fact:{t:'The sneezing lizard',x:'Marine iguanas of the Gal\u00E1pagos snort salty spray out of their noses. Their salt glands pump out the extra salt they swallow while feeding underwater. Seabirds and sea turtles do something similar.'}}),
+lv({w:5,name:'Salmon Upriver',sub:'Real life: in fresh water, salmon lose ions to the water around them.',
+ mols:[{m:'na',in:8,out:8}],bil:{na:0.1},slots:4,inL:'Gill cell',outL:'River water',
+ tray:{'pm:na':3,'ch:na':1},atp:24,atpPar:14,par:1,time:16,
+ goals:[{t:'in_ge',m:'na',n:12}],
+ concept:{q:'Which way do salmon gills pump in fresh water?',a:'at',why:'Inward, against the gradient. Gills pull salts out of the dilute river water to replace what leaks away.'},
+ fact:{t:'Fish that flip their pumps',x:'Salmon switch between fresh and salt water. In rivers their gills take salt in, and at sea they pump it out. They actually change how their gill cells work as they migrate.'}}),
+lv(Object.assign({},WATER_STD,{w:5,name:'Hagfish Calm',sub:'Real life: hagfish body fluids match seawater. Careful, don\u2019t touch anything!',
+ mols:[{m:'solute',in:20},{m:'salt',out:20}],slots:3,tray:{'tl:salt':2,'tl:dilute':2},par:0,tonic:true,
+ inL:'Hagfish cell',outL:'Seawater',
+ goals:[{t:'vol',lo:0.92,hi:1.08}],
+ concept:{q:'Why is this cell stable in seawater?',a:'os',why:'The fluid inside and outside has the same amount of solute (isotonic). Water moves both ways equally, so there is no net change.'},
+ fact:{t:'The odd one out',x:'Most fish have body fluids much less salty than seawater. Hagfish are an exception: theirs are about as salty as the ocean, so they don\u2019t lose water by osmosis.'}})),
+lv(Object.assign({},WATER_STD,{w:5,name:'Brine Pool',sub:'Real life: a fish strays into a deep-sea lake of super salty water.',
+ mols:[{m:'solute',in:18},{m:'salt',out:62}],slots:3,tray:{'tl:dilute':6,'tl:salt':1},par:5,tonic:true,time:18,
+ inL:'Fish cell',outL:'Brine pool',
+ goals:[{t:'vol',lo:0.82,hi:1.15}],
+ concept:{q:'Why do fish that stray into brine pools shrivel?',a:'os',why:'The brine is extremely hypertonic. Water leaves their cells by osmosis faster than they can cope.'},
+ fact:{t:'Lakes on the ocean floor',x:'At the bottom of the sea, very salty water can pool in dips. A sharp boundary called a halocline separates it from normal seawater, so the pool looks like an underwater lake with a shoreline.'}})),
+/* ---------- World 6 : bosses ---------- */
+lv({w:6,boss:1,name:'Boss: Triple Threat',sub:'Sugar in, sodium out, potassium in.',
+ mols:[{m:'glucose',out:16},{m:'na',in:10,out:4},{m:'k',out:12,in:2}],slots:5,
+ tray:{'cr:glucose':2,'pm:nak':2,'pm:na':1,'ch:k':1,'ch:na':1,'pm:glucose':2},atp:30,atpPar:23,par:3,time:18,
+ goals:[{t:'in_ge',m:'glucose',n:5},{t:'in_le',m:'na',n:3},{t:'in_ge',m:'k',n:11}],
+ concept:{q:'Which parts used ATP?',a:'at',why:'Only the Na\u207A/K\u207A pump. Glucose crossed by a carrier (facilitated diffusion) and cost nothing.'}}),
+lv({w:6,boss:1,name:'Boss: Gut Feeling',sub:'Digest it, then absorb every last bit.',
+ mols:[{m:'starch',out:5},{m:'protein',out:4},{m:'glucose',in:6}],slots:5,inL:'Gut cell',outL:'Inside the gut',
+ tray:{'tl:amylase':1,'tl:protease':1,'cr:glucose':2,'pm:glucose':2,'cr:amino':2,'ch:na':1},atp:28,atpPar:21,par:7,time:24,
+ goals:[{t:'in_ge',m:'glucose',n:14},{t:'in_ge',m:'amino',n:4}],
+ concept:{q:'Why was a pump needed for the sugar?',a:'at',why:'After digestion there was more glucose inside the cell than outside, so absorbing the rest meant moving uphill.'}}),
+lv(Object.assign({},WATER_STD,{w:6,boss:1,name:'Boss: Salty Swim',sub:'Sodium leaks in. Water follows. Keep both under control.',
+ mols:[{m:'solute',in:20},{m:'na',out:22,in:3}],bil:{na:0.14},slots:4,
+ tray:{'pm:na':3,'ch:na':1,'tl:dilute':1,'tl:salt':1},atp:28,atpPar:14,par:1,time:18,
+ goals:[{t:'in_le',m:'na',n:6},{t:'vol',lo:0.85,hi:1.2}],
+ concept:{q:'What kept the cell from swelling or shrinking?',a:'at',why:'The pumps kept sodium low inside, so there was less solute to pull water in. Cells control their volume by controlling solutes.'}})),
+lv({w:6,boss:1,name:'Boss: Nerve Meets Muscle',sub:'Reset the nerve and relax the muscle at once.',
+ mols:[{m:'na',in:10,out:4},{m:'k',out:12,in:2},{m:'ca',in:12,out:12}],slots:5,
+ tray:{'pm:nak':1,'pm:ca':1,'pm:k':1,'ch:k':1,'ch:na':1,'ch:ca':1},atp:40,atpPar:35,par:3,time:22,
+ goals:[{t:'in_le',m:'na',n:3},{t:'in_ge',m:'k',n:11},{t:'in_le',m:'ca',n:3}],
+ concept:{q:'Why did every goal need a pump?',a:'at',why:'Each one asked for something past equal, which means against the gradient. Only active transport can do that.'}}),
+lv({w:6,boss:1,name:'Final Boss: Mega Cell',sub:'Gas, sugar, starch, potassium and sodium. Use everything you know.',
+ mols:[{m:'o2',out:12},{m:'starch',out:5},{m:'k',out:12,in:2},{m:'na',in:10,out:4}],slots:6,
+ tray:{'tl:amylase':1,'cr:glucose':2,'pm:glucose':2,'pm:nak':2,'pm:k':1,'ch:k':1,'ch:na':1},atp:44,atpPar:41,par:7,time:24,
+ goals:[{t:'in_ge',m:'o2',n:5},{t:'in_ge',m:'glucose',n:11},{t:'in_ge',m:'k',n:11},{t:'in_le',m:'na',n:3}],
+ concept:{q:'Which transport types did you use?',a:'at',why:'All three: diffusion for oxygen, facilitated diffusion with carriers for glucose, and active transport (pumps) for the uphill jobs.'}})
+];
+LEVELS.forEach((l,i)=>{l.id=i+1;});
+
+/* ===== Membrane Match: Boss Rush generator (pure) ===== */
+const Boss=(()=>{
+const ION={na:{n:'Sodium',sym:'Na\u207A'},k:{n:'Potassium',sym:'K\u207A'},ca:{n:'Calcium',sym:'Ca\u00B2\u207A'}};
+const pick=(R,a)=>a[Math.floor(R()*a.length)];
+function shuffle(R,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const T={
+ gas(R){const m=pick(R,['o2','co2']);const inward=m==='o2';
+  return {id:'gas',name:'Gas Gremlin',taunt:'I\u2019m a tiny nonpolar gas. Try to stop me!',art:m,
+   mols:[inward?{m,out:18}:{m,in:18}],goals:[inward?{t:'in_ge',m,n:6}:{t:'out_ge',m,n:6}],
+   tray:{'cr:glucose':1,'ch:na':1,'pm:na':1},atp:0,sol:[],eff:[m],type:'Simple diffusion'};},
+ glu(R){return {id:'glu',name:'Grumpy Glucose',taunt:'Polar and proud. The bilayer will never let me in!',art:'glucose',
+   mols:[{m:'glucose',out:20}],goals:[{t:'in_ge',m:'glucose',n:6}],
+   tray:{'cr:glucose':2,'ch:k':1,'pm:glucose':1,'cr:amino':1},atp:0,sol:['cr:glucose','cr:glucose'],eff:['glucose'],type:'Facilitated diffusion'};},
+ iond(R){const m=pick(R,['na','k','ca']);const o=shuffle(R,Object.keys(ION).filter(x=>x!==m))[0];
+  return {id:'iond_'+m,name:ION[m].n+' Swarm',taunt:'We\u2019re charged! Only our own tunnel fits.',art:m,
+   mols:[{m,out:20}],goals:[{t:'in_ge',m,n:6}],
+   tray:{['ch:'+m]:2,['ch:'+o]:1,['pm:'+m]:1,'cr:glucose':1},atp:0,sol:['ch:'+m,'ch:'+m],eff:[m],type:'Facilitated diffusion'};},
+ ionu(R){const m=pick(R,['na','k','ca']);const o=shuffle(R,Object.keys(ION).filter(x=>x!==m))[0];
+  return {id:'ionu_'+m,name:'Stubborn '+ION[m].n,taunt:'There\u2019s already more of us inside. Good luck pushing uphill!',art:m,
+   mols:[{m,out:14}],goals:[{t:'in_ge',m,n:11}],
+   tray:{['pm:'+m]:2,['ch:'+m]:1,['ch:'+o]:1,'cr:glucose':1},atp:22,sol:['pm:'+m,'pm:'+m,'ch:'+m],eff:[m],type:'Active transport'};},
+ gluu(R){return {id:'gluu',name:'Sugar Hoarder',taunt:'I only go where the sugar is already thick!',art:'glucose',
+   mols:[{m:'glucose',out:4,in:12}],goals:[{t:'in_ge',m:'glucose',n:14}],
+   tray:{'cr:glucose':2,'pm:glucose':2,'ch:na':1},atp:22,sol:['pm:glucose','pm:glucose','cr:glucose'],eff:['glucose'],type:'Active transport'};},
+ starch(R){return {id:'starch',name:'Starch Tank',taunt:'Too big for any protein! Hah!',art:'starch',
+   mols:[{m:'starch',out:5}],goals:[{t:'in_ge',m:'glucose',n:6}],time:14,
+   tray:{'tl:amylase':1,'tl:protease':1,'cr:glucose':2,'ch:na':1},atp:0,sol:['tl:amylase','cr:glucose','cr:glucose'],eff:['glucose'],type:'Digestion + facilitated diffusion'};},
+ protein(R){return {id:'protein',name:'Protein Titan',taunt:'I am HUGE. Nothing can carry me!',art:'protein',
+   mols:[{m:'protein',out:5}],goals:[{t:'in_ge',m:'amino',n:5}],time:14,
+   tray:{'tl:protease':1,'tl:amylase':1,'cr:amino':2,'cr:glucose':1},atp:0,sol:['tl:protease','cr:amino','cr:amino'],eff:['amino'],type:'Digestion + facilitated diffusion'};},
+ hypo(R){return {id:'hypo',name:'Hypotonic Storm',taunt:'Pure water outside! Your cell will burst!',art:'water',water:true,
+   mols:[{m:'solute',in:20},{m:'salt',out:4}],goals:[{t:'vol',lo:0.9,hi:1.12}],
+   tray:{'tl:salt':3,'tl:dilute':2},atp:0,sol:['tl:salt','tl:salt'],eff:['water'],type:'Osmosis'};},
+ hyper(R){return {id:'hyper',name:'Hypertonic Storm',taunt:'Salty brine! Your cell will shrivel!',art:'salt',water:true,
+   mols:[{m:'solute',in:20},{m:'salt',out:36}],goals:[{t:'vol',lo:0.88,hi:1.12}],
+   tray:{'tl:dilute':3,'tl:salt':1},atp:0,sol:['tl:dilute','tl:dilute'],eff:['water'],type:'Osmosis'};}
+};
+const POOLS=[['gas','glu','iond'],['gas','glu','iond'],['gas','glu','iond','ionu','gluu'],['gas','glu','iond','ionu','gluu'],
+  ['glu','iond','ionu','gluu','starch','protein'],['glu','iond','ionu','gluu','starch','protein']];
+const ALL=['gas','glu','iond','ionu','gluu','starch','protein','hypo','hyper'];
+
+function make(wave,R){
+  const poolBase=wave<=POOLS.length?POOLS[wave-1]:ALL;
+  const comboChance=wave<5?0:wave<9?0.5:0.8;
+  let names;
+  const pool=poolBase.filter(x=>x!=='hypo'&&x!=='hyper');
+  const storm=poolBase.includes('hypo')&&R()<0.3;
+  if(storm){names=[pick(R,['hypo','hyper'])];}
+  else{
+    const k=R()<comboChance?(wave>=9&&R()<0.5?3:2):1;
+    names=shuffle(R,pool).slice(0,k);
+  }
+  const parts=[];const used=new Set();
+  const nt=a=>a.filter(s=>!s.startsWith('tl:')).length;
+  for(const n of names){
+    let b=T[n](R),tries=0;
+    while(b.eff.some(x=>used.has(x))&&tries++<6)b=T[n](R);
+    if(b.eff.some(x=>used.has(x)))continue;
+    const total=[].concat(...parts.map(p=>p.sol),b.sol);
+    if(nt(total)>6)continue;
+    b.eff.forEach(x=>used.add(x));
+    parts.push(b);
+  }
+  const lvl={id:'boss',boss:true,w:6,name:parts.map(p=>p.name).join(' + '),sub:parts.map(p=>p.taunt)[0],
+    mols:[],goals:[],tray:{},atp:0,slots:3+Math.min(2,parts.length-1)+(parts.length>2?0:0),par:99,atpPar:0,time:9};
+  const sol=[],types=[],arts=[];
+  for(const p of parts){
+    lvl.mols.push(...p.mols);lvl.goals.push(...p.goals);
+    for(const k in p.tray)lvl.tray[k]=Math.max(lvl.tray[k]||0,p.tray[k]);
+    lvl.atp=Math.max(lvl.atp,p.atp);if(p.time)lvl.time=Math.max(lvl.time,p.time);
+    sol.push(...p.sol);types.push(p.type);arts.push(p.art);
+  }
+  if(parts.length>1)lvl.atp=Math.max(lvl.atp,0)+(parts.filter(p=>p.atp).length>1?10:0);
+  if(parts[0].water){Object.assign(lvl,{water:[60,60],kw:0.1,bath:true,time:12});}
+  lvl.slots=Math.max(lvl.slots,Math.min(6,Math.max(3,sol.filter(s=>!s.startsWith('tl:')).length)));
+  if(lvl.slots<3)lvl.slots=3;
+  // combo trays: guarantee enough parts of each kind (already merged by max)
+  lvl.bossTime=Math.max(16,32-wave*1.5);
+  lvl.bossTypes=types;lvl.bossArt=arts[0];lvl.bossNames=parts.map(p=>p.name);lvl.bossTaunts=parts.map(p=>p.taunt);lvl.bossArts=arts;
+  lvl.wave=wave;
+  return {level:lvl,sol};
+}
+return {make,T,ALL};
+})();
+
+/* ===== Membrane Match: UI ===== */
+(()=>{
+'use strict';
+const {W,H,MEM,TOP,BOT,MOL,PARTS}=Eng;
+const $=id=>document.getElementById(id);
+const QS=new URLSearchParams(location.search);
+const UNLOCK_ALL=QS.has('unlock');
+const SAVE_KEY='membraneMatch.v1';
+let save={stars:{},bestWave:0,bossMsgs:0,check:{r:0,t:0}};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.stars)save=Object.assign(save,s);}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+const starsOf=id=>save.stars[id]||0;
+const unlocked=id=>UNLOCK_ALL||id===1||starsOf(id-1)>0;
+const bossUnlocked=()=>UNLOCK_ALL||starsOf(18)>0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Murphy photo bank (defensive: never block the game) ---------- */
+function normPhoto(p,cutout){
+  if(!p)return null;
+  if(typeof p==='string')return {src:p,caption:''};
+  const keys=cutout?['cutout','sticker','cutoutUrl','cutout_url','png','src','url','img','image']:['src','url','img','image','file','path','photo'];
+  let src=null;
+  for(const k of keys)if(typeof p[k]==='string'&&p[k]){src=p[k];break;}
+  if(!src)for(const k in p){const v=p[k];if(k!=='caption'&&typeof v==='string'&&(/\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(v)||/^data:image/.test(v))){src=v;break;}}
+  if(src&&!/^(https?:|data:|blob:|\/\/)/.test(src)){try{src=new URL(src,'https://murphy-photos.vercel.app/').href;}catch(e){}}
+  return {src,caption:typeof p.caption==='string'?p.caption:''};
+}
+async function getMurphy(kind,tag,cutout){
+  try{
+    const M=window.Murphy;if(!M)return null;
+    let p=kind==='right'?M.right():kind==='wrong'?M.wrong():M.random(tag);
+    if(p&&typeof p.then==='function')p=await p;
+    return normPhoto(p,cutout);
+  }catch(e){return null;}
+}
+async function fillMurphy(box,kind,tag,cutout){
+  box.innerHTML='';
+  const p=await getMurphy(kind,tag,cutout);
+  if(p&&p.src){
+    const im=new Image();im.alt='Murphy the dog';im.src=p.src;
+    box.appendChild(im);
+    if(p.caption){const c=document.createElement('div');c.className='cap';c.textContent=p.caption;box.appendChild(c);}
+  }else if(window.Murphy){
+    // fall back to the documented <img data-murphy> hook
+    const im=document.createElement('img');im.alt='Murphy the dog';im.setAttribute('data-murphy',tag||'happy');if(cutout)im.setAttribute('data-cutout','');
+    box.appendChild(im);
+    try{['refresh','scan','apply','init'].some(f=>typeof window.Murphy[f]==='function'&&(window.Murphy[f](),true));}catch(e){}
+  }
+}
+
+/* ---------- drawing ---------- */
+const TAU=Math.PI*2;
+function mix(hex,t){ // t>0 toward white, t<0 toward black
+  const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const k=t>0?255:0,a=Math.abs(t);
+  r=Math.round(r+(k-r)*a);g=Math.round(g+(k-g)*a);b=Math.round(b+(k-b)*a);
+  return 'rgb('+r+','+g+','+b+')';
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function labelText(ctx,t,x,y,size,col){
+  ctx.font='800 '+size+'px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=Math.max(2,size/4);ctx.strokeStyle='rgba(40,10,80,.75)';ctx.lineJoin='round';ctx.strokeText(t,x,y);
+  ctx.fillStyle=col||'#fff';ctx.fillText(t,x,y);
+}
+function paintMol(ctx,m,x,y,r,opts){
+  const d=MOL[m];opts=opts||{};
+  ctx.save();ctx.translate(x,y);
+  if(m==='water'){
+    const g=ctx.createRadialGradient(-r*.3,-r*.3,0,0,0,r*1.2);g.addColorStop(0,'#fff');g.addColorStop(.5,'#bfe9ff');g.addColorStop(1,'#6cc7f5');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+    ctx.strokeStyle='#4aa9de';ctx.lineWidth=Math.max(1,r*.18);ctx.stroke();ctx.restore();return;
+  }
+  const shape=(rad)=>{
+    if(m==='starch'){ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU+.3;const px=Math.cos(a)*rad*.62,py=Math.sin(a)*rad*.62;ctx.moveTo(px+rad*.5,py);ctx.arc(px,py,rad*.5,0,TAU);}ctx.moveTo(rad*.55,0);ctx.arc(0,0,rad*.55,0,TAU);}
+    else if(m==='protein'){ctx.beginPath();ctx.ellipse(0,0,rad,rad*.82,.4,0,TAU);}
+    else{ctx.beginPath();ctx.arc(0,0,rad,0,TAU);}
+  };
+  shape(r);
+  const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r*1.15);
+  g.addColorStop(0,mix(d.col,.65));g.addColorStop(.45,d.col);g.addColorStop(1,mix(d.col,-.35));
+  ctx.fillStyle=g;ctx.fill();ctx.lineWidth=Math.max(1.5,r*.12);ctx.strokeStyle=mix(d.col,-.5);ctx.stroke();
+  if(m==='protein'){ctx.strokeStyle='#ffffff99';ctx.lineWidth=r*.1;ctx.beginPath();ctx.moveTo(-r*.6,r*.1);ctx.bezierCurveTo(-r*.3,-r*.6,r*.2,r*.7,r*.6,-r*.1);ctx.stroke();}
+  // gloss
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(-r*.32,-r*.42,r*.34,r*.2,-.6,0,TAU);ctx.fill();
+  if(d.sym&&!opts.noText&&r>=6.5){const s=d.sym.length>3?r*.62:d.sym.length>2?r*.85:r*1.0;labelText(ctx,d.sym,0,r*.06,Math.round(s),'#fff');}
+  ctx.restore();
+}
+const spriteCache={};
+function sprite(m){
+  if(spriteCache[m])return spriteCache[m];
+  const r=MOL[m].r,s=Math.ceil(r*2.7+6),c=document.createElement('canvas');c.width=c.height=s*2;
+  const x=c.getContext('2d');x.scale(2,2);paintMol(x,m,s/2,s/2,r);
+  return spriteCache[m]={c,s};
+}
+function drawPart(ctx,id,cx,cy,w,h,o,flash,tm){
+  const d=PARTS[id];const x=cx-w/2,y=cy-h/2;
+  const sym=d.type==='tool'?'':(MOL[d.mol||d.cargo[0].m].sym||'');
+  ctx.save();
+  if(d.type==='channel'){
+    const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#14b3a2');g.addColorStop(.5,'#7ff3e0');g.addColorStop(1,'#0fa090');
+    rr(ctx,x,y,w,h,w*.28);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#0a6f64';ctx.stroke();
+    rr(ctx,cx-w*.12,y-3,w*.24,h+6,w*.12);ctx.fillStyle=flash>0?'#fff7b0':'#10264a';ctx.fill();
+    if(sym)labelText(ctx,d.mol==='water'?'H\u2082O':sym,x+w*.2,cy,Math.max(9,w*.26),'#fff');
+  }else if(d.type==='carrier'){
+    const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#7fc0ff');g.addColorStop(1,'#2f7fe6');
+    rr(ctx,x,y,w,h,w*.3);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#1c4fa3';ctx.stroke();
+    const side=flash>0?(Math.floor(tm*8)%2?1:-1):-1;
+    ctx.fillStyle='#10264a';ctx.beginPath();ctx.arc(cx+side*w*.5,cy,Math.min(h,w)*.36,0,TAU);ctx.fill();
+    if(sym)labelText(ctx,sym,cx-side*w*.1,cy,Math.max(9,w*.26),'#fff');
+  }else if(d.type==='pump'){
+    const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#ffc15a');g.addColorStop(1,'#ff5d2e');
+    if(flash>0){ctx.shadowColor='#fff27a';ctx.shadowBlur=18;}
+    rr(ctx,x,y,w,h,w*.3);ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2.5;ctx.strokeStyle='#a8331a';ctx.stroke();
+    // lightning
+    ctx.fillStyle=flash>0?'#fff27a':'#fff';ctx.strokeStyle='#a8331a';ctx.lineWidth=1.5;
+    const s=Math.min(w,h)*.3;ctx.beginPath();ctx.moveTo(cx+s*.2,cy-s*1.1);ctx.lineTo(cx-s*.6,cy+s*.1);ctx.lineTo(cx-s*.05,cy+s*.1);ctx.lineTo(cx-s*.3,cy+s*1.1);ctx.lineTo(cx+s*.6,cy-s*.2);ctx.lineTo(cx+s*.05,cy-s*.2);ctx.closePath();ctx.fill();ctx.stroke();
+    // direction arrow (right = into the cell)
+    const ax=cx+(o>0?1:-1)*w*.3,ay=cy+h*.27;
+    ctx.fillStyle='#fff';ctx.strokeStyle='#a8331a';ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.moveTo(ax+(o>0?9:-9),ay);ctx.lineTo(ax-(o>0?5:-5),ay-7);ctx.lineTo(ax-(o>0?5:-5),ay+7);ctx.closePath();ctx.fill();ctx.stroke();
+    if(sym)labelText(ctx,d.cargo.length>1?'Na/K':sym,cx,y+h*.14,Math.max(8,w*.22),'#fff');
+  }else{ // tools
+    if(id==='tl:salt'){rr(ctx,x+2,y+4,w-4,h-8,8);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#e0489a';ctx.stroke();
+      for(let i=0;i<6;i++){ctx.fillStyle='#ff8fd0';ctx.beginPath();ctx.arc(x+w*(.28+.22*(i%3)),cy+h*(.1+.17*Math.floor(i/3)),2.6,0,TAU);ctx.fill();}
+      labelText(ctx,'NaCl',cx,cy-h*.18,Math.max(8,w*.24),'#e0489a');}
+    else if(id==='tl:dilute'){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#bfe9ff');g.addColorStop(1,'#3db8ff');
+      ctx.fillStyle=g;ctx.strokeStyle='#1f7fc4';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,y+2);ctx.bezierCurveTo(cx+w*.5,cy-h*.05,cx+w*.46,y+h-2,cx,y+h-2);ctx.bezierCurveTo(cx-w*.46,y+h-2,cx-w*.5,cy-h*.05,cx,y+2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(cx-w*.14,cy,w*.07,h*.14,.3,0,TAU);ctx.fill();}
+    else{const col=id==='tl:amylase'?'#ffb020':'#ff6fb5';const r=Math.min(w,h)*.42;
+      ctx.fillStyle=col;ctx.strokeStyle=mix(col,-.45);ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,.45,TAU-.45);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx+r*.1,cy-r*.45,r*.13,0,TAU);ctx.fill();ctx.fillStyle='#10264a';ctx.beginPath();ctx.arc(cx+r*.12,cy-r*.45,r*.06,0,TAU);ctx.fill();}
+  }
+  ctx.restore();
+}
+function drawMembrane(ctx){
+  const x0=MEM-13,x1=MEM+13;
+  const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#ff9ec7');g.addColorStop(.2,'#ffe19a');g.addColorStop(.8,'#ffe19a');g.addColorStop(1,'#ff9ec7');
+  ctx.fillStyle=g;ctx.fillRect(x0,TOP-8,26,BOT-TOP+16);
+  for(let y=TOP-4;y<BOT+10;y+=13){
+    ctx.strokeStyle='#e9a73c';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(x0+3,y);ctx.lineTo(MEM-2,y+3);ctx.moveTo(x1-3,y+6);ctx.lineTo(MEM+2,y+3);ctx.stroke();
+    for(const [px,py] of [[x0+2,y],[x1-2,y+6]]){
+      const hg=ctx.createRadialGradient(px-1.5,py-1.5,.5,px,py,6);hg.addColorStop(0,'#ffd0e4');hg.addColorStop(1,'#ff5d9c');
+      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(px,py,5.5,0,TAU);ctx.fill();ctx.strokeStyle='#c2386f';ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+}
+
+/* ---------- screens ---------- */
+const screens=['title','map','game'];
+function show(n){screens.forEach(s=>$(s).classList.toggle('on',s===n));if(n!=='game')stopLoop();}
+let floatyRAF=0;
+function startFloaty(){
+  const cv=$('floaty'),ctx=cv.getContext('2d');const items=[];
+  const keys=['o2','co2','glucose','na','k','ca','amino','water','urea','salt'];
+  function size(){cv.width=cv.clientWidth;cv.height=cv.clientHeight;}
+  size();addEventListener('resize',size);
+  for(let i=0;i<22;i++)items.push({m:keys[i%keys.length],x:Math.random(),y:Math.random(),s:.5+Math.random()*1.3,v:.01+Math.random()*.03,a:Math.random()*TAU});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function f(){
+    if(!$('title').classList.contains('on')){floatyRAF=0;return;}
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const it of items){
+      if(!reduce){it.y-=it.v*.016;it.a+=.01;if(it.y<-.1){it.y=1.1;it.x=Math.random();}}
+      ctx.globalAlpha=.55;paintMol(ctx,it.m,it.x*cv.width+Math.sin(it.a)*14,it.y*cv.height,MOL[it.m].r*it.s*1.6,{});
+    }
+    ctx.globalAlpha=1;floatyRAF=requestAnimationFrame(f);
+  }
+  if(!floatyRAF)f();
+}
+function openTitle(){
+  show('title');
+  fillMurphy($('titleMurphy'),'random','happy',true);
+  $('bossBtn').disabled=!bossUnlocked();
+  $('lockline').textContent=bossUnlocked()?(save.bestWave?'Best Boss Rush wave: '+save.bestWave:''):'Finish World 3 (Pump It Up) to unlock Boss Rush.';
+  startFloaty();
+}
+function openMap(){
+  show('map');
+  const total=LEVELS.length;let got=0;for(const l of LEVELS)got+=starsOf(l.id);
+  $('mapStars').textContent=got+' / '+total*3+' stars';
+  const host=$('mapBody');host.innerHTML='';
+  for(const w of WORLDS){
+    const sec=document.createElement('section');sec.className='world w'+w.n;
+    sec.innerHTML='<div class="wban">World '+w.n+': '+esc(w.name)+' <small>'+esc(w.tag)+'</small></div><div class="path"></div>';
+    const path=sec.querySelector('.path');
+    const lv=LEVELS.filter(l=>l.w===w.n);
+    const per=5;
+    for(let r=0;r*per<lv.length;r++){
+      const row=document.createElement('div');row.className='prow'+(r%2?' rev':'');
+      lv.slice(r*per,r*per+per).forEach((l,i)=>{
+        const ok=unlocked(l.id),s=starsOf(l.id);
+        const b=document.createElement('button');
+        b.className='node'+(l.boss?' boss':'')+(s?' done':'')+(ok?'':' lock');
+        b.style.transform='translateY('+(Math.sin((r*per+i)*1.1)*10).toFixed(0)+'px)';
+        b.setAttribute('aria-label','Level '+l.id+': '+l.name+(ok?'':' (locked)'));
+        b.innerHTML='<span class="bub">'+(ok?l.id:'\u2022')+'</span><span class="nm">'+esc(l.name.replace(/^(Final )?Boss: /,''))+'</span><span class="st">'+[1,2,3].map(n=>n<=s?'\u2605':'<span class="off">\u2605</span>').join('')+'</span>';
+        if(ok)b.onclick=()=>openLevel(l.id);
+        row.appendChild(b);
+      });
+      path.appendChild(row);
+    }
+    host.appendChild(sec);
+  }
+}
+
+
+/* ---------- real-micrograph zoom intro ---------- */
+const IMG={
+ membrane:{src:'images/membrane.jpg',kid:['Cell membrane','The thin, fatty skin around every cell. This is where molecules cross.'],label:'Cell membrane in cross-section \u00B7 transmission electron micrograph (TEM)',credit:'Richard Allen, Cell Image Library \u00B7 public domain'},
+ lung:{src:'images/lung.jpg',kid:['Air sacs in a lung (alveoli)','Oxygen comes in and carbon dioxide goes out here.'],label:'Lung alveoli \u00B7 scanning electron micrograph (SEM), computer-coloured',credit:'David Gregory & Debbie Marshall, Wellcome Collection \u00B7 CC BY 4.0'},
+ rbc:{src:'images/rbc.jpg',kid:['Red blood cells','They carry oxygen around your body.'],label:'Red blood cells \u00B7 scanning electron micrograph (SEM)',credit:'Tina Carvalho, Cell Image Library \u00B7 public domain'},
+ villi:{src:'images/villi.jpg',kid:['Villi in the small intestine','Finger-like folds that soak up digested food.'],label:'Villi of the small intestine \u00B7 fluorescence micrograph',credit:'Paul Appleton, University of Dundee, Wellcome Collection \u00B7 CC BY 4.0'},
+ nerveSem:{src:'images/nerve-sem.jpg',kid:['Nerve cells (neurons)','They send signals using sodium and potassium ions.'],label:'Nerve cells (neurones) \u00B7 SEM, false colour',credit:'Anne Weston, Francis Crick Institute, Wellcome Collection \u00B7 CC BY-NC 4.0'},
+ nerveConf:{src:'images/nerve-confocal.jpg',kid:['A nerve cell and its branches','The branches (dendrites) collect signals from other cells.'],label:'A neurone and its dendrites \u00B7 confocal micrograph',credit:'Claudius Griesinger, Wellcome Collection \u00B7 CC BY 4.0'},
+ muscle:{src:'images/muscle.jpg',kid:['A muscle fiber','The stripes are parts that slide past each other to squeeze.'],label:'Skeletal muscle fibre \u00B7 TEM, colour-enhanced',credit:'University of Edinburgh, Wellcome Collection \u00B7 CC BY-NC 4.0'},
+ roothair:{src:'images/roothair.jpg',kid:['Root hairs','Tiny tubes that soak up water and minerals from soil.'],label:'Root hairs \u00B7 scanning electron micrograph (SEM)',credit:'Science Photo Library \u00B7 in-house classroom use'},
+ lettuce:{src:'images/lettuce.jpg',kid:['Lettuce leaf cells','The green dots are chloroplasts inside plant cells.'],label:'Lettuce leaf cells \u00B7 light microscope',credit:'iStock stock photo \u00B7 in-house classroom use'},
+ paw:{src:'images/paw.jpg',kid:['A dog paw pad, up close','Tough bumpy skin that meets the ground.'],label:'Dog paw pad under a microscope',credit:'Reddit user photo \u00B7 in-house classroom use'},
+ gillHist:{src:'images/gill-histology.jpg',kid:['Fish gills, sliced thin','Gills take in oxygen and also move salt in or out.'],label:'Fish gill filaments \u00B7 light micrograph (stained section)',credit:'Image ID C308494 \u00B7 in-house classroom use'},
+ gillSem:{src:'images/gill-sem.jpg',kid:['Salmon gill filaments','Thousands of folds give the gills lots of surface.'],label:'Salmon gill filaments \u00B7 scanning electron micrograph (SEM)',credit:'Science Photo Library \u00B7 in-house classroom use'},
+ kidney:{src:'images/kidney.jpg',kid:['Kidney tubules','Cells here take back sugar and water from filtered blood.'],label:'Kidney tubules and loops of Henle \u00B7 light micrograph',credit:'Science Photo Library \u00B7 in-house classroom use'},
+ hagfish:{src:'images/hagfish.jpg',kid:['A purple hagfish','Its body fluids are about as salty as seawater.'],label:'Purple hagfish on the seafloor',credit:'UW/NSF-OOI/WHOI, via Wikimedia Commons'},
+ brine:{src:'images/brine-pool.jpg',kid:['A brine pool on the ocean floor','Water so salty it forms an underwater lake.'],label:'A brine pool on the ocean floor',credit:'Image via Esquire Middle East \u00B7 in-house classroom use'},
+ saltGland:{src:'images/salt-gland.jpg',kid:['A salt gland','Special cells pump extra salt out of the body.'],label:'Salt gland tissue \u00B7 light micrograph',credit:'Elsevier textbook figure \u00B7 in-house classroom use'},
+ gastric:{src:'images/gastric.jpg',kid:['The stomach lining','Pits and glands that make acid and mucus.'],label:'Stomach lining (gastric mucosa) \u00B7 stained micrograph',credit:'Nephron, via Wikimedia Commons \u00B7 CC BY-SA 3.0'},
+ shark:{src:'images/bull-shark.jpg',kid:['A bull shark','It can swim from the ocean up into rivers.'],label:'Bull shark (Carcharhinus leucas)',credit:'Photo via Wikimedia Commons'},
+ paramecium:{src:'images/paramecium.jpg',kid:['Inside a Paramecium (a pond microbe)','Mitochondria and the tubes of its water-bailing vacuole.'],label:'Paramecium: mitochondria and vacuole tubules \u00B7 TEM',credit:'Richard Allen, Cell Image Library \u00B7 public domain'}
+};
+const ZOOM_ORGAN={3:'lung',9:'rbc',19:'rbc',20:'rbc',21:'rbc',22:'rbc',10:'villi',17:'villi',37:'gastric',14:'nerveSem',39:'nerveConf',15:'muscle',16:'muscle',26:'paramecium',18:'roothair',24:'roothair',23:'lettuce',30:'lettuce',25:'paw',27:'gillHist',28:'gillHist',29:'shark',33:'gillSem',31:'kidney',34:'hagfish',35:'brine',32:'saltGland'};
+const ZOOM_MURPHY={1:'curious',12:'silly',25:'snow',40:'proud'};
+let zoomAnims=[],zoomTimer=0,zoomSwap=0;
+function preloadImages(){Object.values(IMG).forEach(i=>{const im=new Image();im.src=i.src;});}
+function endZoom(){
+  zoomAnims.forEach(a=>{try{a.cancel();}catch(e){}});zoomAnims=[];clearTimeout(zoomTimer);clearTimeout(zoomSwap);
+  const z=$('zoom');z.classList.remove('on');z.setAttribute('aria-hidden','true');
+}
+function playZoom(L){
+  if(window.__nozoom||(G&&G.boss))return;
+  const z=$('zoom');
+  const organ=ZOOM_ORGAN[L.id]&&IMG[ZOOM_ORGAN[L.id]],mem=IMG.membrane;
+  const A=z.querySelector('.za'),Bm=z.querySelector('.zb');
+  const first=organ||mem;
+  A.src=first.src;A.alt=first.label;Bm.src=mem.src;Bm.alt=mem.label;
+  A.style.display=organ?'block':'none';
+  $('zlabel').textContent=first.label;$('zcredit').textContent='Image: '+first.credit;
+  $('ztitle').textContent=first.kid[0];$('zsub').textContent=first.kid[1];
+  const mu=ZOOM_MURPHY[L.id];
+  $('zmur').innerHTML='';if(mu)fillMurphy($('zmur'),'random',mu,true);
+  z.classList.add('on');z.setAttribute('aria-hidden','false');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T=reduce?1200:2000;
+  const mk=(el,kf,o)=>{const a=el.animate(kf,Object.assign({fill:'forwards',easing:'ease-in-out'},o));zoomAnims.push(a);return a;};
+  if(organ){
+    mk(A,[{opacity:0,transform:'scale(1)'},{opacity:1,transform:'scale(1.12)',offset:.12},{opacity:1,transform:'scale(1.9)',offset:.62},{opacity:0,transform:'scale(2.3)'}],{duration:T*.68,easing:'ease-in'});
+    Bm.style.opacity=0;
+    mk(Bm,[{opacity:0,transform:'scale(1)'},{opacity:1,transform:'scale(1.06)',offset:.3},{opacity:1,transform:'scale(1.3)'}],{duration:T*.4,delay:T*.58});
+    zoomSwap=setTimeout(()=>{if(z.classList.contains('on')){$('zlabel').textContent=mem.label;$('zcredit').textContent='Image: '+mem.credit;$('ztitle').textContent=mem.kid[0];$('zsub').textContent=mem.kid[1];}},T*.62);
+  }else{
+    mk(Bm,[{opacity:0,transform:'scale(1)'},{opacity:1,transform:'scale(1.05)',offset:.15},{opacity:1,transform:'scale(1.32)'}],{duration:T,easing:'ease-out'});
+    A.style.display='none';
+  }
+  zoomTimer=setTimeout(endZoom,T+120);
+}
+
+/* ---------- game session ---------- */
+let G=null,raf=0,lastT=0,acc=0,frame=0;
+const CONCEPT_LABEL={sd:'Simple diffusion',fd:'Facilitated diffusion',at:'Active transport',os:'Osmosis'};
+const slotH=L=>(BOT-TOP)/L.slots;
+const slotCy=(L,i)=>TOP+slotH(L)*(i+.5);
+
+function startSession(L,opts){
+  opts=opts||{};
+  G={L,boss:!!opts.boss,setup:{slots:new Array(L.slots).fill(null),tools:{}},bag:Object.assign({},L.tray),
+     sel:null,selSlot:-1,hover:-1,run:null,runSetup:null,speed:opts.boss?2:1,preview:null,ending:false,tonicDone:false,
+     timerEnd:opts.boss?performance.now()+L.bossTime*1000:0,hudKey:''};
+  closeModal();show('game');
+  $('gName').textContent=L.boss&&L.bossNames?L.bossNames.join(' + '):L.name;
+  $('gSub').textContent=L.boss&&L.bossTaunts?L.bossTaunts[0]:L.sub;
+  $('inLbl').textContent='';
+  const hint=$('hint');
+  if(L.hint&&!G.boss){hint.textContent=L.hint;hint.classList.add('on');}else hint.classList.remove('on');
+  // star key
+  const sk=$('starkey');
+  if(G.boss){sk.innerHTML='';}
+  else{
+    let h='';
+    if(L.par<99)h+='<span><b>\u2605\u2605</b> '+(L.par===0?'no parts':'\u2264 '+L.par+' parts')+'</span>';
+    h+='<span><b>\u2605\u2605\u2605</b> '+((L.atpPar||0)===0?'no ATP':'\u2264 '+L.atpPar+' ATP')+'</span>';
+    sk.innerHTML=h;
+  }
+  $('speedBtn').textContent=G.speed+'\u00D7';
+  $('playBtn').textContent=G.boss?'Deploy':'Play';
+  $('playBtn').disabled=false;
+  const m=$('murph');
+  if(L.murphy&&!G.boss){m.classList.add('on');fillMurphy($('murphBox'),'random',L.murphy,true);}else m.classList.remove('on');
+  // boss bar
+  const bb=$('bossbar'),tm=$('timer');
+  if(G.boss){
+    bb.classList.add('on');tm.classList.add('on');
+    $('bossName').textContent=L.bossNames.join(' + ');$('bossTaunt').textContent=L.bossTaunts[0];
+    paintBossArt(L.bossArts||[L.bossArt]);
+    renderBossHud();
+    $('backBtn').textContent='Quit';
+  }else{bb.classList.remove('on');tm.classList.remove('on');$('backBtn').textContent='Map';}
+  $('sizeg').classList.toggle('on',!!L.water);
+  $('battery').style.display=L.atp>0?'flex':'none';
+  buildTray();buildApplied();rebuildPreview();hideLabels();
+  buildGoals();updateHud(true);
+  startLoop();
+  endZoom();playZoom(L);
+}
+function openLevel(id){
+  const L=LEVELS[id-1];B=null;startSession(L,{});
+}
+function hideLabels(){hidePop();}
+function rebuildPreview(){G.preview=Eng.create(G.L,G.setup,424242);}
+function paintBossArt(arts){
+  const c=$('bossArt'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  const m=arts[0]==='water'?'water':arts[0];
+  const r=m==='water'?30:Math.max(24,MOL[m].r*2.5);
+  x.save();x.scale(c.width/100,c.height/100);
+  paintMol(x,m,50,54,Math.min(r,36),{noText:true});
+  // angry face
+  x.fillStyle='#fff';x.strokeStyle='#2b1650';x.lineWidth=2;
+  for(const sx of [-1,1]){x.beginPath();x.ellipse(50+sx*11,48,8,9,0,0,TAU);x.fill();x.stroke();x.fillStyle='#2b1650';x.beginPath();x.arc(50+sx*9,50,3.6,0,TAU);x.fill();x.fillStyle='#fff';}
+  x.strokeStyle='#2b1650';x.lineWidth=3.2;x.lineCap='round';
+  x.beginPath();x.moveTo(33,36);x.lineTo(45,42);x.moveTo(67,36);x.lineTo(55,42);x.stroke();
+  x.beginPath();x.moveTo(40,68);x.quadraticCurveTo(50,60,60,68);x.stroke();
+  x.restore();
+}
+function buildGoals(){
+  const box=$('goals');box.innerHTML='';
+  G.L.goals.forEach((g,i)=>{
+    const d=document.createElement('div');d.className='chip';d.id='goal'+i;
+    d.innerHTML='<span class="ck">\u2713</span><span>'+esc(Eng.goalText(g))+'</span><span class="val"></span>';
+    box.appendChild(d);
+  });
+}
+function updateHud(force){
+  if(!G)return;
+  const st=G.run||G.preview;if(!st)return;
+  const c=Eng.counts(st);
+  let key=G.L.goals.map(g=>{const s=g.t==='vol'?c.vol.toFixed(2):((g.t.startsWith('in')?c.in:c.out)[g.m]||0);return s;}).join(',')+'|'+st.atp+'|'+Eng.placedCount(G.setup);
+  if(G.L.water)key+='|'+c.vol.toFixed(3);
+  if(!force&&key===G.hudKey)return;G.hudKey=key;
+  G.L.goals.forEach((g,i)=>{
+    const ev=Eng.evaluate(st).goals[i];
+    const d=$('goal'+i);if(!d)return;
+    d.classList.toggle('ok',ev.ok&&(!!G.run||g.t!=='vol'||false));
+    d.querySelector('.val').textContent=g.t==='vol'?'('+Math.round(ev.val*100)+'%)':'('+ev.val+')';
+  });
+  // battery
+  if(G.L.atp>0){$('batFill').style.width=Math.max(0,Math.min(100,st.atp/G.L.atp*100))+'%';$('batTxt').textContent='ATP '+st.atp;}
+  // size gauge
+  if(G.L.water){
+    const gl=G.L.goals.find(g=>g.t==='vol');
+    const lo=0.5,hi=1.5,pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+    if(gl){$('sizeBand').style.left=pos(gl.lo)+'%';$('sizeBand').style.width=(pos(gl.hi)-pos(gl.lo))+'%';}
+    $('sizeMk').style.left='calc('+pos(c.vol)+'% - 2px)';$('sizeTxt').textContent='Cell size '+Math.round(c.vol*100)+'%';
+  }
+  const n=Eng.placedCount(G.setup);
+  $('partsCt').innerHTML='Parts used: <b>'+n+'</b>'+(G.L.par<99&&!G.boss?' / '+G.L.par+' for \u2605\u2605':'');
+}
+
+/* tray */
+function buildTray(){
+  const tray=$('tray');tray.innerHTML='';
+  for(const id of Object.keys(G.L.tray)){
+    const d=PARTS[id],n=G.bag[id];
+    const chip=document.createElement('div');
+    chip.className='tchip'+(d.type==='tool'?' tool':'')+(n<=0?' gone':'')+(G.sel===id?' sel':'');
+    chip.setAttribute('role','button');chip.tabIndex=0;chip.dataset.id=id;
+    const cv=document.createElement('canvas');cv.width=120;cv.height=104;
+    const x=cv.getContext('2d');drawPart(x,id,60,52,d.type==='tool'?64:46,d.type==='tool'?70:84,1,0,0);
+    chip.appendChild(cv);
+    const lb=document.createElement('div');lb.className='lb';lb.textContent=d.label;chip.appendChild(lb);
+    const nb=document.createElement('div');nb.className='n';nb.textContent='\u00D7'+n;chip.appendChild(nb);
+    chip.addEventListener('pointerdown',e=>chipDown(e,id,chip));
+    chip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chipClick(id);}});
+    tray.appendChild(chip);
+  }
+}
+function buildApplied(){
+  const box=$('applied');box.innerHTML='';
+  for(const id in G.setup.tools){
+    for(let i=0;i<G.setup.tools[id];i++){
+      const b=document.createElement('button');b.className='tl';b.innerHTML=esc(PARTS[id].label)+' <i>\u00D7</i>';
+      b.title='Take back';b.onclick=()=>{if(G.run)return;removeTool(id);};box.appendChild(b);
+    }
+  }
+}
+function chipClick(id){
+  if(G.run||G.ending)return;
+  if(G.bag[id]<=0)return;
+  if(PARTS[id].type==='tool'){applyTool(id);return;}
+  G.sel=G.sel===id?null:id;G.selSlot=-1;hidePop();buildTray();
+}
+let drag=null;
+function chipDown(e,id,chip){
+  if(G.run||G.ending||G.bag[id]<=0)return;
+  e.preventDefault();
+  drag={id,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,pid:e.pointerId};
+  const mv=ev=>{
+    if(!drag)return;
+    if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)>8){
+      drag.moved=true;
+      const gc=document.createElement('canvas');gc.width=120;gc.height=104;gc.className='ghost';gc.style.width='70px';gc.style.height='60px';
+      drawPart(gc.getContext('2d'),id,60,52,PARTS[id].type==='tool'?64:46,PARTS[id].type==='tool'?70:84,1,0,0);
+      document.body.appendChild(gc);drag.ghost=gc;
+    }
+    if(drag.moved){drag.ghost.style.left=ev.clientX+'px';drag.ghost.style.top=ev.clientY+'px';G.hover=PARTS[id].type==='tool'?-1:slotAt(ev.clientX,ev.clientY);}
+  };
+  const up=ev=>{
+    removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+    const d=drag;drag=null;if(!d)return;
+    if(d.ghost)d.ghost.remove();G.hover=-1;
+    if(!d.moved){chipClick(id);return;}
+    if(ev.type==='pointercancel')return;
+    const p=canvasPt(ev.clientX,ev.clientY);
+    if(!p||p.x<0||p.x>W||p.y<0||p.y>H)return;
+    if(PARTS[id].type==='tool')applyTool(id);
+    else{const s=slotFromY(p.y);if(s>=0)placePart(s,id);}
+  };
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+function canvasPt(cx,cy){
+  const r=$('cv').getBoundingClientRect();
+  return {x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H};
+}
+function slotFromY(y){const L=G.L;const i=Math.floor((y-TOP)/slotH(L));return i>=0&&i<L.slots?i:-1;}
+function slotAt(cx,cy){const p=canvasPt(cx,cy);if(!p||p.x<0||p.x>W||p.y<0||p.y>H)return -1;return slotFromY(p.y);}
+
+/* placement */
+function placePart(i,id){
+  if(G.run||G.ending||G.bag[id]<=0)return;
+  const old=G.setup.slots[i];if(old)G.bag[old.id]++;
+  G.setup.slots[i]={id,o:1};G.bag[id]--;
+  if(G.bag[id]<=0)G.sel=null;
+  G.selSlot=-1;hidePop();buildTray();updateHud(true);
+}
+function removePart(i){
+  const s=G.setup.slots[i];if(!s||G.run)return;
+  G.bag[s.id]++;G.setup.slots[i]=null;G.selSlot=-1;hidePop();buildTray();updateHud(true);
+}
+function flipPart(i){const s=G.setup.slots[i];if(!s||G.run)return;s.o=-s.o;showPop(i);}
+function applyTool(id){
+  if(G.run||G.bag[id]<=0)return;
+  G.bag[id]--;G.setup.tools[id]=(G.setup.tools[id]||0)+1;G.tonicDone=false;
+  rebuildPreview();buildTray();buildApplied();updateHud(true);
+}
+function removeTool(id){
+  if(!G.setup.tools[id])return;G.setup.tools[id]--;if(!G.setup.tools[id])delete G.setup.tools[id];
+  G.bag[id]++;G.tonicDone=false;rebuildPreview();buildTray();buildApplied();updateHud(true);
+}
+function resetAll(){
+  if(G.run||G.ending)return;
+  G.bag=Object.assign({},G.L.tray);G.setup={slots:new Array(G.L.slots).fill(null),tools:{}};G.sel=null;G.selSlot=-1;G.tonicDone=false;
+  hidePop();rebuildPreview();buildTray();buildApplied();updateHud(true);
+}
+function showPop(i){
+  const s=G.setup.slots[i];const pop=$('pop');if(!s){hidePop();return;}
+  G.selSlot=i;
+  const cy=slotCy(G.L,i);
+  pop.style.left=(MEM/W*100)+'%';pop.style.top=Math.max(8,(cy-slotH(G.L)/2+4)/H*100)+'%';
+  const isPump=PARTS[s.id].type==='pump';
+  pop.innerHTML='';
+  if(isPump){const f=document.createElement('button');f.textContent='Flip direction';f.onclick=()=>flipPart(i);pop.appendChild(f);}
+  const r=document.createElement('button');r.className='rm';r.textContent='Take back';r.onclick=()=>removePart(i);pop.appendChild(r);
+  pop.classList.add('on');
+  pop.style.transform='translate(-50%,'+(cy<110?'30%':'-100%')+')';
+}
+function hidePop(){const p=$('pop');if(p)p.classList.remove('on');if(G)G.selSlot=-1;}
+function canvasClick(e){
+  if(!G||G.run||G.ending)return;
+  const p=canvasPt(e.clientX,e.clientY);const i=slotFromY(p.y);
+  if(i<0||Math.abs(p.x-MEM)>70){G.sel=null;hidePop();buildTray();return;}
+  if(G.sel){placePart(i,G.sel);return;}
+  if(G.setup.slots[i])showPop(i);else hidePop();
+}
+
+/* run */
+function play(){
+  if(!G||G.run||G.ending)return;
+  if(G.L.tonic&&!G.tonicDone&&!G.boss){askTonicity();return;}
+  startRun();
+}
+function startRun(){
+  G.sel=null;hidePop();buildTray();
+  G.runSetup={slots:G.setup.slots.map(s=>s?{id:s.id,o:s.o}:null),tools:Object.assign({},G.setup.tools)};
+  G.run=Eng.create(G.L,G.runSetup,G.L.id*7919+(G.boss?G.bossSeed||0:0));
+  acc=0;G.hudKey='';
+  $('playBtn').disabled=true;
+  if(G.boss)$('timer').firstElementChild.style.transform='scaleX(0)';
+}
+function stopRunUI(){
+  G.run=null;G.ending=false;$('playBtn').disabled=false;rebuildPreview();G.hudKey='';updateHud(true);
+  if(G.boss)$('timer').firstElementChild.style.transform='scaleX(0)';
+}
+function finishRun(){
+  if(G.ending)return;G.ending=true;
+  const st=G.run,res=Eng.result(st,G.runSetup);
+  G.res=res;
+  updateHud(true);
+  const delay=window.__fast?0:700;
+  setTimeout(()=>{
+    if(G.boss)bossFinish(res,st);else levelFinish(res,st);
+  },delay);
+}
+function levelFinish(res,st){
+  const L=G.L;
+  if(res.win){
+    if(res.stars>starsOf(L.id)){save.stars[L.id]=res.stars;persist();}
+    showWin(res);
+  }else{
+    showFail(Eng.explain(st,G.runSetup),st.burst);
+  }
+}
+
+/* ---------- modals ---------- */
+function openModal(html){const m=$('modal');m.innerHTML='<div class="card" role="dialog" aria-modal="true">'+html+'</div>';m.classList.add('on');return m.firstElementChild;}
+function closeModal(){const m=$('modal');m.classList.remove('on');m.innerHTML='';}
+const starRow=n=>'<div class="starsbig" aria-label="'+n+' of 3 stars">'+[1,2,3].map(i=>i<=n?'\u2605':'<span class="off">\u2605</span>').join('')+'</div>';
+
+function showWin(res){
+  const L=G.L;
+  const c=L.concept;
+  const choices=c&&(L.water||c.a==='os')?['sd','fd','at','os']:['sd','fd','at'];
+  const card=openModal('<h3>Level cleared!</h3>'+starRow(res.stars)+
+    '<div class="mur" id="mmur"></div>'+
+    '<div id="stage1"><p><b>Quick check:</b> '+esc(c.q)+'</p><div class="choices">'+choices.map(k=>'<button class="btn grape" data-k="'+k+'">'+CONCEPT_LABEL[k]+'</button>').join('')+'</div></div>'+
+    '<div id="stage2"></div>');
+  fillMurphy(card.querySelector('#mmur'),'right','happy',true);
+  card.querySelectorAll('.choices .btn').forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.k===c.a;
+    save.check.t++;if(ok)save.check.r++;persist();
+    card.querySelectorAll('.choices .btn').forEach(x=>{x.disabled=true;if(x.dataset.k===c.a)x.classList.add('right');else if(x===b)x.classList.add('wrong');});
+    const nxt=LEVELS[L.id];
+    $('stage2').innerHTML='<p class="why '+(ok?'good':'')+'"><b>'+(ok?'Yes! ':'Not quite. ')+'</b>'+esc(c.why)+'</p>'+
+      (L.fact?'<div class="fact"><b>Did you know? '+esc(L.fact.t)+'</b>'+esc(L.fact.x)+'</div>':'')+
+      '<div class="cardbtns"><button class="btn mint" id="mNext">'+(nxt?'Next level':'Back to map')+'</button><button class="btn small grape" id="mAgain">Replay</button><button class="btn small lemon" id="mMap">Map</button></div>';
+    $('mNext').onclick=()=>{closeModal();nxt?openLevel(nxt.id):openMap();};
+    $('mAgain').onclick=()=>{closeModal();stopRunUI();resetAll();};
+    $('mMap').onclick=()=>{closeModal();stopRunUI();openMap();};
+    $('mNext').focus();
+  });
+}
+function showFail(reason,burst){
+  const card=openModal('<h3 class="bad">'+(burst==='lysis'?'The cell burst!':burst?'The cell gave out!':'Not quite')+'</h3><div class="mur" id="mmur"></div><p class="why">'+esc(reason)+'</p><div class="cardbtns"><button class="btn mint" id="mTry">Try again</button><button class="btn small lemon" id="mMap">Map</button></div>');
+  fillMurphy(card.querySelector('#mmur'),'wrong','sad',true);
+  $('mTry').onclick=()=>{closeModal();stopRunUI();};
+  $('mMap').onclick=()=>{closeModal();stopRunUI();openMap();};
+  $('mTry').focus();
+}
+function askTonicity(){
+  const c=Eng.counts(G.preview);
+  const ratio=c.osmOut/Math.max(1,c.osmIn);
+  const truth=ratio<0.85?'hypo':ratio>1.18?'hyper':'iso';
+  const hints=G.L.w===4&&G.L.id<=21;
+  const card=openModal('<h3>Before you run it</h3><p>Count the dissolved particles. Compared to the <b>inside</b> of the cell, the <b>outside</b> solution is&hellip;</p>'+
+    (hints?'<div class="defs"><span><b>Hypotonic:</b> less solute outside than inside</span><span><b>Isotonic:</b> about the same</span><span><b>Hypertonic:</b> more solute outside than inside</span></div>':'')+
+    '<div class="choices"><button class="btn grape" data-k="hypo">Hypotonic</button><button class="btn grape" data-k="iso">Isotonic</button><button class="btn grape" data-k="hyper">Hypertonic</button></div><div id="tmsg"></div>');
+  card.querySelectorAll('.choices .btn').forEach(b=>b.onclick=()=>{
+    if(b.dataset.k===truth){closeModal();G.tonicDone=true;startRun();}
+    else{
+      $('tmsg').innerHTML='<p class="why">Not quite. Right now there are <b>'+c.osmOut+'</b> solute particles outside and <b>'+c.osmIn+'</b> inside. <b>Hypo</b> means fewer outside, <b>iso</b> means equal, <b>hyper</b> means more outside.</p>';
+      b.classList.add('wrong');
+    }
+  });
+}
+
+/* ---------- boss rush ---------- */
+let B=null;
+function startBossRush(){
+  B={wave:1,hearts:3,defeated:0};
+  nextBoss();
+}
+function nextBoss(){
+  const seed=(Math.random()*1e9)|0;
+  const {level}=Boss.make(B.wave,Eng.rng(seed));
+  level.id=1000+B.wave;level.slots=Math.max(level.slots,3);
+  level.name='Wave '+B.wave;
+  startSession(level,{boss:true});
+  G.bossSeed=seed%1000;G.bossFullSeed=seed;
+}
+function renderBossHud(){
+  $('hearts').innerHTML=[0,1,2].map(i=>'<span class="'+(i<B.hearts?'':'off')+'">\u2665</span>').join('');
+  $('waveNum').textContent=B.wave;
+}
+function bossFinish(res,st){
+  if(res.win){
+    B.defeated++;B.wave++;
+    if(B.defeated>save.bestWave){save.bestWave=B.defeated;persist();}
+    const types=[...new Set(G.L.bossTypes)];
+    const card=openModal('<h3>Boss defeated!</h3><div class="mur" id="mmur"></div><p class="why good"><b>You beat it with:</b> '+esc(types.join(' and '))+'.</p><div class="cardbtns"><button class="btn mint" id="bNext">Next boss</button></div>');
+    fillMurphy(card.querySelector('#mmur'),'right','happy',true);
+    $('bNext').onclick=()=>{closeModal();nextBoss();};$('bNext').focus();
+  }else{
+    B.hearts--;
+    const showWhy=save.bossMsgs<3;
+    if(showWhy){save.bossMsgs++;persist();}
+    const why=showWhy?Eng.explain(st,G.runSetup):'The boss broke through! You lost a heart.';
+    if(B.hearts>0){
+      renderBossHud();
+      const card=openModal('<h3 class="bad">The boss broke through!</h3><p class="why">'+esc(why)+'</p>'+(showWhy?'<p>You\u2019ll only see tips like this a few times, so take notes.</p>':'')+'<div class="cardbtns"><button class="btn mint" id="bNext">Next boss</button></div>');
+      $('bNext').onclick=()=>{closeModal();nextBoss();};$('bNext').focus();
+    }else bossOver(showWhy?why:null);
+  }
+}
+function bossOver(why){
+  const best=save.bestWave;
+  const card=openModal('<h3 class="bad">Cell overrun!</h3><div class="mur" id="mmur"></div><p>You defeated <b>'+B.defeated+'</b> boss'+(B.defeated===1?'':'es')+'. Best: <b>'+best+'</b>.</p>'+(why?'<p class="why">'+esc(why)+'</p>':'')+'<div class="cardbtns"><button class="btn mint" id="bAgain">Play again</button><button class="btn small lemon" id="bMenu">Menu</button></div>');
+  fillMurphy(card.querySelector('#mmur'),'wrong','sad',true);
+  $('bAgain').onclick=()=>{closeModal();startBossRush();};
+  $('bMenu').onclick=()=>{closeModal();B=null;stopLoop();openTitle();};
+}
+
+/* ---------- render loop ---------- */
+function startLoop(){stopLoop();lastT=performance.now();acc=0;raf=requestAnimationFrame(loop);}
+function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  if(!G||!$('game').classList.contains('on'))return;
+  const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+  if(G.run){
+    if(!G.run.over){acc+=dt*G.speed;let n=0;while(acc>=1/60&&n++<12){Eng.step(G.run,1/60);acc-=1/60;if(G.run.over)break;}}
+    if(G.run.over&&!G.ending)finishRun();
+  }else if(G.preview){Eng.idleStep(G.preview,dt);}
+  if(G.boss&&!G.run&&!G.ending&&!$('modal').classList.contains('on')){
+    const left=G.timerEnd-t;
+    $('timer').firstElementChild.style.transform='scaleX('+Math.max(0,left/(G.L.bossTime*1000))+')';
+    if(left<=0)play();
+  }
+  draw(t/1000);
+  if(++frame%3===0)updateHud();
+}
+function draw(tm){
+  const cv=$('cv');
+  const dpr=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect();
+  const pw=Math.round(r.width*dpr),ph=Math.round(r.height*dpr);
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const ctx=cv.getContext('2d');ctx.setTransform(pw/W,0,0,ph/H,0,0);
+  const L=G.L,st=G.run||G.preview;
+  // backgrounds
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9f6ff');g.addColorStop(1,'#a9e3ff');ctx.fillStyle=g;ctx.fillRect(0,0,MEM,H);
+  const v=G.run?G.run.V:1;
+  const hot=L.water&&(v>1.25||v<0.75);
+  g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,hot?'#ffd6d6':'#ffe6f3');g.addColorStop(1,hot?'#ffb3b3':'#ffc8e4');ctx.fillStyle=g;ctx.fillRect(MEM,0,W-MEM,H);
+  if(L.wall){ctx.strokeStyle='#3fae5a';ctx.lineWidth=14;ctx.strokeRect(MEM+8,6,W-MEM-14,H-12);}
+  // cell edge for water levels: inside shrinks / swells visually
+  if(L.water){
+    const sq=Math.max(0.7,Math.min(1.25,v));
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    const w2=(W-MEM-30)*(sq-1)*0.5;
+    if(sq<1){ctx.fillStyle='rgba(120,60,160,.12)';ctx.fillRect(W-12+w2*-1*0,0,0,0);ctx.fillRect(MEM+(W-MEM)*(1-sq)*.45,0,(W-MEM)*(sq),0);}
+  }
+  // labels
+  ctx.globalAlpha=.9;labelText(ctx,(L.outL||'Outside the cell'),MEM/2,16,15,'#fff');labelText(ctx,(L.inL||'Inside the cell'),MEM+(W-MEM)/2,16,15,'#fff');ctx.globalAlpha=1;
+  // slot guides
+  const sh=slotH(L);
+  ctx.strokeStyle='rgba(120,70,170,.28)';ctx.setLineDash([5,5]);ctx.lineWidth=1.5;
+  for(let i=1;i<L.slots;i++){const y=TOP+sh*i;ctx.beginPath();ctx.moveTo(MEM-48,y);ctx.lineTo(MEM+48,y);ctx.stroke();}
+  ctx.setLineDash([]);
+  drawMembrane(ctx);
+  // hover / selection
+  const placing=G.sel||G.hover>=0;
+  for(let i=0;i<L.slots;i++){
+    const cy=slotCy(L,i);
+    if(!G.run&&((G.hover===i)||(G.selSlot===i)||(placing&&!G.setup.slots[i]&&G.sel&&!G.run))){
+      ctx.strokeStyle=G.hover===i?'#ffd23f':'rgba(255,210,63,.75)';ctx.lineWidth=3;ctx.setLineDash([8,5]);
+      rr(ctx,MEM-34,cy-sh/2+4,68,sh-8,12);ctx.stroke();ctx.setLineDash([]);
+    }
+    const s=G.setup.slots[i];
+    if(s){const fl=G.run?(G.run.flash[i]||0):0;drawPart(ctx,s.id,MEM,cy,50,Math.min(sh-8,76),s.o,fl,tm);}
+  }
+  // particles
+  if(st){
+    for(const p of st.P){if(p.m!=='water')continue;const sp=sprite('water');ctx.globalAlpha=.9;ctx.drawImage(sp.c,p.x-sp.s/2,p.y-sp.s/2,sp.s,sp.s);}
+    ctx.globalAlpha=1;
+    for(const p of st.P){if(p.m==='water')continue;const sp=sprite(p.m);ctx.drawImage(sp.c,p.x-sp.s/2,p.y-sp.s/2,sp.s,sp.s);}
+  }
+  if(G.run&&G.run.over&&G.res&&!G.res.win){ctx.fillStyle='rgba(255,60,120,.08)';ctx.fillRect(0,0,W,H);}
+}
+
+/* ---------- wiring ---------- */
+function init(){
+  $('playMenuBtn').onclick=openMap;
+  $('bossBtn').onclick=()=>{if(bossUnlocked())startBossRush();};
+  $('resetBtn').onclick=()=>{if(confirm('Erase all stars and progress on this laptop?')){save={stars:{},bestWave:0,bossMsgs:0,check:{r:0,t:0}};persist();openTitle();}};
+  $('mapBack').onclick=openTitle;
+  $('mapBoss').onclick=()=>{if(bossUnlocked())startBossRush();};
+  $('backBtn').onclick=()=>{
+    if(!G)return;
+    if(G.boss){if(confirm('Quit Boss Rush?')){closeModal();B=null;openTitle();}}else{closeModal();openMap();}
+  };
+  $('playBtn').onclick=play;
+  $('resetPlace').onclick=resetAll;
+  $('speedBtn').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:G.speed===2?4:1;$('speedBtn').textContent=G.speed+'\u00D7';};
+  $('cv').addEventListener('pointerdown',canvasClick);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pop').classList.contains('on')){hidePop();}});
+  $('zoom').addEventListener('pointerdown',endZoom);
+  addEventListener('keydown',e=>{if($('zoom').classList.contains('on')&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();endZoom();}});
+  $('creditsBtn').onclick=showCredits;
+  preloadImages();
+  openTitle();
+}
+function showCredits(){
+  const rows=Object.values(IMG).map(i=>'<li><b>'+esc(i.label)+'</b><br>'+esc(i.credit)+'</li>').join('');
+  const card=openModal('<h3>Image credits</h3><p style="font-size:15px">Real micrographs shown in the zoom intros.</p><ul class="credits">'+rows+'</ul><div class="cardbtns"><button class="btn mint" id="cClose">Close</button></div>');
+  $('cClose').onclick=closeModal;
+}
+window.MM={
+  LEVELS,openLevel,openMap,openTitle,startBossRush,
+  get G(){return G;},get B(){return B;},save:()=>save,
+  place:(i,id,o)=>{placePart(i,id);if(o===-1)flipPart(i);},tool:applyTool,play,
+  ff:()=>{window.__fast=true;if(G&&G.run){let n=0;while(!G.run.over&&n++<20000)Eng.step(G.run,1/60);}},
+  tonic:()=>{const m=$('modal');return m.classList.contains('on')?m.innerText:'';}
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
+</html>

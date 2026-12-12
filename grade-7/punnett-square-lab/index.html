@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punnett Square Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; font-family: 'DM Sans','Segoe UI',system-ui,sans-serif; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  @keyframes bustIn { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useCallback, useEffect, useRef } = React;
+
+const QUESTIONS = [
+  { id:1, difficulty:1, tag:"basic", prompt:"Two heterozygous brown-eyed parents (Bb) have children. Cross Bb × Bb.", parent1:"Bb", parent2:"Bb", mcQuestion:"What is the probability of a child having blue eyes?", choices:["25%","50%","75%","100%"], correctChoice:0, hint:"Brown (B) is dominant over blue (b)." },
+  { id:2, difficulty:1, tag:"basic", prompt:"A homozygous dominant tall plant (TT) is crossed with a homozygous recessive short plant (tt).", parent1:"TT", parent2:"tt", mcQuestion:"What percentage of offspring will be tall?", choices:["0%","25%","50%","100%"], correctChoice:3, hint:"Tall (T) is dominant over short (t)." },
+  { id:3, difficulty:2, tag:"basic", prompt:"A hybrid round-seeded pea plant is crossed with a purebred wrinkled-seeded plant. Round (R) is dominant over wrinkled (r).", parent1:"Rr", parent2:"rr", mcQuestion:"What fraction of offspring will have wrinkled seeds?", choices:["None","1/4","1/2","3/4"], correctChoice:2, hint:"Hybrid means heterozygous (two different alleles). Purebred wrinkled means homozygous recessive." },
+  { id:4, difficulty:2, tag:"basic", prompt:"Two purebred dominant black-furred animals are crossed. Black (B) is dominant over white (b).", parent1:"BB", parent2:"BB", mcQuestion:"How many offspring (out of 4) could have white fur?", choices:["0","1","2","4"], correctChoice:0, hint:"Purebred dominant means homozygous dominant — both alleles are the same dominant allele." },
+  { id:5, difficulty:3, tag:"basic", prompt:"A hybrid purple-flowered plant is crossed with a purebred white-flowered plant. Purple (P) is dominant over white (p).", parent1:"Pp", parent2:"pp", mcQuestion:"What is the genotypic ratio of the offspring?", choices:["1 PP : 2 Pp : 1 pp","1 Pp : 1 pp","All Pp","All pp"], correctChoice:1, hint:"Hybrid = heterozygous. Purebred white = homozygous recessive." },
+  { id:6, difficulty:3, tag:"basic", prompt:"Two hybrid guinea pigs for fur color are crossed. Black (B) is dominant over white (b).", parent1:"Bb", parent2:"Bb", mcQuestion:"What is the phenotypic ratio of black to white offspring?", choices:["1:1","2:1","3:1","4:0"], correctChoice:2, hint:"Hybrid = heterozygous = one dominant allele and one recessive allele." },
+  { id:7, difficulty:4, tag:"sexlinked", prompt:"A carrier mother (Xx) and a normal father (XY) have children. X = normal allele, x = color-blind allele. Use Xx for mom and XY for dad.", parent1:"Xx", parent2:"XY", mcQuestion:"What percentage of SONS could be color-blind?", choices:["0%","25%","50%","100%"], correctChoice:2, hint:"Sons get their X from mom. Half of mom's X chromosomes carry the color-blind allele." },
+  { id:8, difficulty:4, tag:"basic", prompt:"Two hybrid tall pea plants are crossed. Tall (T) is dominant over short (t).", parent1:"Tt", parent2:"Tt", mcQuestion:"If you picked a tall offspring at random, what is the probability it is heterozygous?", choices:["1/4","1/3","1/2","2/3"], correctChoice:3, hint:"First find how many are tall, then figure out how many of THOSE are heterozygous (Tt, not TT)." },
+  { id:9, difficulty:5, tag:"incomplete", prompt:"In snapdragons, red (RR) × white (WW) produces pink (RW). Cross two pink flowers: RW × RW.", parent1:"RW", parent2:"RW", mcQuestion:"What fraction of offspring will be pink?", choices:["1/4","1/2","3/4","All"], correctChoice:1, hint:"This is incomplete dominance — heterozygotes show a blended phenotype." },
+  { id:10, difficulty:5, tag:"incomplete", prompt:"In cattle, red (RR) and white (WW) produce roan (RW) offspring. A roan bull is crossed with a roan cow: RW × RW.", parent1:"RW", parent2:"RW", mcQuestion:"What is the phenotypic ratio of Red : Roan : White?", choices:["1:2:1","3:1:0","1:1:1","2:1:1"], correctChoice:0, hint:"Incomplete dominance means all three genotypes look different." },
+  { id:11, difficulty:6, tag:"incomplete", prompt:"A homozygous black cat (BB) is crossed with a homozygous orange cat (OO). In cats, black and orange are codominant — heterozygotes (BO) are tortoiseshell. Cross BB × OO.", parent1:"BB", parent2:"OO", mcQuestion:"What percentage of kittens will be tortoiseshell?", choices:["0%","25%","50%","100%"], correctChoice:3, hint:"What genotype will ALL offspring have?" },
+  { id:12, difficulty:6, tag:"basic", prompt:"Two hybrid brown rabbits are crossed. Brown (B) is dominant over white (b).", parent1:"Bb", parent2:"Bb", mcQuestion:"Out of 100 offspring, approximately how many would you expect to be white?", choices:["10","25","50","75"], correctChoice:1, hint:"Hybrid = heterozygous. Figure out the fraction that are homozygous recessive, then multiply by 100." },
+  { id:13, difficulty:7, tag:"incomplete", prompt:"In a certain fish, blue scales (BB) and yellow scales (YY) are codominant. Heterozygotes (BY) are green. Cross two green fish: BY × BY.", parent1:"BY", parent2:"BY", mcQuestion:"What percentage of offspring will NOT be green?", choices:["25%","50%","75%","100%"], correctChoice:1, hint:"Green = BY. Find what fraction is BB or YY." },
+  { id:14, difficulty:7, tag:"basic", prompt:"Achondroplasia (dwarfism) is caused by a dominant allele (D). Two heterozygous parents (Dd × Dd) have children.", parent1:"Dd", parent2:"Dd", mcQuestion:"Homozygous dominant is lethal. What is the ratio of dwarfism : normal among SURVIVING offspring?", choices:["1:1","2:1","3:1","All dwarf"], correctChoice:1, hint:"Remove DD from your Punnett square results, then find the ratio of Dd to dd." },
+  { id:15, difficulty:8, tag:"incomplete", prompt:"Sickle cell alleles show codominance. Normal (HH), carrier (HS), disease (SS). Cross two carriers: HS × HS.", parent1:"HS", parent2:"HS", mcQuestion:"In a region where malaria is common, carriers have an advantage. What fraction of offspring are carriers?", choices:["1/4","1/2","3/4","All"], correctChoice:1, hint:"Carriers are heterozygous — HS." },
+  { id:16, difficulty:8, tag:"bloodtypes", prompt:"Blood type: A parent with type AB blood (AB) and a parent with type O blood (OO) have children. Use AB × OO.", parent1:"AB", parent2:"OO", mcQuestion:"Which blood types are possible in the children?", choices:["A and B only","A, B, and AB","A, B, and O","AB only"], correctChoice:0, hint:"A and B are codominant to each other, both dominant over O." },
+  { id:17, difficulty:9, tag:"bloodtypes", prompt:"A parent with type A blood who is heterozygous (AO) crosses with a parent with type B blood who is heterozygous (BO).", parent1:"AO", parent2:"BO", mcQuestion:"What is the probability of a child with type O blood?", choices:["0%","25%","50%","75%"], correctChoice:1, hint:"Type O requires two recessive O alleles." },
+  { id:18, difficulty:9, tag:"basic", prompt:"A couple are both carriers for cystic fibrosis (Cc × Cc). They want to know the odds for their children.", parent1:"Cc", parent2:"Cc", mcQuestion:"They already have one child WITH cystic fibrosis. What is the probability their NEXT child also has it?", choices:["0% — they already had one","25%","50%","100%"], correctChoice:1, hint:"Each pregnancy is an independent event!" },
+  { id:19, difficulty:10, tag:"dihybrid", prompt:"In Labrador retrievers, coat color involves epistasis. E allows color; ee masks it to yellow. B = black, b = brown. A BbEe dog is crossed with a BbEe dog.", parent1:"BbEe", parent2:"BbEe", mcQuestion:"This is a dihybrid cross (4×4 square). What fraction of puppies will be yellow?", choices:["1/16","3/16","4/16","9/16"], correctChoice:2, hint:"Yellow occurs whenever the genotype is ee, regardless of B." },
+  { id:20, difficulty:10, tag:"dihybrid", prompt:"Dihybrid cross: A plant heterozygous for seed shape AND color (RrYy) is self-crossed with another RrYy plant.", parent1:"RrYy", parent2:"RrYy", mcQuestion:"What is the expected phenotypic ratio (Round Yellow : Round green : wrinkled Yellow : wrinkled green)?", choices:["9:3:3:1","1:1:1:1","3:1:3:1","12:3:1:0"], correctChoice:0, hint:"This is the classic Mendelian dihybrid ratio." },
+  { id:21, difficulty:1, tag:"basic", prompt:"A purebred dominant black mouse is crossed with a purebred recessive white mouse. Black (B) is dominant over white (b).", parent1:"BB", parent2:"bb", mcQuestion:"Which term BEST describes all the offspring?", choices:["Purebred dominant","Purebred recessive","Hybrid (heterozygous)","A mix of purebred and hybrid"], correctChoice:2, hint:"Purebred dominant = BB. Purebred recessive = bb. What happens when you combine them?" },
+  { id:22, difficulty:2, tag:"basic", prompt:"A hybrid black mouse is crossed with a purebred recessive white mouse. Black (B) is dominant over white (b).", parent1:"Bb", parent2:"bb", mcQuestion:"What percentage of the offspring will also be hybrid?", choices:["0%","25%","50%","100%"], correctChoice:2, hint:"Hybrid means heterozygous — one of each allele. Purebred recessive = homozygous recessive." },
+  { id:23, difficulty:3, tag:"basic", prompt:"Two hybrid tall pea plants are crossed. Tall (T) is dominant over short (t).", parent1:"Tt", parent2:"Tt", mcQuestion:"What fraction of the offspring are homozygous (either TT or tt)?", choices:["1/4","1/2","3/4","All"], correctChoice:1, hint:"Homozygous means both alleles are the same — count the TT boxes AND the tt boxes." },
+  { id:24, difficulty:3, tag:"basic", prompt:"A purebred dominant black cat is crossed with a hybrid black cat. Black (B) is dominant over white (b).", parent1:"BB", parent2:"Bb", mcQuestion:"Can any kittens be homozygous recessive (white)?", choices:["Yes — 25% will be white","Yes — 50% will be white","Yes — 75% will be white","No — 0% will be white"], correctChoice:3, hint:"Purebred dominant = BB. Every offspring gets at least one B from that parent." },
+  { id:25, difficulty:4, tag:"basic", prompt:"Two hybrid brown dogs are crossed. Brown (B) is dominant over golden (b).", parent1:"Bb", parent2:"Bb", mcQuestion:"What fraction of offspring are purebred?", choices:["None","1/4","1/2","All"], correctChoice:2, hint:"Purebred = homozygous. Count BOTH homozygous dominant (BB) AND homozygous recessive (bb)." },
+  { id:26, difficulty:5, tag:"basic", prompt:"A heterozygous black rabbit is crossed with a homozygous recessive white rabbit. Black (B) is dominant over white (b).", parent1:"Bb", parent2:"bb", mcQuestion:"An offspring is black. Is it definitely heterozygous, or could it be homozygous dominant?", choices:["Definitely heterozygous","Definitely homozygous dominant","Could be either","It must be purebred"], correctChoice:0, hint:"Look at your Punnett square — what genotypes produce black offspring in THIS specific cross?" },
+{ id:24, difficulty:8, tag:"dihybrid", prompt:"Maya breeds rabbits. Brown (B) is dominant over white (b), and short hair (S) is dominant over long hair (s). She crosses a dihybrid heterozygous rabbit with a fully recessive one (a 'test cross').", parent1:"BbSs", parent2:"bbss", mcQuestion:"What fraction of baby rabbits will be white with long hair?", choices:["1/16","1/8","1/4","1/2"], correctChoice:2, hint:"In a test cross like this, each phenotype appears in equal amounts (1:1:1:1)." },
+
+  { id:25, difficulty:8, tag:"dihybrid", prompt:"Henry breeds parakeets. Blue (B) is dominant over yellow (b), and crested heads (C) are dominant over smooth heads (c). He crosses two birds that are heterozygous for both traits.", parent1:"BbCc", parent2:"BbCc", mcQuestion:"What fraction of baby parakeets will be yellow with smooth heads?", choices:["1/16","3/16","1/4","9/16"], correctChoice:0, hint:"Both recessive traits must show up at once — that's the rarest outcome in a 9:3:3:1 cross." },
+
+  { id:26, difficulty:9, tag:"dihybrid", prompt:"Liam crosses two heterozygous pea plants for both traits. Tall (T) is dominant over short (t), and yellow seeds (Y) are dominant over green (y).", parent1:"TtYy", parent2:"TtYy", mcQuestion:"What is the probability a plant will be tall AND have green seeds?", choices:["1/16","3/16","9/16","12/16"], correctChoice:1, hint:"You need ONE dominant trait and ONE recessive trait. Which group is that in the 9:3:3:1 ratio?" },
+
+  { id:27, difficulty:9, tag:"dihybrid", prompt:"Sophia crosses pea plants. One is homozygous dominant for height and heterozygous for seed shape. The other is heterozygous for both. (Tall T dominant over short t; round R dominant over wrinkled r.)", parent1:"TTRr", parent2:"TtRr", mcQuestion:"How many different phenotypes are possible in the offspring?", choices:["1","2","3","4"], correctChoice:1, hint:"If one parent is homozygous dominant for height, can ANY offspring be short?" },
+
+  { id:28, difficulty:9, tag:"dihybrid", prompt:"Ethan breeds Labradors. Black (B) is dominant over brown (b), and floppy ears (E) are dominant over pointed ears (e). One parent is heterozygous for both traits; the other is heterozygous for color but homozygous recessive for ears.", parent1:"BbEe", parent2:"Bbee", mcQuestion:"What fraction of puppies will be brown with pointed ears?", choices:["1/16","1/8","3/16","1/4"], correctChoice:1, hint:"This isn't 9:3:3:1 — the ear gene gives a 1:1 split, not 3:1. Combine that with the 3:1 from color." },
+
+  { id:29, difficulty:10, tag:"dihybrid", prompt:"Stella crosses two dihybrid heterozygous fruit flies. Red eyes (R) are dominant over white (r), and long wings (L) are dominant over short (l).", parent1:"RrLl", parent2:"RrLl", mcQuestion:"What is the probability an offspring will be heterozygous for BOTH traits (just like the parents)?", choices:["1/16","1/8","1/4","9/16"], correctChoice:2, hint:"For each trait, what fraction of offspring are heterozygous? Multiply those together." },
+
+  { id:30, difficulty:10, tag:"dihybrid", prompt:"Asher breeds guinea pigs. Black (B) is dominant over white (b), and rough fur (R) is dominant over smooth (r). He crosses two animals that are heterozygous for both.", parent1:"BbRr", parent2:"BbRr", mcQuestion:"What fraction of baby guinea pigs will be HOMOZYGOUS (purebred) for both genes?", choices:["1/16","1/8","1/4","9/16"], correctChoice:2, hint:"For each gene, half of all offspring are homozygous (either dominant or recessive). Multiply for both." },
+
+  { id:31, difficulty:10, tag:"dihybrid", prompt:"Nora studies fruit flies. Wild-type body (W) is dominant over ebony (w), and long wings (L) are dominant over vestigial wings (l). She crosses two heterozygous flies for both traits.", parent1:"WwLl", parent2:"WwLl", mcQuestion:"What is the phenotypic ratio (wild long : wild vestigial : ebony long : ebony vestigial)?", choices:["1:1:1:1","3:3:1:1","9:3:3:1","12:3:1:0"], correctChoice:2, hint:"This is the classic dihybrid Mendelian ratio." },
+
+  { id:32, difficulty:10, tag:"dihybrid", prompt:"Theo breeds cats. Spotted (S) is dominant over solid (s), and curly fur (C) is dominant over straight (c). He crosses two cats that are heterozygous for both traits.", parent1:"SsCc", parent2:"SsCc", mcQuestion:"What is the probability a kitten will be spotted but have STRAIGHT fur?", choices:["1/16","3/16","9/16","12/16"], correctChoice:1, hint:"You want the dominant phenotype for one trait and the recessive for the other. Where does that fall in 9:3:3:1?" },
+
+  { id:33, difficulty:10, tag:"dihybrid", prompt:"Ava breeds chickens. Red feathers (R) are dominant over white (r), and feathered legs (F) are dominant over clean legs (f). She crosses a heterozygous red rooster with feathered legs to a fully recessive white hen with clean legs.", parent1:"RrFf", parent2:"rrff", mcQuestion:"What percentage of chicks will be red with feathered legs?", choices:["6.25%","25%","50%","75%"], correctChoice:1, hint:"This is a test cross! Each of the four phenotypes appears in equal amounts (1:1:1:1)." },
+];
+
+const TOPIC_META = {
+  incomplete: { label: "Incomplete Dominance / Codominance", icon: "🌸", desc: "Blending, roan cattle, tortoiseshell cats" },
+  sexlinked: { label: "Sex-Linked Traits", icon: "🧬", desc: "Color blindness, X-linked inheritance" },
+  bloodtypes: { label: "Blood Types", icon: "🩸", desc: "ABO system, codominant alleles" },
+  dihybrid: { label: "Dihybrid Crosses", icon: "🔬", desc: "4×4 Punnett squares, two traits at once" },
+};
+
+// Helpers
+function isDi(q) { return q.parent1.length === 4; }
+function psz(q) { return isDi(q) ? 4 : 2; }
+function expAlleles(g) {
+  if (g.length === 2) return [g[0], g[1]];
+  if (g.length === 4) { const [a,b,c,d] = g; return [a+c, a+d, b+c, b+d]; }
+  return [];
+}
+function expGrid(q) {
+  const p1 = expAlleles(q.parent1), p2 = expAlleles(q.parent2);
+  return { p1, p2, grid: p2.map(r => p1.map(c => r + c)) };
+}
+function nm(s) { return s.toLowerCase().split("").sort().join(""); }
+function cellOk(u, e) { return u && nm(u) === nm(e); }
+function fmt(ms) {
+  const s = Math.floor(ms / 1000), m = Math.floor(s / 60), sec = s % 60, t = Math.floor((ms % 1000) / 100);
+  return m > 0 ? m + ":" + String(sec).padStart(2, "0") + "." + t : sec + "." + t + "s";
+}
+
+// Bad word filter
+const BAD_WORDS = ["ASS","FUK","FUC","FCK","FAG","DIK","DIE","DIC","TIT","CUM","NIG","SEX","COK","COC","SUK","SUC","FUQ","PIS","SHT","WTF","STF","HOE","HOR","GAY","DAM","POO","PEE","BUM","NUT"];
+function isBadWord(s) { return BAD_WORDS.includes(s.toUpperCase().replace(/[^A-Z]/g, "")); }
+
+// localStorage leaderboard
+function loadLB(qid) {
+  try { const d = localStorage.getItem("punnett-lb-q" + qid); return d ? JSON.parse(d) : []; } catch { return []; }
+}
+function saveLB(qid, ini, ms) {
+  let b = loadLB(qid);
+  const entry = { initials: ini.toUpperCase(), time: ms, date: Date.now() };
+  b.push(entry); b.sort((a, b) => a.time - b.time); b = b.slice(0, 10);
+  try { localStorage.setItem("punnett-lb-q" + qid, JSON.stringify(b)); } catch {}
+  return { board: b, entry };
+}
+function loadAllLB() {
+  const all = {};
+  QUESTIONS.forEach(q => { const b = loadLB(q.id); if (b.length) all[q.id] = b; });
+  return all;
+}
+function resetAllLB() {
+  QUESTIONS.forEach(q => { try { localStorage.removeItem("punnett-lb-q" + q.id); } catch {} });
+}
+
+// Colors & Fonts
+const C = { bg:"#0f172a", card:"#1e293b", cl:"#334155", ac:"#22d3ee", acd:"#0891b2", ok:"#34d399", err:"#f87171", warn:"#fbbf24", tx:"#f1f5f9", txd:"#94a3b8", gb:"#0f172a", gbd:"#475569", hbg:"#164e63" };
+const mono = "'DM Mono','Fira Code','Courier New',monospace";
+const bf = "'DM Sans','Segoe UI',system-ui,sans-serif";
+const df = "'Outfit',sans-serif";
+
+// Busted screen
+function BustedScreen({ onDismiss }) {
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.max(0, 1 - i / d.length);
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+    } catch(e) {}
+    const t1 = setTimeout(() => setPhase(1), 200);
+    const t2 = setTimeout(() => setPhase(2), 800);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+  return React.createElement("div", { style: { position:"fixed", inset:0, zIndex:9999, background: phase === 0 ? "#fff" : "rgba(0,0,0,0.96)", display:"flex", alignItems:"center", justifyContent:"center", transition:"background 0.4s", fontFamily: bf }},
+    phase >= 1 && React.createElement("div", { style: { textAlign:"center", padding:40, maxWidth:420, animation:"bustIn 0.3s ease-out" }},
+      React.createElement("div", { style: { fontSize:80, marginBottom:16 } }, "📸"),
+      React.createElement("div", { style: { fontSize:32, fontWeight:900, color:"#ef4444", fontFamily:df, textTransform:"uppercase", letterSpacing:3, marginBottom:16, textShadow:"0 0 30px rgba(239,68,68,0.5)" } }, "BUSTED"),
+      phase >= 2 && React.createElement(React.Fragment, null,
+        React.createElement("p", { style: { color:"#fca5a5", fontSize:18, lineHeight:1.7, margin:"0 0 10px" } },
+          "Your image and name are being sent to ", React.createElement("strong", { style: { color:"#fff" } }, "Mr. Ward"), "."),
+        React.createElement("p", { style: { color:"#ef4444", fontSize:14, margin:"0 0 32px", opacity:0.7 } }, "Think about your choices."),
+        React.createElement("button", { onClick: onDismiss, style: { background:"#dc2626", color:"#fff", border:"none", borderRadius:10, padding:"12px 32px", fontSize:16, fontWeight:700, cursor:"pointer", fontFamily:bf } }, "I understand...")
+      )
+    )
+  );
+}
+
+// Timer hook
+function useTimer() {
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const sRef = useRef(null), rRef = useRef(null);
+  const tick = useCallback(() => { if (sRef.current !== null) { setElapsed(Date.now() - sRef.current); rRef.current = requestAnimationFrame(tick); } }, []);
+  const start = useCallback(() => { sRef.current = Date.now(); setElapsed(0); setRunning(true); rRef.current = requestAnimationFrame(tick); }, [tick]);
+  const stop = useCallback(() => { if (rRef.current) cancelAnimationFrame(rRef.current); setRunning(false); sRef.current = null; }, []);
+  const reset = useCallback(() => { stop(); setElapsed(0); }, [stop]);
+  useEffect(() => () => { if (rRef.current) cancelAnimationFrame(rRef.current); }, []);
+  return { elapsed, running, start, stop, reset };
+}
+
+// Mini leaderboard
+function MiniLB({ board, hl }) {
+  if (!board || !board.length) return React.createElement("p", { style: { color: C.txd, fontSize: 13, margin: 0, fontStyle: "italic" } }, "No times yet — be the first!");
+  const medals = ["🥇", "🥈", "🥉"];
+  return React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 3 } },
+    board.slice(0, 5).map((e, i) => {
+      const isHL = hl && e.time === hl.time && e.initials === hl.initials && e.date === hl.date;
+      return React.createElement("div", { key: i, style: { display: "flex", alignItems: "center", gap: 8, padding: "5px 10px", borderRadius: 8, fontSize: 14, fontFamily: mono, background: isHL ? "rgba(34,211,238,0.12)" : "transparent", border: isHL ? "1px solid " + C.ac : "1px solid transparent" } },
+        React.createElement("span", { style: { width: 24, textAlign: "center" } }, medals[i] || (i + 1) + "."),
+        React.createElement("span", { style: { fontWeight: 700, color: C.tx, width: 40 } }, e.initials),
+        React.createElement("span", { style: { color: C.ac, marginLeft: "auto", fontWeight: 500 } }, fmt(e.time))
+      );
+    })
+  );
+}
+
+// Leaderboard page
+function LBPage({ onBack }) {
+  const [data, setData] = useState(null);
+  const [cr, setCr] = useState(false);
+  useEffect(() => { setData(loadAllLB()); }, []);
+
+  const items = QUESTIONS.map(q => {
+    const board = (data && data[q.id]) || [];
+    const dc = q.difficulty <= 3 ? C.ok : q.difficulty <= 6 ? C.warn : q.difficulty <= 8 ? "#fb923c" : C.err;
+    return React.createElement("div", { key: q.id, style: { background: C.card, borderRadius: 14, padding: "18px 22px", marginBottom: 14, borderLeft: "3px solid " + dc } },
+      React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
+        React.createElement("span", { style: { fontSize: 13, color: C.txd } }, "Q" + q.id + " — " + q.prompt.slice(0, 55) + "..."),
+        React.createElement("span", { style: { fontSize: 11, background: C.cl, padding: "2px 8px", borderRadius: 10, color: C.txd } }, "Lvl " + q.difficulty)
+      ),
+      React.createElement(MiniLB, { board })
+    );
+  });
+
+  return React.createElement("div", { style: { minHeight: "100vh", background: C.bg, fontFamily: bf, color: C.tx, padding: "20px 16px" } },
+    React.createElement("div", { style: { maxWidth: 680, margin: "0 auto" } },
+      React.createElement("button", { onClick: onBack, style: { background: "none", border: "none", color: C.txd, cursor: "pointer", fontFamily: bf, fontSize: 14, marginBottom: 16 } }, "← Back"),
+      React.createElement("h1", { style: { fontFamily: df, fontSize: 28, color: C.ac, margin: "0 0 8px" } }, "🏆 Leaderboards"),
+      React.createElement("p", { style: { color: C.txd, fontSize: 14, margin: "0 0 28px" } }, "Fastest correct times for each question."),
+      !data ? React.createElement("p", { style: { color: C.txd } }, "Loading...") :
+      React.createElement(React.Fragment, null,
+        items,
+        React.createElement("div", { style: { marginTop: 24, textAlign: "center" } },
+          !cr ?
+            React.createElement("button", { onClick: () => setCr(true), style: { background: "none", border: "1px solid " + C.cl, color: C.txd, borderRadius: 8, padding: "8px 18px", cursor: "pointer", fontFamily: bf, fontSize: 13 } }, "Reset All Leaderboards") :
+            React.createElement("div", { style: { display: "flex", gap: 10, justifyContent: "center", alignItems: "center" } },
+              React.createElement("span", { style: { color: C.err, fontSize: 13 } }, "Are you sure?"),
+              React.createElement("button", { onClick: () => { resetAllLB(); setData({}); setCr(false); }, style: { background: C.err, color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontFamily: bf, fontSize: 13, fontWeight: 700 } }, "Yes, clear all"),
+              React.createElement("button", { onClick: () => setCr(false), style: { background: C.cl, color: C.tx, border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontFamily: bf, fontSize: 13 } }, "Cancel")
+            )
+        )
+      )
+    )
+  );
+}
+
+// ── Main App ──
+function PunnettApp() {
+  const [page, setPage] = useState("menu");
+  const [mode, setMode] = useState(null);
+  const [topics, setTopics] = useState({ incomplete: false, sexlinked: false, bloodtypes: false, dihybrid: false });
+  const [currentQ, setCurrentQ] = useState(null);
+  const [p1, setP1] = useState(""); const [p2, setP2] = useState("");
+  const [pLock, setPLock] = useState(false); const [pErr, setPErr] = useState("");
+  const [colH, setColH] = useState([]); const [rowH, setRowH] = useState([]);
+  const [grid, setGrid] = useState([]);
+  const [hLock, setHLock] = useState(false); const [hErr, setHErr] = useState("");
+  const [gLock, setGLock] = useState(false); const [gErr, setGErr] = useState("");
+  const [sel, setSel] = useState(null);
+  const [ans, setAns] = useState(false);
+  const [score, setScore] = useState(0); const [total, setTotal] = useState(0);
+  const [diff, setDiff] = useState(1);
+  const [hint, setHint] = useState(false);
+  const [used, setUsed] = useState([]); const [streak, setStreak] = useState(0);
+  const [cellR, setCellR] = useState([]); const [hR, setHR] = useState({ c: [], r: [] });
+  const timer = useTimer();
+  const [board, setBoard] = useState([]);
+  const [ini, setIni] = useState(""); const [saved, setSaved] = useState(false); const [savedE, setSavedE] = useState(null);
+  const [busted, setBusted] = useState(false);
+
+  const allowedTags = useCallback(() => {
+    const t = ["basic"];
+    if (topics.incomplete) t.push("incomplete");
+    if (topics.sexlinked) t.push("sexlinked");
+    if (topics.bloodtypes) t.push("bloodtypes");
+    if (topics.dihybrid) t.push("dihybrid");
+    return t;
+  }, [topics]);
+
+  const loadQ = useCallback((d, usedList, m, tags) => {
+    const allowed = tags || ["basic"];
+    let pool;
+    if (m === "progressive") {
+      pool = QUESTIONS.filter(q => q.difficulty === d && !usedList.includes(q.id) && allowed.includes(q.tag));
+      if (!pool.length) pool = QUESTIONS.filter(q => q.difficulty === d && allowed.includes(q.tag));
+      if (!pool.length) pool = QUESTIONS.filter(q => Math.abs(q.difficulty - d) <= 1 && allowed.includes(q.tag) && !usedList.includes(q.id));
+      if (!pool.length) pool = QUESTIONS.filter(q => allowed.includes(q.tag));
+    } else {
+      pool = QUESTIONS.filter(q => !usedList.includes(q.id) && allowed.includes(q.tag));
+      if (!pool.length) pool = QUESTIONS.filter(q => allowed.includes(q.tag));
+    }
+    if (!pool.length) pool = QUESTIONS.filter(q => q.tag === "basic");
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    const sz = psz(q);
+    setCurrentQ(q); setP1(""); setP2(""); setPLock(false); setPErr("");
+    setColH(Array(sz).fill("")); setRowH(Array(sz).fill(""));
+    setGrid(Array.from({ length: sz }, () => Array(sz).fill("")));
+    setHLock(false); setHErr(""); setGLock(false); setGErr("");
+    setSel(null); setAns(false); setHint(false);
+    setCellR([]); setHR({ c: [], r: [] });
+    setIni(""); setSaved(false); setSavedE(null);
+    setUsed(prev => [...prev, q.id]);
+    setBoard(loadLB(q.id));
+    timer.reset(); setTimeout(() => timer.start(), 50);
+  }, [timer]);
+
+  const startMode = (m) => {
+    const tags = allowedTags();
+    setMode(m); setScore(0); setTotal(0); setStreak(0); setUsed([]); setDiff(1);
+    setPage("play"); loadQ(1, [], m, tags);
+  };
+  const toggleTopic = (t) => setTopics(prev => ({ ...prev, [t]: !prev[t] }));
+
+  const checkP = () => {
+    if (!currentQ) return;
+    const n1 = nm(p1), n2 = nm(p2), e1 = nm(currentQ.parent1), e2 = nm(currentQ.parent2);
+    if ((n1===e1&&n2===e2)||(n1===e2&&n2===e1)) { setPLock(true); setPErr(""); }
+    else setPErr("Not quite — re-read the problem and check the genotypes.");
+  };
+  const checkH = () => {
+    if (!currentQ) return;
+    const exp = expGrid(currentQ);
+    const expC = nm(p1) === nm(currentQ.parent1) ? exp.p1 : exp.p2;
+    const expR = nm(p1) === nm(currentQ.parent1) ? exp.p2 : exp.p1;
+    const cOk = colH.map(h => expC.map(a => nm(a)).includes(nm(h)));
+    const rOk = rowH.map(h => expR.map(a => nm(a)).includes(nm(h)));
+    const cM = JSON.stringify(colH.map(nm).sort()) === JSON.stringify(expC.map(nm).sort());
+    const rM = JSON.stringify(rowH.map(nm).sort()) === JSON.stringify(expR.map(nm).sort());
+    setHR({ c: cOk, r: rOk });
+    if (cM && rM) { setHLock(true); setHErr(""); }
+    else setHErr("Some alleles aren't right — each header should be one allele (or pair for dihybrid) from that parent.");
+  };
+  const checkG = () => {
+    if (!currentQ) return;
+    const sz = psz(currentQ); const res = []; let ok = true;
+    for (let r = 0; r < sz; r++) { const rr = []; for (let c = 0; c < sz; c++) { const v = cellOk(grid[r][c], rowH[r]+colH[c]); rr.push(v); if(!v) ok=false; } res.push(rr); }
+    setCellR(res);
+    if (ok) { setGLock(true); setGErr(""); } else setGErr("Some cells are incorrect. Combine the row allele(s) with the column allele(s).");
+  };
+  const submit = () => { timer.stop(); setAns(true); setTotal(t => t+1); if (sel === currentQ.correctChoice) { setScore(s => s+1); setStreak(s => s+1); } else setStreak(0); };
+
+  const handleSave = () => {
+    const clean = ini.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase();
+    if (clean.length !== 3) return;
+    if (isBadWord(clean)) { setBusted(true); setIni(""); return; }
+    const { board: b, entry } = saveLB(currentQ.id, clean, timer.elapsed);
+    setSavedE(entry); setBoard(b); setSaved(true);
+  };
+
+  const next = () => {
+    let nd = diff;
+    if (mode === "progressive") {
+      if (sel === (currentQ && currentQ.correctChoice)) { if (streak >= 1 && diff < 10) nd = diff + 1; }
+      else { if (diff > 1) nd = diff - 1; }
+    }
+    setDiff(nd); loadQ(nd, used, mode, allowedTags());
+  };
+  const updCell = (r, c, v) => setGrid(p => { const n = p.map(x => [...x]); n[r][c] = v; return n; });
+
+  // ── MENU ──
+  if (page === "menu") {
+    const topicToggles = Object.entries(TOPIC_META).map(([key, meta]) => {
+      const on = topics[key];
+      return React.createElement("button", {
+        key, onClick: () => toggleTopic(key),
+        style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 10, width: "100%", marginBottom: 8, cursor: "pointer", border: "1px solid " + (on ? C.ac : C.cl), background: on ? "rgba(34,211,238,0.08)" : "transparent", fontFamily: bf, textAlign: "left", transition: "all 0.15s" }
+      },
+        React.createElement("span", { style: { fontSize: 20 } }, meta.icon),
+        React.createElement("div", { style: { flex: 1 } },
+          React.createElement("div", { style: { fontWeight: 700, fontSize: 14, color: on ? C.tx : C.txd } }, meta.label),
+          React.createElement("div", { style: { fontSize: 12, color: C.txd } }, meta.desc)
+        ),
+        React.createElement("div", { style: { width: 44, height: 24, borderRadius: 12, background: on ? C.ac : C.cl, position: "relative", transition: "background 0.2s", flexShrink: 0 } },
+          React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", background: "#fff", position: "absolute", top: 3, left: on ? 23 : 3, transition: "left 0.2s" } })
+        )
+      );
+    });
+
+    return React.createElement("div", { style: { minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: bf, padding: 20 } },
+      React.createElement("div", { style: { maxWidth: 540, width: "100%", textAlign: "center" } },
+        React.createElement("div", { style: { fontSize: 52, marginBottom: 8 } }, "🧬"),
+        React.createElement("h1", { style: { fontFamily: df, fontSize: 36, fontWeight: 900, color: C.ac, margin: "0 0 6px", letterSpacing: "-1px" } }, "Punnett Square Lab"),
+        React.createElement("p", { style: { color: C.txd, fontSize: 15, margin: "0 0 32px", lineHeight: 1.5 } }, "Practice genetics problems step by step."),
+        React.createElement("div", { style: { background: C.card, borderRadius: 16, padding: "20px 24px", marginBottom: 24, textAlign: "left" } },
+          React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: C.acd, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 14 } }, "Topics Included"),
+          React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 10, background: "rgba(34,211,238,0.08)", marginBottom: 10, border: "1px solid rgba(34,211,238,0.2)" } },
+            React.createElement("span", { style: { fontSize: 20 } }, "📗"),
+            React.createElement("div", { style: { flex: 1 } },
+              React.createElement("div", { style: { fontWeight: 700, fontSize: 14, color: C.tx } }, "Basic Crosses"),
+              React.createElement("div", { style: { fontSize: 12, color: C.txd } }, "Monohybrid, dominant/recessive, test crosses")
+            ),
+            React.createElement("span", { style: { fontSize: 12, color: C.ac, fontWeight: 600, background: "rgba(34,211,238,0.15)", padding: "3px 10px", borderRadius: 8 } }, "Always on")
+          ),
+          ...topicToggles
+        ),
+        React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } },
+          React.createElement("button", { onClick: () => startMode("progressive"), style: { background: "linear-gradient(135deg," + C.acd + "," + C.ac + ")", color: C.bg, border: "none", borderRadius: 12, padding: "18px 24px", fontSize: 17, fontWeight: 700, fontFamily: bf, cursor: "pointer", textAlign: "left", transition: "transform 0.15s" } },
+            React.createElement("div", null, "🔬 Progressive Mode"),
+            React.createElement("div", { style: { fontSize: 13, fontWeight: 400, opacity: 0.85, marginTop: 4 } }, "Start easy, get harder on a streak. Difficulty drops if you miss.")
+          ),
+          React.createElement("button", { onClick: () => startMode("random"), style: { background: C.card, color: C.tx, border: "2px solid " + C.cl, borderRadius: 12, padding: "18px 24px", fontSize: 17, fontWeight: 700, fontFamily: bf, cursor: "pointer", textAlign: "left", transition: "transform 0.15s" } },
+            React.createElement("div", null, "🎲 Random Mode"),
+            React.createElement("div", { style: { fontSize: 13, fontWeight: 400, color: C.txd, marginTop: 4 } }, "Random questions from your selected topics.")
+          ),
+          React.createElement("button", { onClick: () => setPage("leaderboard"), style: { background: "none", color: C.warn, border: "2px solid rgba(251,191,36,0.3)", borderRadius: 12, padding: "14px 24px", fontSize: 16, fontWeight: 700, fontFamily: bf, cursor: "pointer", textAlign: "left", transition: "transform 0.15s" } }, "🏆 Leaderboards")
+        )
+      )
+    );
+  }
+
+  if (page === "leaderboard") return React.createElement(LBPage, { onBack: () => setPage("menu") });
+  if (!currentQ) return null;
+
+  const sz = psz(currentQ), di = isDi(currentQ), cw = di ? 68 : 80;
+  const dc = currentQ.difficulty <= 3 ? C.ok : currentQ.difficulty <= 6 ? C.warn : currentQ.difficulty <= 8 ? "#fb923c" : C.err;
+  const correct = ans && sel === currentQ.correctChoice;
+
+  // Build Punnett table
+  const colInputs = colH.map((h, i) =>
+    React.createElement("th", { key: i, style: { padding: 3 } },
+      React.createElement("input", { value: h, onChange: e => setColH(p => { const n=[...p]; n[i]=e.target.value; return n; }), disabled: hLock, maxLength: di?4:2, placeholder: di?"ex: RY":"ex: B",
+        style: { width: cw, height: 44, textAlign: "center", fontFamily: mono, fontSize: di?15:18, borderRadius: 6, border: "2px solid " + (hLock ? C.ok : hR.c[i]===false ? C.err : C.gbd), background: hLock ? C.hbg : C.gb, color: C.tx, outline: "none" } })
+    )
+  );
+
+  const tableRows = Array.from({ length: sz }).map((_, r) =>
+    React.createElement("tr", { key: r },
+      React.createElement("td", { style: { padding: 3 } },
+        React.createElement("input", { value: rowH[r], onChange: e => setRowH(p => { const n=[...p]; n[r]=e.target.value; return n; }), disabled: hLock, maxLength: di?4:2, placeholder: di?"ex: rY":"ex: b",
+          style: { width: cw, height: 44, textAlign: "center", fontFamily: mono, fontSize: di?15:18, borderRadius: 6, border: "2px solid " + (hLock ? C.ok : hR.r[r]===false ? C.err : C.gbd), background: hLock ? C.hbg : C.gb, color: C.tx, outline: "none" } })
+      ),
+      ...Array.from({ length: sz }).map((_, c) => {
+        const res = cellR[r] && cellR[r][c];
+        return React.createElement("td", { key: c, style: { padding: 3 } },
+          React.createElement("input", { value: grid[r][c], onChange: e => updCell(r, c, e.target.value), disabled: gLock || !hLock, maxLength: di?6:3,
+            style: { width: cw, height: cw, textAlign: "center", fontFamily: mono, fontSize: di?14:18, borderRadius: 6, border: "2px solid " + (gLock ? C.ok : res===false ? C.err : res===true ? C.ok : C.gbd), background: gLock ? "#064e3b" : !hLock ? "#0c1322" : C.gb, color: !hLock ? C.cl : C.tx, outline: "none" } })
+        );
+      })
+    )
+  );
+
+  const mcButtons = currentQ.choices.map((ch, i) => {
+    let bg = C.gb, bdr = C.gbd;
+    if (ans) { if (i === currentQ.correctChoice) { bg = "#064e3b"; bdr = C.ok; } else if (i === sel) { bg = "#7f1d1d"; bdr = C.err; } }
+    else if (i === sel) { bg = C.cl; bdr = C.ac; }
+    return React.createElement("button", { key: i, onClick: () => !ans && setSel(i), disabled: ans,
+      style: { background: bg, border: "2px solid " + bdr, borderRadius: 10, padding: "12px 16px", color: C.tx, fontSize: 15, fontFamily: bf, cursor: ans?"default":"pointer", textAlign: "left", transition: "all 0.15s", display: "flex", alignItems: "center", gap: 10 } },
+      React.createElement("span", { style: { width: 28, height: 28, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: i===sel ? C.ac : C.cl, color: i===sel ? C.bg : C.txd, fontWeight: 700, fontSize: 13, flexShrink: 0 } }, String.fromCharCode(65+i)),
+      ch
+    );
+  });
+
+  return React.createElement("div", { style: { minHeight: "100vh", background: C.bg, fontFamily: bf, color: C.tx, padding: "20px 16px" } },
+    busted && React.createElement(BustedScreen, { onDismiss: () => setBusted(false) }),
+
+    // Top bar
+    React.createElement("div", { style: { maxWidth: 680, margin: "0 auto 12px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 } },
+      React.createElement("button", { onClick: () => { timer.stop(); setPage("menu"); }, style: { background: "none", border: "none", color: C.txd, cursor: "pointer", fontFamily: bf, fontSize: 14 } }, "← Menu"),
+      React.createElement("div", { style: { display: "flex", gap: 14, alignItems: "center", fontSize: 14 } },
+        React.createElement("span", { style: { color: C.txd } }, "Score: ", React.createElement("strong", { style: { color: C.ac } }, score + "/" + total)),
+        streak > 1 && React.createElement("span", { style: { color: C.warn } }, "🔥 " + streak),
+        React.createElement("span", { style: { background: dc, color: C.bg, borderRadius: 20, padding: "3px 12px", fontWeight: 700, fontSize: 12 } }, "Lvl " + currentQ.difficulty)
+      )
+    ),
+
+    // Timer
+    React.createElement("div", { style: { maxWidth: 680, margin: "0 auto 16px" } },
+      React.createElement("div", { style: { background: C.card, borderRadius: 12, padding: "10px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid " + (ans ? (correct ? C.ok : C.err) : C.cl) } },
+        React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
+          React.createElement("span", { style: { fontSize: 18 } }, "⏱"),
+          React.createElement("span", { style: { fontFamily: mono, fontSize: 26, fontWeight: 500, letterSpacing: 1, color: ans ? (correct ? C.ok : C.err) : C.ac, minWidth: 90 } }, fmt(timer.elapsed))
+        ),
+        ans && correct && React.createElement("span", { style: { fontSize: 13, color: C.ok, fontWeight: 600 } }, "⚡ Final time!"),
+        timer.running && React.createElement("div", { style: { width: 8, height: 8, borderRadius: "50%", background: C.ac, animation: "pulse 1s infinite" } })
+      )
+    ),
+
+    React.createElement("div", { style: { maxWidth: 680, margin: "0 auto" } },
+
+      // Question
+      React.createElement("div", { style: { background: C.card, borderRadius: 16, padding: "24px 28px", marginBottom: 20, borderLeft: "4px solid " + dc } },
+        React.createElement("p", { style: { margin: 0, fontSize: 16, lineHeight: 1.6 } }, currentQ.prompt),
+        React.createElement("button", { onClick: () => setHint(!hint), style: { marginTop: 12, background: "none", border: "1px solid " + C.cl, color: C.txd, borderRadius: 8, padding: "6px 14px", fontSize: 13, cursor: "pointer", fontFamily: bf } }, hint ? "Hide Hint" : "💡 Hint"),
+        hint && React.createElement("p", { style: { margin: "10px 0 0", color: C.warn, fontSize: 14 } }, currentQ.hint)
+      ),
+
+      // Step 1
+      React.createElement("div", { style: { background: C.card, borderRadius: 16, padding: "20px 28px", marginBottom: 20 } },
+        React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: C.acd, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 12 } }, "Step 1 — Enter Parent Genotypes"),
+        React.createElement("div", { style: { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" } },
+          React.createElement("div", null,
+            React.createElement("label", { style: { fontSize: 12, color: C.txd, display: "block", marginBottom: 4 } }, "Parent 1"),
+            React.createElement("input", { value: p1, onChange: e => { setP1(e.target.value); setPErr(""); }, disabled: pLock, maxLength: 6, style: { fontFamily: mono, fontSize: 20, width: 90, padding: "8px 10px", borderRadius: 8, border: "2px solid " + (pLock ? C.ok : C.gbd), background: pLock ? "#064e3b" : C.gb, color: C.tx, textAlign: "center", outline: "none" } })
+          ),
+          React.createElement("span", { style: { fontSize: 24, color: C.txd, paddingTop: 16 } }, "×"),
+          React.createElement("div", null,
+            React.createElement("label", { style: { fontSize: 12, color: C.txd, display: "block", marginBottom: 4 } }, "Parent 2"),
+            React.createElement("input", { value: p2, onChange: e => { setP2(e.target.value); setPErr(""); }, disabled: pLock, maxLength: 6, style: { fontFamily: mono, fontSize: 20, width: 90, padding: "8px 10px", borderRadius: 8, border: "2px solid " + (pLock ? C.ok : C.gbd), background: pLock ? "#064e3b" : C.gb, color: C.tx, textAlign: "center", outline: "none" } })
+          ),
+          !pLock && React.createElement("button", { onClick: checkP, style: { marginTop: 18, background: C.ac, color: C.bg, border: "none", borderRadius: 8, padding: "10px 20px", fontWeight: 700, cursor: "pointer", fontFamily: bf, fontSize: 14 } }, "Check"),
+          pLock && React.createElement("span", { style: { marginTop: 18, color: C.ok, fontSize: 20 } }, "✓")
+        ),
+        pErr && React.createElement("p", { style: { color: C.err, fontSize: 13, margin: "8px 0 0" } }, pErr)
+      ),
+
+      // Step 2
+      pLock && React.createElement("div", { style: { background: C.card, borderRadius: 16, padding: "20px 28px", marginBottom: 20 } },
+        React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: C.acd, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 16 } }, "Step 2 — Fill the Punnett Square"),
+        React.createElement("div", { style: { overflowX: "auto", paddingBottom: 8 } },
+          React.createElement("table", { style: { borderCollapse: "collapse", margin: "0 auto" } },
+            React.createElement("thead", null,
+              React.createElement("tr", null,
+                React.createElement("th", { style: { width: cw, height: cw } }),
+                ...colInputs,
+                React.createElement("td", { style: { width: 10 } }),
+                !hLock && React.createElement("td", { rowSpan: sz+1, style: { verticalAlign: "top", paddingLeft: 8 } },
+                  React.createElement("button", { onClick: checkH, style: { background: C.ac, color: C.bg, border: "none", borderRadius: 8, padding: "8px 16px", fontWeight: 700, cursor: "pointer", fontFamily: bf, fontSize: 13, whiteSpace: "nowrap" } }, "Check Headers"),
+                  hErr && React.createElement("p", { style: { color: C.err, fontSize: 12, maxWidth: 140, margin: "6px 0 0" } }, hErr)
+                )
+              )
+            ),
+            React.createElement("tbody", null, ...tableRows)
+          )
+        ),
+        hLock && !gLock && React.createElement("div", { style: { textAlign: "center", marginTop: 12 } },
+          React.createElement("button", { onClick: checkG, style: { background: C.ac, color: C.bg, border: "none", borderRadius: 8, padding: "10px 24px", fontWeight: 700, cursor: "pointer", fontFamily: bf, fontSize: 14 } }, "Check Grid"),
+          gErr && React.createElement("p", { style: { color: C.err, fontSize: 13, margin: "8px 0 0" } }, gErr)
+        )
+      ),
+
+      // Step 3
+      gLock && React.createElement("div", { style: { background: C.card, borderRadius: 16, padding: "20px 28px", marginBottom: 20 } },
+        React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: C.acd, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 12 } }, "Step 3 — Answer the Question"),
+        React.createElement("p", { style: { fontSize: 16, margin: "0 0 16px", lineHeight: 1.5 } }, currentQ.mcQuestion),
+        React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, ...mcButtons),
+
+        !ans && sel !== null && React.createElement("button", { onClick: submit, style: { marginTop: 16, background: "linear-gradient(135deg," + C.acd + "," + C.ac + ")", color: C.bg, border: "none", borderRadius: 10, padding: "12px 28px", fontWeight: 700, cursor: "pointer", fontFamily: bf, fontSize: 15 } }, "Submit Answer"),
+
+        ans && React.createElement("div", { style: { marginTop: 16, padding: "16px 20px", borderRadius: 12, background: correct ? "#064e3b" : "#7f1d1d", border: "1px solid " + (correct ? C.ok : C.err) } },
+          React.createElement("p", { style: { margin: 0, fontWeight: 700, fontSize: 16 } }, correct ? "🎉 Correct! — " + fmt(timer.elapsed) : "❌ Not quite."),
+          !correct && React.createElement("p", { style: { margin: "6px 0 0", fontSize: 14, color: C.txd } }, "The correct answer was: ", React.createElement("strong", { style: { color: C.ok } }, currentQ.choices[currentQ.correctChoice])),
+
+          correct && !saved && React.createElement("div", { style: { marginTop: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" } },
+            React.createElement("span", { style: { fontSize: 13, color: C.txd } }, "Save your time — enter 3 initials:"),
+            React.createElement("input", { value: ini, onChange: e => setIni(e.target.value.replace(/[^a-zA-Z]/g, "").slice(0, 3)), maxLength: 3, placeholder: "ABC",
+              style: { fontFamily: mono, fontSize: 20, width: 68, padding: "6px 8px", borderRadius: 8, border: "2px solid " + C.ac, background: C.gb, color: C.tx, textAlign: "center", outline: "none", textTransform: "uppercase" },
+              onKeyDown: e => { if (e.key === "Enter" && ini.replace(/[^a-zA-Z]/g, "").length === 3) handleSave(); } }),
+            React.createElement("button", { onClick: handleSave, disabled: ini.replace(/[^a-zA-Z]/g, "").length !== 3,
+              style: { background: ini.length === 3 ? C.ac : C.cl, color: C.bg, border: "none", borderRadius: 8, padding: "8px 16px", fontWeight: 700, cursor: ini.length === 3 ? "pointer" : "default", fontFamily: bf, fontSize: 13, opacity: ini.length === 3 ? 1 : 0.5 } }, "Save")
+          ),
+
+          saved && React.createElement("div", { style: { marginTop: 14 } },
+            React.createElement("p", { style: { fontSize: 13, color: C.ac, margin: "0 0 8px", fontWeight: 600 } }, "✓ Saved! Fastest times for this question:"),
+            React.createElement(MiniLB, { board, hl: savedE })
+          ),
+
+          React.createElement("button", { onClick: next, style: { marginTop: 16, background: C.ac, color: C.bg, border: "none", borderRadius: 8, padding: "10px 24px", fontWeight: 700, cursor: "pointer", fontFamily: bf, fontSize: 14 } }, "Next Question →")
+        )
+      )
+    )
+  );
+}
+
+ReactDOM.render(React.createElement(PunnettApp), document.getElementById("root"));
+</script>
+</body>
+</html>
